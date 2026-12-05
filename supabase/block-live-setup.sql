@@ -101,6 +101,7 @@ begin
   with deleted as (
     delete from public.block_live_posts
     where expires_at <= now()
+      and user_id = auth.uid()
     returning image_path
   )
   select coalesce(array_agg(image_path) filter (where image_path is not null), array[]::text[])
