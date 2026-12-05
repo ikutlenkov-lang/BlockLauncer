@@ -319,6 +319,49 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 }
 @media(prefers-reduced-motion:reduce){.block-global-tab,.block-coming-card,#blockGlobalPages{animation:none!important;transition:none!important}}
 </style>
+<style>
+#blockGlobalPages[data-section="live"]{display:block;overflow:auto;padding:22px 15px calc(100px + env(safe-area-inset-bottom))}
+#blockGlobalPages[data-section="live"] .block-coming-card{display:none}
+#blockGlobalPages[data-section="launcher"] .block-live-view{display:none}
+.block-live-view{display:none;width:min(760px,100%);margin:0 auto;color:#f3f6fc}
+#blockGlobalPages[data-section="live"] .block-live-view{display:block}
+.block-live-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.block-live-brand{display:flex;align-items:center;gap:11px}
+.block-live-logo{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#73b4ff,#526cf2);font-weight:900;font-size:21px}
+.block-live-title{font-size:25px;font-weight:850;letter-spacing:-.8px}
+.block-live-subtitle{font-size:12px;color:#95a8c5;margin-top:2px}
+.block-live-refresh,.block-live-delete{border:1px solid #ffffff20;background:#ffffff0b;color:#dce8fb;border-radius:11px;padding:9px 12px;cursor:pointer}
+.block-live-composer,.block-live-post{border:1px solid #ffffff1b;border-radius:21px;background:linear-gradient(145deg,#17243aee,#101827ee);box-shadow:0 14px 40px #0003;overflow:hidden}
+.block-live-composer{padding:16px;margin-bottom:17px}
+.block-live-compose-row{display:flex;gap:11px;align-items:flex-start}
+.block-live-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#4c88e8,#6556ca);color:white;font-weight:800}
+.block-live-avatar img{width:100%;height:100%;object-fit:cover}
+.block-live-compose-input{flex:1;min-height:82px;resize:vertical;border:1px solid #ffffff16;border-radius:14px;background:#0a1220;color:#f4f7ff;padding:12px 14px;font:inherit;font-size:14px;outline:none}
+.block-live-compose-input:focus{border-color:#6da7ff88;box-shadow:0 0 0 3px #6da7ff18}
+.block-live-compose-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-left:50px}
+.block-live-attach{display:inline-flex;align-items:center;gap:7px;color:#b9d4ff;background:#ffffff0b;border:1px solid #ffffff18;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:650;cursor:pointer}
+.block-live-publish{border:0;border-radius:12px;padding:11px 18px;background:linear-gradient(135deg,#79b7ff,#4779ed);color:#071323;font-weight:800;cursor:pointer}
+.block-live-publish:disabled{opacity:.55;cursor:wait}
+.block-live-preview{display:none;margin:13px 0 0 50px;position:relative;width:min(260px,calc(100% - 50px))}
+.block-live-preview img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:14px;border:1px solid #ffffff22}
+.block-live-preview button{position:absolute;right:7px;top:7px;border:0;border-radius:50%;width:29px;height:29px;background:#071323dd;color:white;cursor:pointer}
+.block-live-feed{display:flex;flex-direction:column;gap:15px}
+.block-live-post{animation:blockCardIn .35s ease both}
+.block-live-post-head{display:flex;align-items:center;gap:10px;padding:15px 16px 11px}
+.block-live-post-user{min-width:0;flex:1}
+.block-live-post-name{font-size:13px;font-weight:800;color:#f5f8ff;overflow-wrap:anywhere}
+.block-live-post-date{font-size:11px;color:#8ea0ba;margin-top:3px}
+.block-live-delete{font-size:11px;padding:7px 10px}
+.block-live-post-text{padding:0 16px 14px;color:#e4ebf7;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.block-live-post-image{display:block;width:100%;max-height:620px;object-fit:contain;background:#080d16}
+.block-live-post-foot{padding:10px 16px 13px;color:#8295b2;font-size:11px}
+.block-live-empty,.block-live-message{padding:25px 18px;text-align:center;border:1px dashed #ffffff22;border-radius:18px;color:#9dafc9;background:#ffffff06;font-size:13px;line-height:1.6}
+.block-live-empty strong{display:block;color:#e8f0ff;font-size:15px;margin-bottom:5px}
+.block-live-error{color:#ff9caa;font-size:12px;margin-top:9px;min-height:16px;padding-left:50px}
+.block-live-login{margin:25px auto;max-width:460px;padding:28px;text-align:center;border:1px solid #ffffff20;border-radius:22px;background:#111c2eee}
+.block-live-login button{margin-top:15px;border:0;border-radius:12px;padding:11px 17px;background:#6da7ff;color:#081323;font-weight:800;cursor:pointer}
+@media(max-width:760px){#blockGlobalPages[data-section="live"]{padding:14px 10px calc(90px + env(safe-area-inset-bottom))}.block-live-title{font-size:22px}.block-live-composer,.block-live-post{border-radius:18px}.block-live-composer{padding:13px}.block-live-compose-bottom,.block-live-preview,.block-live-error{margin-left:0;padding-left:0}.block-live-preview{width:min(100%,280px)}.block-live-post-image{max-height:70vh}}
+</style>
 </head>
 <body>
 <div class="shell"><main class="window">
@@ -1220,10 +1263,12 @@ async function blockLiveLoad(){
   const ids=[...new Set((posts||[]).map(p=>p.user_id))];let profiles=[];
   if(ids.length){const result=await db.from('profiles').select('id,username,avatar_url').in('id',ids);if(result.error)throw result.error;profiles=result.data||[]}
   const byId=new Map(profiles.map(p=>[p.id,p]));
+  const imageMap=new Map();const imagePaths=(posts||[]).map(p=>p.image_path).filter(Boolean);
+  if(imagePaths.length){const signed=await db.storage.from('block-live-images').createSignedUrls(imagePaths,3600);if(signed.error)throw signed.error;(signed.data||[]).forEach(item=>{if(item.path&&item.signedUrl)imageMap.set(item.path,item.signedUrl)})}
   if(!posts?.length){target.innerHTML='<div class="block-live-empty"><strong>Лента пока пустая</strong>Стань первым — опубликуй фотографию или короткую запись.</div>';target.dataset.loaded='1';return}
   target.innerHTML=posts.map(p=>{
    const profile=byId.get(p.user_id)||{username:'Пользователь'},mine=String(p.user_id)===String(me.id);
-   const image=p.image_path?db.storage.from('block-live-images').getPublicUrl(p.image_path).data.publicUrl:'';
+   const image=p.image_path?(imageMap.get(p.image_path)||''):'';
    const body=p.body?'<div class="block-live-post-text">'+esc(p.body).replace(/\n/g,'<br>')+'</div>':'';
    const photo=image?'<img class="block-live-post-image" src="'+esc(image)+'" alt="Фотография из публикации" loading="lazy">':'';
    return '<article class="block-live-post"><div class="block-live-post-head"><div class="block-live-avatar">'+blockLiveAvatar(profile)+'</div><div class="block-live-post-user"><div class="block-live-post-name">'+esc(profile.username||'Пользователь')+'</div><div class="block-live-post-date">'+blockLiveTime(p.created_at)+'</div></div>'+(mine?'<button class="block-live-delete" type="button" data-live-delete="'+esc(p.id)+'">Удалить</button>':'')+'</div>'+body+photo+'<div class="block-live-post-foot">Исчезнет через 5 дней после публикации</div></article>';
@@ -1287,13 +1332,20 @@ authMode();boot();
 })();
 </script>
 
-<div id="blockGlobalPages" aria-live="polite">
-  <div class="block-coming-card">
-    <div class="block-coming-icon" id="blockComingIcon">✦</div>
-    <h1 id="blockComingTitle">Скоро появится</h1>
-    <p>Мы работаем над этим разделом. Он появится здесь в одном общем пространстве BLOCK.</p>
-    <div class="block-coming-pill"><span class="block-coming-dot"></span>В разработке</div>
+
+<div id="blockGlobalPages" aria-live="polite" data-section="launcher">
+ <div class="block-coming-card"><div class="block-coming-icon" id="blockComingIcon">⛏️</div><h1 id="blockComingTitle">Скоро появится</h1><p>Мы работаем над этим разделом. Он появится здесь в одном общем пространстве BLOCK.</p><div class="block-coming-pill"><span class="block-coming-dot"></span>В разработке</div></div>
+ <section class="block-live-view" id="blockLiveFeed" aria-label="Лента Block Live">
+  <header class="block-live-top"><div class="block-live-brand"><div class="block-live-logo">B</div><div><div class="block-live-title">Block Live</div><div class="block-live-subtitle">Твоя лента. Твои моменты.</div></div></div><button class="block-live-refresh" id="blockLiveRefresh" type="button">↻ Обновить</button></header>
+  <div id="blockLiveAuthNotice" class="block-live-login" hidden><strong>Войди в BLOCK, чтобы пользоваться Block Live</strong><br><span style="color:#9dafc9;font-size:13px">Публикации доступны участникам BLOCK.</span><br><button type="button" id="blockLiveGoMessenger">Открыть Messenger</button></div>
+  <div id="blockLiveApp" hidden>
+   <form class="block-live-composer" id="blockLiveForm"><div class="block-live-compose-row"><div class="block-live-avatar" id="blockLiveMyAvatar">B</div><textarea class="block-live-compose-input" id="blockLiveText" maxlength="1500" placeholder="Что нового? Поделись моментом…" aria-label="Текст публикации"></textarea></div>
+    <div class="block-live-preview" id="blockLivePreview"><img id="blockLivePreviewImage" alt="Предпросмотр фотографии"><button type="button" id="blockLiveRemoveImage" aria-label="Убрать фотографию">×</button></div>
+    <div class="block-live-compose-bottom"><label class="block-live-attach">＋ Фото<input id="blockLiveImage" type="file" accept="image/*" hidden></label><button class="block-live-publish" id="blockLivePublish" type="submit">Опубликовать</button></div><div class="block-live-error" id="blockLiveError" role="status" aria-live="polite"></div>
+   </form>
+   <div class="block-live-feed" id="blockLivePosts"><div class="block-live-empty">Загружаем ленту…</div></div>
   </div>
+ </section>
 </div>
 <nav id="blockGlobalNav" aria-label="Разделы BLOCK">
   <button class="block-global-tab" type="button" data-block-tab="live" aria-pressed="false"><span class="block-tab-icon">✦</span><span>Block Live</span></button>
