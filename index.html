@@ -382,7 +382,27 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 .long-message-offer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 4px 0;padding:10px 12px;border:1px solid #5579a7;border-radius:13px;background:linear-gradient(120deg,#1b3553,#1d2941);color:#dceaff;font-size:12px;animation:blockViewIn .22s ease both}
 .long-message-offer button{padding:8px 11px;border-radius:10px;background:#4b8de0;color:#fff;font-weight:750;white-space:nowrap;font-size:11px}
 @media(max-width:760px){.chat-head{gap:8px;padding:0 10px}.chat-head .ghost{font-size:10px;padding:8px}.chat-head #changeFriend{display:none}.long-message-offer{align-items:flex-start;flex-direction:column}.long-message-offer button{width:100%}}
-</style><style id="block-favorites-picker-style">.favorites-picker{width:100%;margin:0 0 12px;background:linear-gradient(110deg,#282345,#1c2d49);border:1px solid #7161a755}.favorites-picker .group-icon{background:linear-gradient(145deg,#c7a8ff,#7b72db);color:#17132a}</style></head>
+</style><style id="block-favorites-picker-style">.favorites-picker{width:100%;margin:0 0 12px;background:linear-gradient(110deg,#282345,#1c2d49);border:1px solid #7161a755}.favorites-picker .group-icon{background:linear-gradient(145deg,#c7a8ff,#7b72db);color:#17132a}</style>
+<style id="block-launcher-hub">
+#blockGlobalPages[data-section="launcher"]{display:block;overflow:auto;align-items:stretch;justify-content:flex-start;padding:22px 16px calc(105px + env(safe-area-inset-bottom))}
+#blockGlobalPages[data-section="launcher"] .block-launcher-view{display:block}
+#blockGlobalPages[data-section="launcher"] .block-live-view{display:none}
+.block-launcher-view{display:none;width:min(1040px,100%);margin:0 auto;color:#f3f6fc;padding-bottom:22px}
+.bl-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 20px}
+.bl-brand{display:flex;align-items:center;gap:12px}.bl-logo{width:45px;height:45px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#83baff,#3978e8);color:#071323;font-size:24px;box-shadow:0 8px 25px #397de84a}
+.bl-title{font-size:20px;font-weight:900;letter-spacing:.2px}.bl-subtitle{font-size:11px;color:#92a5c2;margin-top:3px}
+.bl-hero-chip{font-size:10px;letter-spacing:1.4px;color:#a9caff;border:1px solid #45658c;background:#172943;border-radius:999px;padding:8px 11px}
+.bl-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(20px,4vw,32px);border:1px solid #45618a;border-radius:23px;background:radial-gradient(circle at 85% 10%,#3767a355,transparent 36%),linear-gradient(130deg,#1b3556,#101a2c 72%);box-shadow:0 16px 50px #0003}
+.bl-eyebrow{font-size:10px;letter-spacing:1.6px;color:#9fc4ff;font-weight:800}.bl-welcome h1{font-size:clamp(24px,4vw,35px);letter-spacing:-1px;margin:9px 0}.bl-welcome p{max-width:620px;margin:0;color:#b5c5dc;font-size:13px;line-height:1.6}.bl-cube-art{width:82px;height:82px;flex:none;border-radius:23px;display:grid;place-items:center;background:linear-gradient(145deg,#6da7ff44,#254c8055);border:1px solid #8bb9ff55;color:#9fc8ff;font-size:54px;transform:rotate(-7deg);text-shadow:0 5px 20px #65a7ff88}
+.bl-tabs{display:flex;gap:7px;overflow-x:auto;padding:17px 1px 12px;scrollbar-width:thin}.bl-tab{flex:none;padding:10px 13px;border:1px solid #2b405f;border-radius:12px;background:#111d30;color:#aebed6;font-size:12px;font-weight:700;transition:.2s}.bl-tab:hover{background:#1d304b;color:#fff;transform:translateY(-1px)}.bl-tab.active{background:linear-gradient(135deg,#356fc3,#294f91);border-color:#78aaff;color:#fff;box-shadow:0 6px 18px #2869b944}
+.bl-toolbar{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:12px 0 15px}.bl-toolbar h2{font-size:21px;margin:0 0 5px}.bl-toolbar p{font-size:12px;color:#91a3bd;margin:0}.bl-search-wrap{display:flex;align-items:center;gap:8px;width:min(310px,48%);padding:0 12px;border:1px solid #2c405e;background:#0b1422;border-radius:12px;color:#90a7c8}.bl-search-wrap input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#fff;padding:11px 0;font-size:12px}
+.bl-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.bl-card{min-width:0;padding:16px;border:1px solid #293e5b;border-radius:16px;background:linear-gradient(155deg,#17243a,#101827);transition:transform .2s,border-color .2s,box-shadow .2s}.bl-card:hover{transform:translateY(-2px);border-color:#5278aa;box-shadow:0 10px 28px #0003}.bl-card-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}.bl-card-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:#243b5b;font-size:20px}.bl-card h3{margin:0;font-size:14px}.bl-card small{display:block;color:#8fa4c1;font-size:10px;margin-top:3px}.bl-card p{margin:0;color:#b5c5da;font-size:12px;line-height:1.55}.bl-code{margin-top:10px;padding:10px 11px;background:#091321;border:1px solid #263b58;border-radius:10px;color:#a9d0ff;font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere}.bl-card-actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}.bl-mini-btn{padding:8px 10px;border:1px solid #3a5274;border-radius:9px;background:#223752;color:#dceaff;font-size:11px}.bl-mini-btn:hover{background:#31517a}.bl-mini-btn.primary{background:#3978e8;color:#071323;border-color:#3978e8;font-weight:800}
+.bl-server-address{font-family:ui-monospace,monospace;color:#a9d0ff;font-size:12px;overflow-wrap:anywhere;margin:7px 0}.bl-server-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.bl-tag{padding:4px 7px;border-radius:7px;background:#1b2b43;color:#a9bdd9;font-size:10px}.bl-add-server{grid-column:1/-1;border:1px dashed #47658c;border-radius:16px;padding:16px;background:#101c2d}.bl-add-server h3{margin:0 0 5px;font-size:14px}.bl-add-server p{margin:0 0 12px;color:#91a3bd;font-size:11px}.bl-server-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.bl-server-form input{min-width:0;width:100%;background:#091321;border:1px solid #2c405e;border-radius:10px;padding:11px;color:#fff;font-size:12px}.bl-server-form button{padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,#72adff,#3978e8);color:#071323;font-size:12px;font-weight:850}
+.bl-empty{grid-column:1/-1;text-align:center;padding:28px 15px;border:1px dashed #344a68;border-radius:15px;color:#91a3bd;font-size:13px}.bl-footer{display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:13px;border-top:1px solid #263750;color:#7186a4;font-size:10px}.bl-footer span{text-align:right}
+@media(max-width:650px){#blockGlobalPages[data-section="launcher"]{padding:15px 11px calc(95px + env(safe-area-inset-bottom))}.bl-hero{margin-bottom:14px}.bl-hero-chip{display:none}.bl-welcome{padding:19px;border-radius:18px}.bl-cube-art{width:55px;height:55px;font-size:36px;border-radius:16px}.bl-tabs{margin-inline:-2px}.bl-tab{padding:9px 11px;font-size:11px}.bl-toolbar{align-items:stretch;flex-direction:column}.bl-search-wrap{width:100%}.bl-content{grid-template-columns:1fr}.bl-server-form{grid-template-columns:1fr}.bl-footer{flex-direction:column}.bl-footer span{text-align:left}}
+@media(prefers-reduced-motion:reduce){.bl-card,.bl-tab{transition:none!important}}
+</style>
+</head>
 <body>
 <div class="shell"><main class="window">
 <header class="topbar"><div class="logo">B</div><div><div class="brand">BLO<span>CK</span></div><div class="tagline">личный мессенджер</div></div><div class="top-actions"><button class="ghost hidden" id="pushBtn" type="button" title="Включить push-уведомления">🔔 Включить уведомления</button><div class="status"><span class="dot"></span><span id="connectionText">подключение</span></div><button class="ghost hidden" id="profileBtn">Профиль</button><button class="ghost hidden" id="logoutBtn">Выйти</button></div></header>
@@ -1356,7 +1376,19 @@ authMode();boot();
 
 
 <div id="blockGlobalPages" aria-live="polite" data-section="launcher">
- <div class="block-coming-card"><div class="block-coming-icon" id="blockComingIcon">⛏️</div><h1 id="blockComingTitle">Скоро появится</h1><p>Мы работаем над этим разделом. Он появится здесь в одном общем пространстве BLOCK.</p><div class="block-coming-pill"><span class="block-coming-dot"></span>В разработке</div></div>
+ <section class="block-launcher-view" id="blockLauncherView" aria-label="Block Launcher — Minecraft">
+  <header class="bl-hero">
+   <div class="bl-brand"><div class="bl-logo">⛏</div><div><div class="bl-title">Block Launcher</div><div class="bl-subtitle">Minecraft — серверы, справочник и полезные подсказки</div></div></div>
+   <div class="bl-hero-chip">MINECRAFT HUB</div>
+  </header>
+  <div class="bl-welcome"><div><div class="bl-eyebrow">ВСЁ О MINECRAFT В ОДНОМ МЕСТЕ</div><h1>Твой мир. Твои правила.</h1><p>Ищи рецепты крафта, команды, зачарования, блоки и существ. Добавляй серверы в свою коллекцию.</p></div><div class="bl-cube-art">▧</div></div>
+  <div class="bl-tabs" id="blTabs" role="tablist" aria-label="Разделы справочника">
+   <button class="bl-tab active" data-bl-tab="servers">🌐 Серверы</button><button class="bl-tab" data-bl-tab="tips">💡 Подсказки</button><button class="bl-tab" data-bl-tab="craft">🛠️ Крафт</button><button class="bl-tab" data-bl-tab="enchants">✨ Зачарования</button><button class="bl-tab" data-bl-tab="commands">⌨️ Команды</button><button class="bl-tab" data-bl-tab="blocks">🧱 Блоки</button><button class="bl-tab" data-bl-tab="mobs">🐾 Существа</button>
+  </div>
+  <div class="bl-toolbar"><div><h2 id="blSectionTitle">Серверы Minecraft</h2><p id="blSectionDesc">Подборка серверов и твои сохранённые адреса.</p></div><div class="bl-search-wrap"><span>⌕</span><input id="blSearch" type="search" placeholder="Поиск по разделу…" autocomplete="off"></div></div>
+  <div id="blContent" class="bl-content" aria-live="polite"></div>
+  <footer class="bl-footer">BLOCK · Minecraft справочник <span>Информация может отличаться между версиями игры.</span></footer>
+ </section>
  <section class="block-live-view" id="blockLiveFeed" aria-label="Лента Block Live">
   <header class="block-live-top"><div class="block-live-brand"><div class="block-live-logo">B</div><div><div class="block-live-title">Block Live</div><div class="block-live-subtitle">Твоя лента. Твои моменты.</div></div></div><button class="block-live-refresh" id="blockLiveRefresh" type="button">↻ Обновить</button></header>
   <div id="blockLiveAuthNotice" class="block-live-login" hidden><strong>Войди в BLOCK, чтобы пользоваться Block Live</strong><br><span style="color:#9dafc9;font-size:13px">Публикации доступны участникам BLOCK.</span><br><button type="button" id="blockLiveGoMessenger">Открыть Messenger</button></div>
@@ -1406,6 +1438,108 @@ authMode();boot();
 })();
 </script>
 
+
+<script id="block-launcher-hub-script">
+(()=>{
+ const root=document.getElementById('blockLauncherView');if(!root)return;
+ const content=document.getElementById('blContent'),search=document.getElementById('blSearch'),tabs=document.getElementById('blTabs');
+ const titles={servers:['Серверы Minecraft','Подборка серверов и твои сохранённые адреса.'],tips:['Подсказки Minecraft','Полезные приёмы для выживания, строительства и исследования.'],craft:['Крафт','Популярные рецепты предметов и блоков.'],enchants:['Зачарования','Что дают чары и для чего они подходят.'],commands:['Команды','Полезные команды для одиночного мира и сервера.'],blocks:['Блоки','Свойства и применение знакомых блоков.'],mobs:['Существа Minecraft','Краткая информация о мобах и их поведении.']};
+ const database={
+ tips:[
+  ['🛏️','Поставь кровать','Сон позволяет пропустить ночь. На кровати можно установить точку возрождения.'],
+  ['🛡️','Щит — полезная вещь','Щит помогает блокировать многие атаки. Для создания нужен железный слиток и доски.'],
+  ['🧭','Не теряй базу','Записывай координаты дома. На Java их можно посмотреть клавишей F3, на Bedrock — включить отображение координат в настройках мира.'],
+  ['🔥','Береги еду','Приготовленная еда обычно восстанавливает больше сытости, чем сырая.'],
+  ['⛏️','Выбирай правильную кирку','Для добычи некоторых руд нужна кирка подходящего уровня. Например, алмазную руду добывают железной киркой или лучше.'],
+  ['💧','Вода спасает','Ведро воды помогает безопаснее спускаться с высоты и тушить огонь.']
+ ],
+ craft:[
+  ['🪵','Верстак','4 доски в квадрате 2×2.','4 доски → верстак'],
+  ['🔥','Печь','8 булыжников по краям сетки 3×3, центр пустой.','8 булыжников → печь'],
+  ['🕯️','Факел','Уголь или древесный уголь над палкой.','Уголь + палка → 4 факела'],
+  ['🛡️','Щит','Железный слиток и 6 досок по рецепту щита.','1 железный слиток + 6 досок → щит'],
+  ['📦','Сундук','8 досок по краям сетки 3×3.','8 досок → сундук'],
+  ['🪜','Лестница','7 палок в форме буквы H.','7 палок → 3 лестницы'],
+  ['⚒️','Каменная кирка','3 булыжника сверху и 2 палки по центру.','3 булыжника + 2 палки → каменная кирка'],
+  ['🧱','Каменные кирпичи','4 камня в квадрате 2×2.','4 камня → 4 каменных кирпича']
+ ],
+ enchants:[
+  ['⚔️','Острота','Увеличивает урон от оружия ближнего боя.','Оружие'],
+  ['🏹','Сила','Увеличивает урон стрел из лука.','Лук'],
+  ['⛏️','Эффективность','Ускоряет добычу блоков подходящим инструментом.','Инструменты'],
+  ['💎','Прочность','Снижает вероятность потери прочности предмета.','Большинство предметов'],
+  ['🧲','Удача','Может увеличить количество некоторых выпадающих ресурсов.','Кирка, лопата, топор'],
+  ['🌊','Подводное дыхание','Увеличивает время нахождения под водой.','Шлем'],
+  ['🪶','Невесомость','Уменьшает урон от падения.','Ботинки'],
+  ['🔥','Защита от огня','Снижает урон от огня и лавы.','Броня']
+ ],
+ commands:[
+  ['📍','Телепортация','Телепортирует игрока к указанным координатам.','/tp @s 100 64 100'],
+  ['🌤️','Ясная погода','Устанавливает ясную погоду.','/weather clear'],
+  ['🌧️','Дождь','Включает дождь.','/weather rain'],
+  ['🌅','Время дня','Устанавливает день.','/time set day'],
+  ['🌙','Ночь','Устанавливает ночь.','/time set night'],
+  ['🎮','Режим выживания','Переключает игрока в выживание.','/gamemode survival @s'],
+  ['🧱','Творческий режим','Переключает игрока в творческий режим.','/gamemode creative @s'],
+  ['✨','Выдать предмет','Выдаёт предмет игроку (пример для алмазов).','/give @s minecraft:diamond 1']
+ ],
+ blocks:[
+  ['🪨','Булыжник','Получается при добыче камня без «Шёлкового касания». Используется в строительстве и крафте.','Обычный блок'],
+  ['💎','Алмазная руда','Добывается железной киркой или лучше. Может выпадать несколько алмазов с чарами «Удача».','Руда'],
+  ['🧱','Обсидиан','Образуется при контакте воды с источником лавы. Нужна алмазная или незеритовая кирка.','Прочный блок'],
+  ['🟫','Земля','Распространённый строительный и природный блок. На ней растёт трава при подходящих условиях.','Природный блок'],
+  ['🪵','Дубовые доски','Получаются из брёвен. Используются во множестве рецептов.','Дерево'],
+  ['🔴','Редстоуновый блок','Проводит сигнал редстоуна и может использоваться как постоянный источник питания.','Механизмы'],
+  ['🧊','Лёд','Скользкая поверхность. Обычный лёд может таять при достаточном освещении.','Природный блок'],
+  ['📦','Бочка','Контейнер для хранения предметов; открывается даже если сверху расположен полный блок.','Хранение']
+ ],
+ mobs:[
+  ['🐮','Корова','Пассивный моб. Даёт говядину и кожу; можно доить ведром.','Обычный мир'],
+  ['🐑','Овца','Пассивный моб. Даёт шерсть; цвет шерсти можно менять красителями.','Обычный мир'],
+  ['🧟','Зомби','Враждебный моб, горит на солнце при отсутствии укрытия.','Ночь и тёмные места'],
+  ['💀','Скелет','Стреляет из лука и обычно появляется в темноте.','Ночь и тёмные места'],
+  ['🕷️','Паук','Может карабкаться по вертикальным поверхностям.','Ночь и тёмные места'],
+  ['🐬','Дельфин','Нейтральный водный моб; помогает игроку быстрее плыть рядом с ним.','Океан'],
+  ['🐺','Волк','Его можно приручить костями. Приручённый волк помогает в бою.','Леса и тайга'],
+  ['🐝','Пчела','Собирает пыльцу с цветов и производит мёд в улье или гнезде.','Цветочные биомы']
+ ]};
+ const defaults=[
+  {name:'IvankaSMP',address:'IvankaSMP.aternos.me',version:'Уточни у владельца',kind:'Выживание · Aternos'},
+  {name:'Hypixel',address:'mc.hypixel.net',version:'Java Edition',kind:'Мини-игры · Публичный сервер'},
+  {name:'CubeCraft',address:'play.cubecraft.net',version:'Java Edition',kind:'Мини-игры · Публичный сервер'}
+ ];
+ const storageKey='block_launcher_servers_v1';
+ let servers=[];try{servers=JSON.parse(localStorage.getItem(storageKey)||'[]');if(!Array.isArray(servers))servers=[]}catch{servers=[]}
+ let section='servers';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const allServers=()=>[...defaults,...servers];
+ const card=(icon,name,desc,meta,code)=>'<article class="bl-card"><div class="bl-card-top"><div class="bl-card-icon">'+icon+'</div><div><h3>'+esc(name)+'</h3><small>'+esc(meta||'Minecraft')+'</small></div></div><p>'+esc(desc)+'</p>'+(code?'<div class="bl-code">'+esc(code)+'</div>':'')+(code?'<div class="bl-card-actions"><button class="bl-mini-btn" data-copy="'+encodeURIComponent(code)+'">Копировать</button></div>':'')+'</article>';
+ function render(){
+  const q=search.value.trim().toLowerCase();document.getElementById('blSectionTitle').textContent=titles[section][0];document.getElementById('blSectionDesc').textContent=titles[section][1];
+  if(section==='servers'){
+   const items=allServers().filter(x=>(x.name+' '+x.address+' '+x.kind+' '+x.version).toLowerCase().includes(q));
+   content.innerHTML=items.map((x,i)=>'<article class="bl-card"><div class="bl-card-top"><div class="bl-card-icon">🌐</div><div><h3>'+esc(x.name)+'</h3><small>'+(i<3?'Подборка Block':'Твой сервер')+'</small></div></div><div class="bl-server-address">'+esc(x.address)+'</div><div class="bl-server-meta"><span class="bl-tag">'+esc(x.kind||'Сервер')+'</span><span class="bl-tag">'+esc(x.version||'Версия не указана')+'</span><span class="bl-tag">Статус не проверяется</span></div><div class="bl-card-actions"><button class="bl-mini-btn primary" data-copy="'+encodeURIComponent(x.address)+'">Копировать IP</button>'+(i>=3?'<button class="bl-mini-btn" data-remove-server="'+(i-3)+'">Удалить</button>':'')+'</div></article>').join('');
+   content.innerHTML+='<form class="bl-add-server" id="blAddServer"><h3>＋ Добавить свой сервер</h3><p>Адрес сохранится только в этом браузере на этом устройстве.</p><div class="bl-server-form"><input name="name" maxlength="40" placeholder="Название сервера" required><input name="address" maxlength="120" placeholder="IP или адрес сервера" required><button type="submit">Добавить</button></div></form>';
+   if(!items.length)content.insertAdjacentHTML('afterbegin','<div class="bl-empty">Ничего не найдено. Попробуй другой запрос.</div>');
+   return;
+  }
+  const items=(database[section]||[]).filter(x=>x.join(' ').toLowerCase().includes(q));
+  content.innerHTML=items.map(x=>card(x[0],x[1],x[2],x[3],x[4])).join('')||'<div class="bl-empty">По этому запросу ничего не найдено.</div>';
+ }
+ tabs.addEventListener('click',e=>{const b=e.target.closest('[data-bl-tab]');if(!b)return;section=b.dataset.blTab;tabs.querySelectorAll('.bl-tab').forEach(x=>x.classList.toggle('active',x===b));search.value='';render()});
+ search.addEventListener('input',render);
+ content.addEventListener('click',async e=>{
+  const copy=e.target.closest('[data-copy]');if(copy){const value=decodeURIComponent(copy.dataset.copy);try{await navigator.clipboard.writeText(value);copy.textContent='Скопировано ✓'}catch{copy.textContent=value}return}
+  const remove=e.target.closest('[data-remove-server]');if(remove){servers.splice(Number(remove.dataset.removeServer),1);localStorage.setItem(storageKey,JSON.stringify(servers));render()}
+ });
+ content.addEventListener('submit',e=>{
+  if(e.target.id!=='blAddServer')return;e.preventDefault();const fd=new FormData(e.target),name=String(fd.get('name')||'').trim(),address=String(fd.get('address')||'').trim();
+  if(!name||!address)return;if(!/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(address)){alert('Проверь адрес сервера. Введи домен или IP, при необходимости с портом.');return}
+  servers.push({name,address,version:'Не указана',kind:'Пользовательский сервер'});localStorage.setItem(storageKey,JSON.stringify(servers));render();
+ });
+ render();
+})();
+</script>
 </body>
 </html>
 
