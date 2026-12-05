@@ -402,6 +402,24 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 @media(max-width:650px){#blockGlobalPages[data-section="launcher"]{padding:15px 11px calc(95px + env(safe-area-inset-bottom))}.bl-hero{margin-bottom:14px}.bl-hero-chip{display:none}.bl-welcome{padding:19px;border-radius:18px}.bl-cube-art{width:55px;height:55px;font-size:36px;border-radius:16px}.bl-tabs{margin-inline:-2px}.bl-tab{padding:9px 11px;font-size:11px}.bl-toolbar{align-items:stretch;flex-direction:column}.bl-search-wrap{width:100%}.bl-content{grid-template-columns:1fr}.bl-server-form{grid-template-columns:1fr}.bl-footer{flex-direction:column}.bl-footer span{text-align:left}}
 @media(prefers-reduced-motion:reduce){.bl-card,.bl-tab{transition:none!important}}
 </style>
+<style id="block-navigation-fix">
+/* The hidden app layer must not cover Messenger or intercept its clicks. */
+#blockGlobalPages:not(.active){display:none!important;pointer-events:none;opacity:0}
+#blockGlobalPages.active{pointer-events:auto;opacity:1}
+#blockGlobalPages.active[data-section="live"],
+#blockGlobalPages.active[data-section="launcher"]{display:block}
+#blockGlobalNav{z-index:10020}
+#blockGlobalPages{z-index:10000}
+@media(max-width:760px){
+ .sidebar{justify-content:flex-start;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-left:8px;padding-right:8px}
+ .sidebar .nav-btn{flex:0 0 76px;width:76px;min-width:76px;max-width:76px;scroll-snap-align:start}
+ .sidebar .nav-text{font-size:10px;max-width:72px}
+}
+@media(max-width:390px){
+ .sidebar{height:72px;min-height:72px;flex-basis:72px}
+ .sidebar .nav-btn{flex-basis:70px;width:70px;min-width:70px;max-width:70px}
+}
+</style>
 </head>
 <body>
 <div class="shell"><main class="window">
@@ -1406,34 +1424,36 @@ authMode();boot();
   <button class="block-global-tab" type="button" data-block-tab="messenger" aria-pressed="true"><span class="block-tab-icon">💬</span><span>Block Messenger</span></button>
   <button class="block-global-tab" type="button" data-block-tab="launcher" aria-pressed="false"><span class="block-tab-icon">⛏️</span><span>Block Launcher</span></button>
 </nav>
-<script>
-(()=> {
+<script id="block-global-navigation">
+(()=>{
  const nav=document.getElementById('blockGlobalNav');
  const shell=document.querySelector('.shell');
  const pages=document.getElementById('blockGlobalPages');
- const title=document.getElementById('blockComingTitle');
- const icon=document.getElementById('blockComingIcon');
  if(!nav||!shell||!pages)return;
+ function activate(tab){
+  nav.querySelectorAll('[data-block-tab]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blockTab===tab)));
+  if(tab==='messenger'){
+   pages.classList.remove('active');
+   shell.style.display='';
+   document.body.dataset.blockSection='messenger';
+   return;
+  }
+  shell.style.display='none';
+  pages.dataset.section=tab==='live'?'live':'launcher';
+  pages.classList.add('active');
+  document.body.dataset.blockSection=tab;
+  if(tab==='live')window.dispatchEvent(new Event('block-live-open'));
+ }
  nav.addEventListener('click',event=>{
-   const button=event.target.closest('[data-block-tab]');
-   if(!button)return;
-   const tab=button.dataset.blockTab;
-   nav.querySelectorAll('[data-block-tab]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
-   if(tab==='messenger'){
-     pages.classList.remove('active');
-     shell.style.display='';
-     document.body.dataset.blockSection='messenger';
-     return;
-   }
-   shell.style.display='none';
-   if(tab==='live'){
-     pages.dataset.section='live';pages.classList.add('active');
-     document.body.dataset.blockSection='live';
-     window.dispatchEvent(new Event('block-live-open'));
-     return;
-   }
-   title.textContent='Скоро появится';icon.textContent='⛏️';pages.dataset.section='launcher';
-   pages.classList.add('active');document.body.dataset.blockSection='launcher';
+  const button=event.target.closest('[data-block-tab]');
+  if(button)activate(button.dataset.blockTab);
+ });
+ window.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&pages.classList.contains('active'))activate('messenger');
+ });
+ window.addEventListener('block-navigate',event=>{
+  const tab=event.detail?.tab;
+  if(['messenger','live','launcher'].includes(tab))activate(tab);
  });
 })();
 </script>
