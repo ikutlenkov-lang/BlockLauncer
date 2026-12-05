@@ -1202,6 +1202,87 @@ $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey
 const originalSendMessageButton=$('sendBtn');originalSendMessageButton.addEventListener('click',()=>{try{const s=JSON.parse(localStorage.getItem('block_launcher_settings_v1')||'{}');if(s.sound){const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=660;g.gain.value=.035;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.07);o.onended=()=>ctx.close()}}}catch{}});
 loadLauncherSettings();
 
+
+/* BLOCK LIVE social feed */
+let blockLiveSelectedFile=null,blockLiveRefreshTimer=null,blockLiveLoading=false;
+function blockLiveAvatar(user){const name=esc(user?.username||'B');return user?.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="">':esc(name.slice(0,1).toUpperCase())}
+function blockLiveTime(value){const d=new Date(value);return isNaN(d.getTime())?'':d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+async function blockLiveCleanup(){
+ try{const {data,error}=await db.rpc('cleanup_expired_block_live_posts');if(error)throw error;const paths=(data||[]).filter(Boolean);for(let i=0;i<paths.length;i+=100){const {error:removeError}=await db.storage.from('block-live-images').remove(paths.slice(i,i+100));if(removeError)console.warn('Block Live image cleanup:',removeError.message)}}catch(e){console.warn('Block Live expiry cleanup:',e.message)}
+}
+async function blockLiveLoad(){
+ if(!db||!me||blockLiveLoading)return;
+ blockLiveLoading=true;const target=$('blockLivePosts');if(!target.dataset.loaded)target.innerHTML='<div class="block-live-empty">Загружаем ленту…</div>';
+ try{
+  await blockLiveCleanup();
+  const {data:posts,error}=await db.from('block_live_posts').select('id,user_id,body,image_path,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60);
+  if(error)throw error;
+  const ids=[...new Set((posts||[]).map(p=>p.user_id))];let profiles=[];
+  if(ids.length){const result=await db.from('profiles').select('id,username,avatar_url').in('id',ids);if(result.error)throw result.error;profiles=result.data||[]}
+  const byId=new Map(profiles.map(p=>[p.id,p]));
+  if(!posts?.length){target.innerHTML='<div class="block-live-empty"><strong>Лента пока пустая</strong>Стань первым — опубликуй фотографию или короткую запись.</div>';target.dataset.loaded='1';return}
+  target.innerHTML=posts.map(p=>{
+   const profile=byId.get(p.user_id)||{username:'Пользователь'},mine=String(p.user_id)===String(me.id);
+   const image=p.image_path?db.storage.from('block-live-images').getPublicUrl(p.image_path).data.publicUrl:'';
+   const body=p.body?'<div class="block-live-post-text">'+esc(p.body).replace(/\n/g,'<br>')+'</div>':'';
+   const photo=image?'<img class="block-live-post-image" src="'+esc(image)+'" alt="Фотография из публикации" loading="lazy">':'';
+   return '<article class="block-live-post"><div class="block-live-post-head"><div class="block-live-avatar">'+blockLiveAvatar(profile)+'</div><div class="block-live-post-user"><div class="block-live-post-name">'+esc(profile.username||'Пользователь')+'</div><div class="block-live-post-date">'+blockLiveTime(p.created_at)+'</div></div>'+(mine?'<button class="block-live-delete" type="button" data-live-delete="'+esc(p.id)+'">Удалить</button>':'')+'</div>'+body+photo+'<div class="block-live-post-foot">Исчезнет через 5 дней после публикации</div></article>';
+  }).join('');
+  target.dataset.loaded='1';
+ }catch(e){target.innerHTML='<div class="block-live-message">Не удалось загрузить ленту: '+esc(e.message||'ошибка')+'<br>Проверь SQL-настройку Block Live в Supabase.</div>'}
+ finally{blockLiveLoading=false}
+}
+function blockLiveOpen(){
+ const logged=!!(db&&me);$('blockLiveAuthNotice').hidden=logged;$('blockLiveApp').hidden=!logged;
+ if(!logged)return;
+ $('blockLiveMyAvatar').innerHTML=blockLiveAvatar(me);
+ blockLiveLoad();
+ if(blockLiveRefreshTimer)clearInterval(blockLiveRefreshTimer);
+ blockLiveRefreshTimer=setInterval(()=>{if(document.body.dataset.blockSection==='live')blockLiveLoad()},30000);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ $('blockLiveRefresh')?.addEventListener('click',blockLiveLoad);
+ $('blockLiveGoMessenger')?.addEventListener('click',()=>$('blockGlobalNav').querySelector('[data-block-tab="messenger"]').click());
+ $('blockLiveImage')?.addEventListener('change',e=>{
+  const file=e.target.files?.[0]||null;$('blockLiveError').textContent='';blockLiveSelectedFile=null;
+  if(!file){$('blockLivePreview').style.display='none';return}
+  if(!file.type.startsWith('image/')){e.target.value='';$('blockLiveError').textContent='Можно прикрепить только изображение.';return}
+  if(file.size>5*1024*1024){e.target.value='';$('blockLiveError').textContent='Размер фотографии — максимум 5 МБ.';return}
+  blockLiveSelectedFile=file;$('blockLivePreviewImage').src=URL.createObjectURL(file);$('blockLivePreview').style.display='block';
+ });
+ $('blockLiveRemoveImage')?.addEventListener('click',()=>{blockLiveSelectedFile=null;$('blockLiveImage').value='';$('blockLivePreviewImage').removeAttribute('src');$('blockLivePreview').style.display='none'});
+ $('blockLiveForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();if(!db||!me){$('blockLiveError').textContent='Сначала войди в BLOCK.';return}
+  const body=$('blockLiveText').value.trim(),file=blockLiveSelectedFile;
+  if(!body&&!file){$('blockLiveError').textContent='Добавь текст или фотографию.';return}
+  const button=$('blockLivePublish');button.disabled=true;button.textContent='Публикуем…';$('blockLiveError').textContent='';
+  let path=null;
+  try{
+   if(file){
+    const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+    path=me.id+'/'+crypto.randomUUID()+'.'+ext;
+    const {error}=await db.storage.from('block-live-images').upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;
+   }
+   const {error}=await db.from('block_live_posts').insert({user_id:me.id,body,image_path:path});if(error)throw error;
+   $('blockLiveText').value='';$('blockLiveImage').value='';$('blockLivePreviewImage').removeAttribute('src');$('blockLivePreview').style.display='none';blockLiveSelectedFile=null;
+   toast('Публикация добавлена в Block Live');await blockLiveLoad();
+  }catch(err){if(path)await db.storage.from('block-live-images').remove([path]);$('blockLiveError').textContent=err.message||'Не удалось опубликовать запись.'}
+  finally{button.disabled=false;button.textContent='Опубликовать'}
+ });
+ $('blockLivePosts')?.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-live-delete]');if(!button||!me)return;
+  if(!confirm('Удалить эту публикацию?'))return;
+  button.disabled=true;
+  try{
+   const {data,error}=await db.from('block_live_posts').select('id,image_path').eq('id',button.dataset.liveDelete).eq('user_id',me.id).single();if(error)throw error;
+   const {error:deleteError}=await db.from('block_live_posts').delete().eq('id',data.id).eq('user_id',me.id);if(deleteError)throw deleteError;
+   if(data.image_path)await db.storage.from('block-live-images').remove([data.image_path]);
+   await blockLiveLoad();
+  }catch(err){toast('Не удалось удалить: '+(err.message||'ошибка'));button.disabled=false}
+ });
+ window.addEventListener('block-live-open',blockLiveOpen);
+});
+
 authMode();boot();
 })();
 </script>
