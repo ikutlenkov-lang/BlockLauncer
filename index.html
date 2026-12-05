@@ -1372,11 +1372,14 @@ authMode();boot();
      return;
    }
    shell.style.display='none';
-   title.textContent='Скоро появится';
-   if(tab==='live'){icon.textContent='✦';pages.dataset.section='live';}
-   else{icon.textContent='⛏️';pages.dataset.section='launcher';}
-   pages.classList.add('active');
-   document.body.dataset.blockSection=tab;
+   if(tab==='live'){
+     pages.dataset.section='live';pages.classList.add('active');
+     document.body.dataset.blockSection='live';
+     window.dispatchEvent(new Event('block-live-open'));
+     return;
+   }
+   title.textContent='Скоро появится';icon.textContent='⛏️';pages.dataset.section='launcher';
+   pages.classList.add('active');document.body.dataset.blockSection='launcher';
  });
 })();
 </script>
