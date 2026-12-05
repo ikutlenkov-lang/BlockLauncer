@@ -1291,7 +1291,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('blockLiveImage')?.addEventListener('change',e=>{
   const file=e.target.files?.[0]||null;$('blockLiveError').textContent='';blockLiveSelectedFile=null;
   if(!file){$('blockLivePreview').style.display='none';return}
-  if(!file.type.startsWith('image/')){e.target.value='';$('blockLiveError').textContent='Можно прикрепить только изображение.';return}
+  if(!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(file.type)){e.target.value='';$('blockLiveError').textContent='Поддерживаются JPG, PNG, WEBP, GIF и AVIF.';return}
   if(file.size>5*1024*1024){e.target.value='';$('blockLiveError').textContent='Размер фотографии — максимум 5 МБ.';return}
   blockLiveSelectedFile=file;$('blockLivePreviewImage').src=URL.createObjectURL(file);$('blockLivePreview').style.display='block';
  });
