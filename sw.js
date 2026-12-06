@@ -6,6 +6,8 @@ self.addEventListener('push', event => {
     body: data.body || 'У тебя новое сообщение',
     tag: data.tag || 'block-new-message',
     renotify: true,
+    requireInteraction: data.requireInteraction === true,
+    vibrate: [180, 80, 180],
     data: { url: data.url || self.registration.scope }
   };
   event.waitUntil(self.registration.showNotification(title, options));
