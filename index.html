@@ -537,6 +537,11 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 #blockGlobalPages[data-section="settings"] #settingsScreen{display:block;overflow:visible;padding:0;}
 @media(max-width:650px){#blockGlobalPages[data-section="settings"]{padding:15px 11px calc(95px + env(safe-area-inset-bottom));}}
 </style>
+<style id="block-keyboard-navigation-overlap-fix">
+@media(max-width:760px){
+ body.block-keyboard-open #blockGlobalNav{display:none!important}
+}
+</style>
 </head>
 <body>
 <div class="shell"><main class="window">
@@ -1852,15 +1857,24 @@ authMode();boot();
 <script id="block-compact-keyboard-fix">
 (()=> {
   const root=document.documentElement;
-  const chat=document.getElementById('chatScreen');
+  const shell=document.querySelector('.shell');
   const input=document.getElementById('messageInput');
   const messages=document.getElementById('messages');
+  const nav=document.getElementById('blockGlobalNav');
   const mobile=()=>window.matchMedia('(max-width: 760px)').matches;
+  const navReserve=()=>Math.max(82,Math.round((nav?.getBoundingClientRect().height||68)+24));
   const syncViewport=()=>{
-    if(!mobile()){root.style.removeProperty('--block-vv-height');return;}
+    if(!mobile()){
+      root.style.removeProperty('--block-vv-height');
+      document.body.classList.remove('block-keyboard-open');
+      return;
+    }
     const vv=window.visualViewport;
-    const height=vv&&vv.height?vv.height:window.innerHeight;
-    root.style.setProperty('--block-vv-height',Math.max(240,Math.round(height))+'px');
+    const viewportHeight=vv&&vv.height?vv.height:window.innerHeight;
+    const keyboardOpen=!!input&&document.activeElement===input&&viewportHeight<window.innerHeight-90;
+    document.body.classList.toggle('block-keyboard-open',keyboardOpen);
+    const availableHeight=viewportHeight-(keyboardOpen?0:navReserve());
+    root.style.setProperty('--block-vv-height',Math.max(240,Math.round(availableHeight))+'px');
   };
   const keepLatest=()=>{
     if(!messages)return;
@@ -1868,13 +1882,14 @@ authMode();boot();
   };
   syncViewport();
   window.addEventListener('resize',syncViewport,{passive:true});
-  window.addEventListener('orientationchange',()=>setTimeout(syncViewport,120),{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(syncViewport,150),{passive:true});
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',()=>{syncViewport();if(document.activeElement===input)keepLatest();},{passive:true});
     window.visualViewport.addEventListener('scroll',syncViewport,{passive:true});
   }
   if(input){
-    input.addEventListener('focus',()=>{syncViewport();setTimeout(keepLatest,80);setTimeout(keepLatest,250);});
+    input.addEventListener('focus',()=>{setTimeout(syncViewport,80);setTimeout(keepLatest,100);setTimeout(keepLatest,300);});
+    input.addEventListener('blur',()=>setTimeout(syncViewport,120));
   }
   if(messages&&window.ResizeObserver){
     new ResizeObserver(()=>{if(document.activeElement===input)keepLatest();}).observe(messages);
