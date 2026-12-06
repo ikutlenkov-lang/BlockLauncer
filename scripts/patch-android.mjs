@@ -33,16 +33,16 @@ if (!main.includes('UnifiedPushPlugin')) {
 
   // Capacitor templates can already declare onCreate(). Add registration to
   // that method instead of creating a second method (which breaks javac).
-  const onCreate = /(public|protected)\\s+void\\s+onCreate\\s*\\(\\s*Bundle\\s+\\w+\\s*\\)\\s*\\{/;
+  const onCreate = /(public|protected)\s+void\s+onCreate\s*\\(\s*Bundle\s+\\w+\s*\\)\s*\\{/;
   if (onCreate.test(main)) {
-    main = main.replace(onCreate, match => match + '\\n        registerPlugin(UnifiedPushPlugin.class);');
+    main = main.replace(onCreate, match => match + '\n        registerPlugin(UnifiedPushPlugin.class);');
   } else {
     if (!main.includes('import android.os.Bundle;')) {
-      main = main.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;');
+      main = main.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;');
     }
     main = main.replace(
       'public class MainActivity extends BridgeActivity {',
-      'public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(UnifiedPushPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }'
+      'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(UnifiedPushPlugin.class);\n        super.onCreate(savedInstanceState);\n    }'
     );
   }
   await writeFile(mainPath, main);
