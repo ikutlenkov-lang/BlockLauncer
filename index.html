@@ -641,13 +641,22 @@ async function enablePushNotifications(){
     if(!me||!db)throw new Error('Сначала войди в аккаунт BLOCK.');
     const nativeApi=window.BlockNativeNotifications;
     if(nativeApi?.isNative?.()){
-      report('Это Android-приложение. Запрашиваем системное разрешение Android…');
+      report('Запрашиваем системное разрешение Android…');
       const permission=await nativeApi.requestPermission();
       if(permission!=='granted')throw new Error('Android не разрешил уведомления. Разреши их в настройках приложения → Уведомления.');
+      report('Подключаем BLOCK к UnifiedPush…');
+      const registration=await nativeApi.registerPush();
+      const {error}=await db.from('push_subscriptions').upsert({
+        user_id:me.id,
+        endpoint:registration.endpoint,
+        p256dh:registration.p256dh,
+        auth:registration.auth
+      },{onConflict:'user_id,endpoint'});
+      if(error)throw new Error('Supabase не сохранил Android push-подписку: '+error.message);
       await nativeApi.showTestNotification();
-      report('Android-уведомления включены. Проверочное уведомление отправлено.');
-      button.textContent='🔔 Android-уведомления включены';
-      toast('Уведомления BLOCK разрешены на этом устройстве.');
+      report('Нативный push подключён. Подписка сохранена в Supabase; сообщения будут приходить через Android даже при закрытом BLOCK.');
+      button.textContent='🔔 Android push подключён';
+      toast('Нативные уведомления BLOCK подключены.');
       return;
     }
 
