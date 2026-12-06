@@ -10,6 +10,7 @@ on:
       - "capacitor.config.json"
       - "native-notifications-entry.js"
       - "scripts/**"
+      - "android-native/**"
       - ".github/workflows/build-block-apk.yml"
   workflow_dispatch:
 
@@ -42,6 +43,9 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Install BLOCK UnifiedPush native integration
+        run: node scripts/patch-android.mjs
 
       - name: Add Android permissions
         run: |
