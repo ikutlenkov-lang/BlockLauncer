@@ -216,6 +216,30 @@ button,a,input,textarea,select{touch-action:manipulation}
  .messages{scrollbar-width:thin}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Android touch, selection and rendering profile */
+html,body{-webkit-tap-highlight-color:transparent}
+body,.shell,.window,.topbar,.sidebar,.nav-btn,.block-global-tab,.tool-card,.setting-card,.user-row,.bubble,.group-message,.note-item,.bl-card,.bl-tab,.toast,.modal,.profile-modal,.avatar-editor,.schedule-modal{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+input,textarea,select,[contenteditable="true"],.notes-body-input,.notes-title-input,.message-search input,.bubble-text,.group-message,.block-live-post-text{
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+}
+button,a,label{ -webkit-user-select:none;user-select:none; }
+@media(max-width:760px) and (hover:none){
+  html,body{overscroll-behavior:none}
+  .window,.auth-card,.pick-card,.profile-card,.avatar-editor-card,.group-create-card,.mini-game-card,.schedule-card,.tool-card,.setting-card,.notes-list-panel,.notes-editor-panel,.groups-list-panel,.group-chat-panel{
+    box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .profile-modal,.avatar-editor,.group-create-modal,.mini-game-modal,.schedule-modal{
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .topbar,.chat-head,.composer-area,.sidebar,.block-global-tab{box-shadow:none!important}
+  .bubble,.user-row,.nav-btn,.tool-card,.setting-card,.block-global-tab{transition:none!important}
+  .messages,.workspace-panel,.notes-items,.groups-items,.group-chat-messages{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 </style>
 <style id="block-motion-system">
 /* BLOCK motion system — smooth, lightweight and mobile-safe */
@@ -567,8 +591,9 @@ async function enablePushNotifications(){
   const report=(message)=>{diagnostic.hidden=false;diagnostic.textContent='Диагностика push: '+message;};
   button.disabled=true;
   button.textContent='Проверяем браузер…';
-  report('Нажатие получено. Проверяем поддержку браузера…');
+  report('Нажатие получено. Проверяем поддержку платформы…');
   try{
+    if(window.Capacitor?.isNativePlatform?.())throw new Error('Это Android-приложение BLOCK. Встроенный браузерный Push API здесь не работает. Для push-уведомлений, включая работу в фоне и при закрытом приложении, нужна отдельная настройка Firebase Cloud Messaging (FCM).');
     // Все проверки до первого await выполняются прямо в обработчике нажатия.
     if(!me||!db)throw new Error('Сессия BLOCK не найдена. Выйди из аккаунта и войди снова.');
     if(!window.isSecureContext)throw new Error('Сайт открыт не через HTTPS. Открой официальную HTTPS-ссылку BLOCK.');
@@ -635,14 +660,14 @@ async function enablePushNotifications(){
   }catch(error){
     console.error('[BLOCK Push]',error);
     report('ОШИБКА: '+(error?.name?error.name+': ':'')+(error?.message||String(error)));
-    button.textContent='Повторить подключение';
+    button.textContent=window.Capacitor?.isNativePlatform?.()?'Нужна настройка FCM':'Повторить подключение';
     toast(error?.message||String(error));
   }finally{
     button.disabled=false;
   }
 }
 $('pushBtn').addEventListener('click',()=>{enablePushNotifications().catch(error=>{console.error('[BLOCK Push fatal]',error);toast(error?.message||String(error))})});
-$('pushSettingsBtn').addEventListener('click',async()=>{const b=$('pushSettingsBtn');b.disabled=true;b.textContent='Проверяем…';try{await enablePushNotifications()}finally{b.disabled=false;b.textContent=('Notification' in window&&Notification.permission==='granted')?'🔔 Уведомления разрешены':'🔔 Повторить подключение'}});
+$('pushSettingsBtn').addEventListener('click',async()=>{const b=$('pushSettingsBtn');b.disabled=true;b.textContent='Проверяем…';try{await enablePushNotifications()}finally{b.disabled=false;b.textContent=window.Capacitor?.isNativePlatform?.()?'Android: требуется FCM':(('Notification' in window&&Notification.permission==='granted')?'🔔 Уведомления разрешены':'🔔 Повторить подключение')}});
 function authMode(){$('authTitle').textContent=registerMode?'Создать аккаунт':'Войти в BLOCK';$('authSubmit').textContent=registerMode?'Зарегистрироваться':'Войти';$('switchText').textContent=registerMode?'Уже есть аккаунт?':'Нет аккаунта?';$('switchMode').textContent=registerMode?'Войти':'Создать';$('password').autocomplete=registerMode?'new-password':'current-password';$('emailField').classList.add('hidden');$('email').required=false;$('usernameField').classList.remove('hidden');$('username').required=true;$('username').autocomplete='username';$('username').placeholder='Например, player_01'}
 function errorText(e){if(e?.message?.includes('Invalid login'))return 'Неверный логин или пароль.';if(e?.message?.includes('User already registered'))return 'Такой логин уже занят. Выбери другой.';if(e?.message?.includes('Email not confirmed'))return 'В Supabase нужно отключить подтверждение email: Authentication → Providers → Email → Confirm email.';if(e?.message?.includes('duplicate key')||e?.code==='23505')return 'Такой логин уже занят. Выбери другой.';return e?.message||'Произошла ошибка. Попробуй ещё раз.'}
 async function loadProfile(){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',me.id).single();if(error)throw error;me=data}
