@@ -744,7 +744,6 @@ async function addMessage(m){
     file='<a class="file-link" href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener" download>📎 Скачать '+esc(name)+'</a>'+(executable?'<div class="file-safety">⚠️ Исполняемый файл. Скачивай и открывай только если доверяешь отправителю.</div>':'');
    }
   }
-  }
  }
  const d=new Date(m.created_at),time=isNaN(d.getTime())?'':d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
  el.innerHTML='<div class="bubble-content">'+body+'</div>'+file+'<div class="bubble-time">'+time+'</div>';
