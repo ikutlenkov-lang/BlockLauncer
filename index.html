@@ -1724,6 +1724,10 @@ authMode();boot();
  if(settingsHost&&settingsPanel)settingsHost.appendChild(settingsPanel);
  function activate(tab){
   nav.querySelectorAll('[data-block-tab]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blockTab===tab)));
+  const settings=document.getElementById('settingsScreen');
+  // The settings panel is moved into #blockGlobalPages, so explicitly hide it
+  // whenever another global section is selected.
+  if(settings)settings.classList.toggle('hidden',tab!=='settings');
   if(tab==='messenger'){
    pages.classList.remove('active');
    shell.style.display='';
@@ -1734,10 +1738,15 @@ authMode();boot();
   pages.dataset.section=tab;
   pages.classList.add('active');
   document.body.dataset.blockSection=tab;
-  if(tab==='live')window.dispatchEvent(new Event('block-live-open'));
+  if(tab==='live'){
+   if(settings)settings.classList.add('hidden');
+   window.dispatchEvent(new Event('block-live-open'));
+  }
   if(tab==='settings'){
-   const settings=document.getElementById('settingsScreen');
-   if(settings){settings.classList.remove('hidden');document.querySelectorAll('.workspace-panel').forEach(panel=>{if(panel!==settings)panel.classList.add('hidden')});}
+   if(settings){
+    settings.classList.remove('hidden');
+    document.querySelectorAll('.workspace-panel').forEach(panel=>{if(panel!==settings)panel.classList.add('hidden')});
+   }
   }
  }
  nav.addEventListener('click',event=>{
