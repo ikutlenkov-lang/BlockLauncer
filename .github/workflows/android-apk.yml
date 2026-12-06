@@ -36,6 +36,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Install BLOCK UnifiedPush native integration
+        run: node scripts/patch-android.mjs
+
       - name: Add microphone and notification permissions
         run: |
           python3 - <<'PY'
