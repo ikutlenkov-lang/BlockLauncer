@@ -180,3 +180,120 @@ drop policy if exists "Users can delete their own push subscriptions" on public.
 create policy "Users can delete their own push subscriptions"
 on public.push_subscriptions for delete to authenticated
 using (user_id = (select auth.uid()));
+
+-- BLOCK LIVE: shared expiring text/photo feed
+create table if not exists public.block_live_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  body text not null default '' check (char_length(body) <= 1500),
+  image_path text,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '5 days')
+);
+alter table public.block_live_posts enable row level security;
+create index if not exists block_live_posts_active_created_idx
+  on public.block_live_posts (expires_at, created_at desc);
+
+create or replace function public.set_block_live_expiry()
+returns trigger language plpgsql
+set search_path = 'public'
+as $$
+begin
+  new.created_at := now();
+  new.expires_at := new.created_at + interval '5 days';
+  return new;
+end;
+$$;
+
+drop trigger if exists block_live_set_expiry on public.block_live_posts;
+create trigger block_live_set_expiry
+before insert on public.block_live_posts
+for each row execute function public.set_block_live_expiry();
+
+drop policy if exists "Block Live users read active posts" on public.block_live_posts;
+create policy "Block Live users read active posts"
+on public.block_live_posts for select to authenticated
+using (expires_at > now());
+
+drop policy if exists "Users create their own Block Live posts" on public.block_live_posts;
+create policy "Users create their own Block Live posts"
+on public.block_live_posts for insert to authenticated
+with check (user_id = (select auth.uid()));
+
+drop policy if exists "Users delete their own Block Live posts" on public.block_live_posts;
+create policy "Users delete their own Block Live posts"
+on public.block_live_posts for delete to authenticated
+using (user_id = (select auth.uid()));
+
+-- Feed posts are public; RLS still limits anonymous reads to active rows only.
+grant usage on schema public to anon, authenticated;
+grant select on public.block_live_posts to anon, authenticated;
+grant insert, delete on public.block_live_posts to authenticated;
+
+drop policy if exists "Block Live public read active posts" on public.block_live_posts;
+create policy "Block Live public read active posts"
+on public.block_live_posts for select to anon
+using (expires_at > now());
+
+-- Only public profile-card fields are exposed to anonymous feed readers.
+grant select (id, username, avatar_url) on public.profiles to anon;
+drop policy if exists "Block Live public profile cards" on public.profiles;
+create policy "Block Live public profile cards"
+on public.profiles for select to anon
+using (true);
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('block-live-images', 'block-live-images', false, 5242880,
+  array['image/jpeg','image/png','image/webp','image/gif','image/avif'])
+on conflict (id) do update
+set public = false, file_size_limit = 5242880,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+grant select on storage.objects to anon, authenticated;
+drop policy if exists "Block Live images readable" on storage.objects;
+create policy "Block Live images readable"
+on storage.objects for select to authenticated
+using (bucket_id = 'block-live-images');
+drop policy if exists "Block Live public image access" on storage.objects;
+create policy "Block Live public image access"
+on storage.objects for select to anon
+using (bucket_id = 'block-live-images');
+
+drop policy if exists "Users upload their own Block Live images" on storage.objects;
+create policy "Users upload their own Block Live images"
+on storage.objects for insert to authenticated
+with check (bucket_id = 'block-live-images'
+  and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "Users delete their own Block Live images" on storage.objects;
+create policy "Users delete their own Block Live images"
+on storage.objects for delete to authenticated
+using (bucket_id = 'block-live-images'
+  and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Cleanup runs only for signed-in users and under their own RLS permissions.
+create or replace function public.cleanup_expired_block_live_posts()
+returns text[]
+language plpgsql
+security invoker
+set search_path = 'public'
+as $$
+declare
+  removed_paths text[];
+begin
+  with deleted as (
+    delete from public.block_live_posts
+    where expires_at <= now()
+      and user_id = (select auth.uid())
+    returning image_path
+  )
+  select coalesce(array_agg(image_path) filter (where image_path is not null), array[]::text[])
+  into removed_paths
+  from deleted;
+  return removed_paths;
+end;
+$$;
+revoke all on function public.cleanup_expired_block_live_posts() from public, anon;
+grant execute on function public.cleanup_expired_block_live_posts() to authenticated;
+
+notify pgrst, 'reload schema';
