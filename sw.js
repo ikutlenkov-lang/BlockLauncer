@@ -8,6 +8,7 @@ self.addEventListener('push', event => {
     renotify: true,
     requireInteraction: data.requireInteraction === true,
     vibrate: [180, 80, 180],
+    actions: data.requireInteraction ? [{ action: 'open', title: 'Открыть BLOCK' }] : [],
     data: { url: data.url || self.registration.scope }
   };
   event.waitUntil(self.registration.showNotification(title, options));
