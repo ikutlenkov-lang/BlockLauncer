@@ -56,31 +56,6 @@ jobs:
               text = text.replace(marker, "\n".join(missing) + "\n" + marker, 1)
               manifest.write_text(text, encoding="utf-8")
 
-          main_activity = next(Path("android/app/src/main").rglob("MainActivity.java"), None)
-          if main_activity is None:
-              raise SystemExit("Could not find generated MainActivity.java")
-          source = main_activity.read_text(encoding="utf-8")
-          if "POST_NOTIFICATIONS" not in source:
-              method = """
-              @Override
-              public void onCreate(android.os.Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  if (android.os.Build.VERSION.SDK_INT >= 33
-                          && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
-                          != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                      requestPermissions(
-                          new String[]{"android.permission.POST_NOTIFICATIONS"},
-                          1002
-                      );
-                  }
-              }
-          """
-              position = source.rfind("}")
-              if position < 0:
-                  raise SystemExit("Could not find end of MainActivity.java")
-              source = source[:position] + method + "\n" + source[position:]
-              main_activity.write_text(source, encoding="utf-8")
-
           print("Microphone and Android notification permission configured.")
           PY
 
