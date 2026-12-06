@@ -2,45 +2,29 @@ import webpush from "npm:web-push@3.6.7";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-block-push-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      ...corsHeaders,
-      "content-type": "application/json",
-    },
+    headers: { ...corsHeaders, "content-type": "application/json" },
   });
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: corsHeaders });
 
-  if (req.method !== "POST") {
-    return new Response("Method not allowed", {
-      status: 405,
-      headers: corsHeaders,
-    });
-  }
-
-  // Authenticate the database webhook before processing its payload.
   const webhookSecret = Deno.env.get("PUSH_WEBHOOK_SECRET") ?? "";
-  const authorization = req.headers.get("authorization") ?? "";
-
-  if (!webhookSecret || authorization !== `Bearer ${webhookSecret}`) {
-    console.warn("BLOCK push: webhook authorization failed", {
+  const suppliedSecret = req.headers.get("x-block-push-secret") ?? "";
+  if (!webhookSecret || suppliedSecret !== webhookSecret) {
+    console.warn("BLOCK push: webhook secret check failed", {
       secretConfigured: Boolean(webhookSecret),
-      authorizationHeaderPresent: Boolean(authorization),
+      customHeaderPresent: Boolean(suppliedSecret),
     });
-    return new Response("Unauthorized", {
-      status: 401,
-      headers: corsHeaders,
-    });
+    return new Response("Unauthorized", { status: 401, headers: corsHeaders });
   }
 
   const supabaseUrl = (Deno.env.get("BLOCK_URL") ?? "").replace(/\/$/, "");
@@ -48,190 +32,86 @@ Deno.serve(async (req) => {
   const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
   const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
   const vapidSubject = Deno.env.get("VAPID_SUBJECT") ?? "mailto:block@blocklaunch.com";
-
-  const missingSecrets = [
-    !supabaseUrl ? "BLOCK_URL" : null,
-    !serviceKey ? "BLOCK_SERVICE_ROLE_KEY" : null,
-    !vapidPublic ? "VAPID_PUBLIC_KEY" : null,
-    !vapidPrivate ? "VAPID_PRIVATE_KEY" : null,
+  const missing = [
+    !supabaseUrl && "BLOCK_URL",
+    !serviceKey && "BLOCK_SERVICE_ROLE_KEY",
+    !vapidPublic && "VAPID_PUBLIC_KEY",
+    !vapidPrivate && "VAPID_PRIVATE_KEY",
   ].filter(Boolean);
-
-  if (missingSecrets.length > 0) {
-    console.error("BLOCK push: required function secrets are missing", missingSecrets);
-    return jsonResponse({
-      error: "Push function secrets are incomplete",
-      missing: missingSecrets,
-    }, 500);
-  }
+  if (missing.length) return jsonResponse({ error: "Push secrets are incomplete", missing }, 500);
 
   let payload: any;
-  try {
-    payload = await req.json();
-  } catch (error) {
-    console.error("BLOCK push: invalid webhook JSON", String(error));
-    return new Response("Invalid JSON", {
-      status: 400,
-      headers: corsHeaders,
-    });
-  }
+  try { payload = await req.json(); }
+  catch { return new Response("Invalid JSON", { status: 400, headers: corsHeaders }); }
 
-  const message = payload?.record ?? payload?.data?.record ?? payload;
-  const receiverId = message?.receiver_id;
-  const senderId = message?.sender_id;
-
+  const table = payload?.table ?? payload?.data?.table ?? "";
+  const record = payload?.record ?? payload?.data?.record ?? payload;
+  const receiverId = record?.receiver_id;
+  const senderId = record?.sender_id;
   if (!receiverId || !senderId || receiverId === senderId) {
-    console.info("BLOCK push: webhook payload has no eligible recipient");
-    return jsonResponse({ ok: true, skipped: true, reason: "No recipient" });
+    return jsonResponse({ ok: true, skipped: true, reason: "No eligible recipient" });
   }
 
-  const headers = {
-    apikey: serviceKey,
-    authorization: `Bearer ${serviceKey}`,
-  };
-
-  const query = new URLSearchParams({
-    select: "endpoint,p256dh,auth",
-    user_id: `eq.${receiverId}`,
-  });
-
-  let response: Response;
-  try {
-    response = await fetch(
-      `${supabaseUrl}/rest/v1/push_subscriptions?${query}`,
-      { headers },
-    );
-  } catch (error) {
-    console.error("BLOCK push: subscription REST request failed before receiving a response", {
-      error: String(error),
-    });
-    return jsonResponse({
-      error: "Subscription database request failed",
-      details: String(error),
-    }, 502);
-  }
-
+  const isCall = table === "call_push_events";
+  const apiHeaders = { apikey: serviceKey, authorization: `Bearer ${serviceKey}` };
+  const query = new URLSearchParams({ select: "endpoint,p256dh,auth", user_id: `eq.${receiverId}` });
+  const response = await fetch(`${supabaseUrl}/rest/v1/push_subscriptions?${query}`, { headers: apiHeaders });
   if (!response.ok) {
-    const errorDetails = await response.text();
-    console.error("BLOCK push: subscription REST API returned an error", {
-      status: response.status,
-      statusText: response.statusText,
-      details: errorDetails.slice(0, 2000),
-    });
-
-    return jsonResponse({
-      error: "Could not load subscriptions",
-      database_status: response.status,
-      database_status_text: response.statusText,
-      details: errorDetails.slice(0, 2000),
-    }, 502);
+    const details = (await response.text()).slice(0, 1200);
+    console.error("BLOCK push: subscriptions query rejected", response.status, details);
+    return jsonResponse({ error: "Could not load subscriptions", status: response.status, details }, 502);
   }
 
-  let subscriptions: any[];
-  try {
-    subscriptions = await response.json();
-    if (!Array.isArray(subscriptions)) {
-      throw new Error("Subscription response was not an array");
-    }
-  } catch (error) {
-    console.error("BLOCK push: could not parse subscription response", String(error));
-    return jsonResponse({
-      error: "Invalid subscription response",
-      details: String(error),
-    }, 502);
-  }
+  const subscriptions = await response.json();
+  if (!Array.isArray(subscriptions)) return jsonResponse({ error: "Invalid subscriptions response" }, 502);
+  webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
 
-  console.info("BLOCK push: subscriptions loaded", {
-    count: subscriptions.length,
-  });
+  const content = String(record.content ?? "").trim();
+  const title = isCall ? "Входящий звонок · BLOCK" : "BLOCK";
+  const body = isCall
+    ? `${String(record.caller_name || "Пользователь BLOCK").slice(0, 70)} звонит тебе`
+    : content
+      ? (content.length > 140 ? content.slice(0, 137) + "..." : content)
+      : (record.attachment_name?.startsWith("voice-message|")
+        ? "🎙 Голосовое сообщение"
+        : record.attachment_name ? "📎 " + record.attachment_name : "У тебя новое сообщение");
 
-  try {
-    webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
-  } catch (error) {
-    console.error("BLOCK push: VAPID configuration is invalid", String(error));
-    return jsonResponse({
-      error: "Invalid VAPID configuration",
-      details: String(error),
-    }, 500);
-  }
-
-  const messageText = String(message.content ?? "").trim();
-  const body = messageText
-    ? (messageText.length > 140 ? messageText.slice(0, 137) + "..." : messageText)
-    : (message.attachment_name?.startsWith("voice-message|")
-      ? "🎙 Голосовое сообщение"
-      : message.attachment_name
-        ? "📎 " + message.attachment_name
-        : "У тебя новое сообщение");
-
-  const results = await Promise.all(
-    subscriptions.map(async (sub: any) => {
-      const subscription = {
-        endpoint: sub.endpoint,
-        keys: { p256dh: sub.p256dh, auth: sub.auth },
-      };
-
-      try {
-        await webpush.sendNotification(
-          subscription,
-          JSON.stringify({
-            title: "BLOCK",
-            body,
-            tag: `block-${senderId}`,
-            url: "./",
-          }),
-        );
-        return { result: "sent" };
-      } catch (error) {
-        const status = (error as any)?.statusCode;
-        console.error("BLOCK push: provider rejected a notification", {
-          status: status ?? null,
-          message: String((error as any)?.message ?? error).slice(0, 1000),
-        });
-
-        if (status === 404 || status === 410) {
-          const del = new URLSearchParams({
-            user_id: `eq.${receiverId}`,
-            endpoint: `eq.${sub.endpoint}`,
+  const results = await Promise.all(subscriptions.map(async (sub: any) => {
+    try {
+      await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        JSON.stringify({
+          title,
+          body,
+          tag: isCall ? `block-call-${record.call_id || senderId}` : `block-${senderId}`,
+          url: "./",
+          requireInteraction: isCall,
+        }),
+      );
+      return "sent";
+    } catch (error) {
+      const status = (error as any)?.statusCode;
+      console.error("BLOCK push: provider rejected notification", {
+        status: status ?? null,
+        message: String((error as any)?.message ?? error).slice(0, 500),
+      });
+      if (status === 404 || status === 410) {
+        const del = new URLSearchParams({ user_id: `eq.${receiverId}`, endpoint: `eq.${sub.endpoint}` });
+        try {
+          await fetch(`${supabaseUrl}/rest/v1/push_subscriptions?${del}`, {
+            method: "DELETE",
+            headers: { ...apiHeaders, Prefer: "return=minimal" },
           });
-
-          try {
-            const deleteResponse = await fetch(
-              `${supabaseUrl}/rest/v1/push_subscriptions?${del}`,
-              {
-                method: "DELETE",
-                headers: { ...headers, Prefer: "return=minimal" },
-              },
-            );
-
-            if (!deleteResponse.ok) {
-              console.error("BLOCK push: failed to delete expired subscription", {
-                status: deleteResponse.status,
-                details: (await deleteResponse.text()).slice(0, 1000),
-              });
-            }
-          } catch (deleteError) {
-            console.error("BLOCK push: expired subscription cleanup failed", String(deleteError));
-          }
+        } catch (cleanupError) {
+          console.warn("BLOCK push: expired subscription cleanup failed", String(cleanupError));
         }
-
-        return { result: "failed", status: status ?? null };
       }
-    }),
-  );
+      return "failed";
+    }
+  }));
 
-  const sent = results.filter((item) => item.result === "sent").length;
-  const failed = results.filter((item) => item.result === "failed").length;
-
-  console.info("BLOCK push: delivery attempt finished", {
-    subscriptions: subscriptions.length,
-    sent,
-    failed,
-  });
-
-  return jsonResponse({
-    ok: true,
-    subscriptions: subscriptions.length,
-    sent,
-    failed,
-  });
+  const sent = results.filter(x => x === "sent").length;
+  const failed = results.filter(x => x === "failed").length;
+  console.info("BLOCK push: delivery complete", { table, subscriptions: subscriptions.length, sent, failed });
+  return jsonResponse({ ok: true, type: isCall ? "call" : "message", subscriptions: subscriptions.length, sent, failed });
 });
