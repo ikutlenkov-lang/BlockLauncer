@@ -285,6 +285,36 @@ button,a,label{ -webkit-user-select:none;user-select:none; }
  .composer textarea{min-height:34px;font-size:13.5px}
  .bubble-time{font-size:9px}
 }
+
+/* BLOCK compact messenger + Android keyboard-safe layout */
+@media(max-width:760px){
+  .shell{height:var(--block-vv-height,100dvh)!important;min-height:0!important;padding:0!important;display:flex!important;align-items:stretch!important}
+  .window{height:var(--block-vv-height,100dvh)!important;min-height:0!important;width:100%!important;border:0!important;border-radius:0!important}
+  .content{flex:1;min-height:0;overflow:hidden}
+  .sidebar{display:none!important}
+  #chatScreen{flex:1;min-width:0;min-height:0;height:100%}
+  .chat-head{min-height:54px;height:auto;padding:6px 9px;gap:7px}
+  .chat-head>div:last-child{gap:4px!important;flex-wrap:nowrap;min-width:0}
+  .chat-head .ghost{padding:7px 8px;font-size:11px;white-space:nowrap}
+  #miniGameBtn{display:none!important}
+  #favoriteChatBtn{display:none!important}
+  #changeFriend{font-size:0!important;width:32px;height:32px;padding:0!important;flex:0 0 32px}
+  #changeFriend:after{content:"⋯";font-size:20px}
+  .messages{flex:1;min-height:0;overflow-y:auto;padding:10px 10px 8px;gap:6px}
+  .bubble{max-width:88%;padding:8px 10px;font-size:13px}
+  .composer-area{flex:none;position:relative;padding:6px 8px calc(5px + env(safe-area-inset-bottom));background:#0d1523}
+  .composer{gap:2px;padding:3px 5px;border-radius:17px}
+  .composer .tool{width:30px;min-width:30px;height:34px;flex:0 0 30px;font-size:15px}
+  .composer textarea{min-width:0;min-height:34px;max-height:96px;padding:7px 3px;font-size:14px}
+  .composer .send{width:34px;min-width:34px;height:34px;flex:0 0 34px}
+  .composer-note{display:none}
+  .voice-preview{margin:0 0 6px;padding:7px}
+}
+@media(min-width:761px){
+  .sidebar{display:none!important}
+  #chatScreen{flex:1}
+}
+
 </style>
 <style id="block-motion-system">
 /* BLOCK motion system — smooth, lightweight and mobile-safe */
@@ -1818,6 +1848,40 @@ authMode();boot();
  render();
 })();
 </script>
+
+<script id="block-compact-keyboard-fix">
+(()=> {
+  const root=document.documentElement;
+  const chat=document.getElementById('chatScreen');
+  const input=document.getElementById('messageInput');
+  const messages=document.getElementById('messages');
+  const mobile=()=>window.matchMedia('(max-width: 760px)').matches;
+  const syncViewport=()=>{
+    if(!mobile()){root.style.removeProperty('--block-vv-height');return;}
+    const vv=window.visualViewport;
+    const height=vv&&vv.height?vv.height:window.innerHeight;
+    root.style.setProperty('--block-vv-height',Math.max(240,Math.round(height))+'px');
+  };
+  const keepLatest=()=>{
+    if(!messages)return;
+    requestAnimationFrame(()=>{messages.scrollTop=messages.scrollHeight;});
+  };
+  syncViewport();
+  window.addEventListener('resize',syncViewport,{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(syncViewport,120),{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',()=>{syncViewport();if(document.activeElement===input)keepLatest();},{passive:true});
+    window.visualViewport.addEventListener('scroll',syncViewport,{passive:true});
+  }
+  if(input){
+    input.addEventListener('focus',()=>{syncViewport();setTimeout(keepLatest,80);setTimeout(keepLatest,250);});
+  }
+  if(messages&&window.ResizeObserver){
+    new ResizeObserver(()=>{if(document.activeElement===input)keepLatest();}).observe(messages);
+  }
+})();
+</script>
+
 </body>
 </html>
 
