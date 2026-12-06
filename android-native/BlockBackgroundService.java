@@ -63,7 +63,7 @@ public class BlockBackgroundService extends Service {
         }
         running = true;
         executor = Executors.newSingleThreadScheduledExecutor();
-        executor.scheduleWithFixedDelay(this::pollSafely, 2, 20, TimeUnit.SECONDS);
+        executor.scheduleWithFixedDelay(this::pollSafely, 2, 10, TimeUnit.SECONDS);
     }
 
     private void pollSafely() {
