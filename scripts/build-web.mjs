@@ -18,6 +18,6 @@ const page = await readFile('www/index.html', 'utf8');
 const tag = '<script src="./native-notifications.js"></script>';
 if (!page.includes(tag)) {
   if (!page.includes('</body>')) throw new Error('В index.html не найден закрывающий тег body');
-  await writeFile('www/index.html', page.replace('</body>', tag + '\\n</body>'));
+  await writeFile('www/index.html', page.replace('</body>', tag + '\n</body>'));
 }
 console.log('BLOCK Android web assets prepared, native notification bridge bundled.');
