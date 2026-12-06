@@ -8,6 +8,8 @@ on:
       - "sw.js"
       - "package.json"
       - "capacitor.config.json"
+      - "native-notifications-entry.js"
+      - "scripts/**"
       - ".github/workflows/build-block-apk.yml"
   workflow_dispatch:
 
@@ -19,29 +21,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Prepare web app
+      - name: Build optimized web assets and native notification bridge
         run: npm run build:web
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Add microphone and notification permissions
+      - name: Add Android permissions
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -55,11 +57,11 @@ jobs:
           for permission in permissions:
               tag = f'<uses-permission android:name="{permission}" />'
               if tag not in s:
-                  s = s.replace("<application", f"    {tag}\\n    <application", 1)
+                  s = s.replace("<application", "    " + tag + "\\n    <application", 1)
           p.write_text(s)
           PY
 
-      - name: Sync Android project
+      - name: Sync native plugins
         run: npx cap sync android
 
       - name: Build debug APK
@@ -71,7 +73,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BLOCK-Messenger-APK
+          name: BLOCK-Messenger-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

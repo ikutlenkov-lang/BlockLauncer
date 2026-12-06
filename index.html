@@ -240,6 +240,16 @@ button,a,label{ -webkit-user-select:none;user-select:none; }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+
+/* Android performance and touch refinements */
+@media(max-width:760px){
+  html,body{background:var(--bg);touch-action:pan-y}
+  button,.nav-btn,.tool,.send,.ghost{touch-action:manipulation}
+  .window,.content,.chat,.messages,.workspace-panel{min-width:0}
+  .messages{contain:layout paint}
+  .bubble,.group-message{overflow-wrap:anywhere}
+  .topbar,.chat-head,.composer-area,.sidebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 </style>
 <style id="block-motion-system">
 /* BLOCK motion system — smooth, lightweight and mobile-safe */
@@ -588,86 +598,73 @@ function base64UrlToBytes(value){const padding='='.repeat((4-value.length%4)%4);
 async function enablePushNotifications(){
   const button=$('pushBtn');
   const diagnostic=$('pushDiagnostic');
-  const report=(message)=>{diagnostic.hidden=false;diagnostic.textContent='Диагностика push: '+message;};
+  const report=(message)=>{diagnostic.hidden=false;diagnostic.textContent='Диагностика уведомлений: '+message;};
   button.disabled=true;
-  button.textContent='Проверяем браузер…';
-  report('Нажатие получено. Проверяем поддержку платформы…');
+  button.textContent='Проверяем уведомления…';
+  report('Проверяем платформу и разрешения…');
   try{
-    if(window.Capacitor?.isNativePlatform?.())throw new Error('Это Android-приложение BLOCK. Встроенный браузерный Push API здесь не работает. Для push-уведомлений, включая работу в фоне и при закрытом приложении, нужна отдельная настройка Firebase Cloud Messaging (FCM).');
-    // Все проверки до первого await выполняются прямо в обработчике нажатия.
-    if(!me||!db)throw new Error('Сессия BLOCK не найдена. Выйди из аккаунта и войди снова.');
-    if(!window.isSecureContext)throw new Error('Сайт открыт не через HTTPS. Открой официальную HTTPS-ссылку BLOCK.');
-    if(!('serviceWorker' in navigator))throw new Error('В этом браузере нет поддержки Service Worker. Попробуй Chrome.');
-    if(!('PushManager' in window))throw new Error('Этот браузер не поддерживает Push API. Попробуй Chrome.');
-    if(!('Notification' in window))throw new Error('Браузер не предоставляет API уведомлений. Попробуй Chrome.');
+    if(!me||!db)throw new Error('Сначала войди в аккаунт BLOCK.');
+    const nativeApi=window.BlockNativeNotifications;
+    if(nativeApi?.isNative?.()){
+      report('Это Android-приложение. Запрашиваем системное разрешение Android…');
+      const permission=await nativeApi.requestPermission();
+      if(permission!=='granted')throw new Error('Android не разрешил уведомления. Разреши их в настройках приложения → Уведомления.');
+      await nativeApi.showTestNotification();
+      report('Android-уведомления включены. Проверочное уведомление отправлено.');
+      button.textContent='🔔 Android-уведомления включены';
+      toast('Уведомления BLOCK разрешены на этом устройстве.');
+      return;
+    }
 
-    // Важно для мобильных браузеров: запрос разрешения запускается без
-    // предварительных await/requestAnimationFrame, пока действует жест пользователя.
-    report('API поддерживаются. Текущее разрешение: '+Notification.permission+'.');
+    if(!window.isSecureContext)throw new Error('Сайт должен быть открыт через HTTPS.');
+    if(!('serviceWorker' in navigator))throw new Error('В этом браузере нет поддержки Service Worker.');
+    if(!('PushManager' in window))throw new Error('Этот браузер не поддерживает Web Push. Для сайта используй совместимый браузер.');
+
+    report('Запрашиваем разрешение браузера…');
     let permission=Notification.permission;
-    if(permission==='default'){
-      button.textContent='Запрашиваем разрешение…';
-      report('Ожидаем ответ браузера на запрос разрешения…');
-      permission=await Notification.requestPermission();
-    }
-    if(permission!=='granted'){
-      if(permission==='denied')throw new Error('Разрешение ранее заблокировано. Открой настройки сайта в браузере → Уведомления и разреши их.');
-      throw new Error('Браузер не выдал разрешение на уведомления.');
-    }
+    if(permission==='default')permission=await Notification.requestPermission();
+    if(permission!=='granted')throw new Error(permission==='denied'?'Разрешение уведомлений заблокировано в настройках браузера.':'Разрешение на уведомления не получено.');
 
-    report('Разрешение получено. Регистрируем Service Worker…');
-    button.textContent='Регистрируем уведомления…';
+    report('Регистрируем Service Worker…');
+    button.textContent='Подключаем уведомления…';
     const baseUrl=new URL('./',document.baseURI);
-    const registration=await navigator.serviceWorker.register(new URL('sw.js',baseUrl),{
-      scope:baseUrl.pathname,
-      updateViaCache:'none'
-    });
-    report('Service Worker зарегистрирован. Ожидаем его готовности…');
+    const registration=await navigator.serviceWorker.register(new URL('sw.js',baseUrl),{scope:baseUrl.pathname,updateViaCache:'none'});
     await navigator.serviceWorker.ready;
-
-    report('Service Worker готов. Проверяем Push-подписку…');
     let subscription=await registration.pushManager.getSubscription();
     const expectedApplicationKey=base64UrlToBytes(VAPID_PUBLIC_KEY);
     if(subscription){
       const currentApplicationKey=subscription.options?.applicationServerKey;
-      const sameKey=!!currentApplicationKey &&
-        currentApplicationKey.byteLength===expectedApplicationKey.byteLength &&
-        expectedApplicationKey.every((byte,index)=>byte===new Uint8Array(currentApplicationKey)[index]);
-      if(!sameKey){
-        report('Обнаружена старая push-подписка. Обновляем её под новый VAPID-ключ…');
-        await subscription.unsubscribe();
-        subscription=null;
-      }
+      const sameKey=!!currentApplicationKey&&currentApplicationKey.byteLength===expectedApplicationKey.byteLength&&expectedApplicationKey.every((byte,index)=>byte===new Uint8Array(currentApplicationKey)[index]);
+      if(!sameKey){await subscription.unsubscribe();subscription=null;}
     }
-    if(!subscription){
-      subscription=await registration.pushManager.subscribe({
-        userVisibleOnly:true,
-        applicationServerKey:expectedApplicationKey
-      });
-    }
+    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:expectedApplicationKey});
     const json=subscription.toJSON();
     if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('Браузер не вернул ключи push-подписки.');
-
-    report('Подписка браузера создана. Сохраняем её в BLOCK…');
-    const {error}=await db.from('push_subscriptions').upsert({
-      user_id:me.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth
-    },{onConflict:'user_id,endpoint'});
+    const {error}=await db.from('push_subscriptions').upsert({user_id:me.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth},{onConflict:'user_id,endpoint'});
     if(error)throw new Error('Supabase не сохранил подписку: '+error.message);
-
-    report('Готово: подписка сохранена.');
+    report('Web Push подключён и сохранён в Supabase.');
     button.textContent='🔔 Уведомления включены';
     toast('Уведомления подключены на этом устройстве.');
   }catch(error){
-    console.error('[BLOCK Push]',error);
+    console.error('[BLOCK Notifications]',error);
     report('ОШИБКА: '+(error?.name?error.name+': ':'')+(error?.message||String(error)));
-    button.textContent=window.Capacitor?.isNativePlatform?.()?'Нужна настройка FCM':'Повторить подключение';
+    button.textContent=window.BlockNativeNotifications?.isNative?.()?'Повторить разрешение Android':'Повторить подключение';
     toast(error?.message||String(error));
-  }finally{
-    button.disabled=false;
-  }
+  }finally{button.disabled=false;}
 }
-$('pushBtn').addEventListener('click',()=>{enablePushNotifications().catch(error=>{console.error('[BLOCK Push fatal]',error);toast(error?.message||String(error))})});
-$('pushSettingsBtn').addEventListener('click',async()=>{const b=$('pushSettingsBtn');b.disabled=true;b.textContent='Проверяем…';try{await enablePushNotifications()}finally{b.disabled=false;b.textContent=window.Capacitor?.isNativePlatform?.()?'Android: требуется FCM':(('Notification' in window&&Notification.permission==='granted')?'🔔 Уведомления разрешены':'🔔 Повторить подключение')}});
+async function notifyNativeIncomingMessage(message){
+  const api=window.BlockNativeNotifications;
+  if(!api?.isNative?.()||!message||String(message.sender_id)===String(me?.id))return;
+  const chatIsVisible=document.visibilityState==='visible'&&$('chatScreen')&&!$('chatScreen').classList.contains('hidden');
+  if(chatIsVisible)return;
+  try{
+    const title=friend?friendDisplayName(friend):'Новое сообщение BLOCK';
+    const body=String(message.content||'Вложение').slice(0,180);
+    await api.showMessageNotification(title,body,{messageId:String(message.id),senderId:String(message.sender_id)});
+  }catch(error){console.warn('[BLOCK Android notification]',error);}
+}
+$('pushBtn').addEventListener('click',()=>{enablePushNotifications().catch(error=>{console.error('[BLOCK Notifications fatal]',error);toast(error?.message||String(error))})});
+$('pushSettingsBtn').addEventListener('click',async()=>{const b=$('pushSettingsBtn');b.disabled=true;b.textContent='Проверяем…';try{await enablePushNotifications()}finally{b.disabled=false;b.textContent=window.BlockNativeNotifications?.isNative?.()?'🔔 Android-уведомления':'🔔 Уведомления'}});
 function authMode(){$('authTitle').textContent=registerMode?'Создать аккаунт':'Войти в BLOCK';$('authSubmit').textContent=registerMode?'Зарегистрироваться':'Войти';$('switchText').textContent=registerMode?'Уже есть аккаунт?':'Нет аккаунта?';$('switchMode').textContent=registerMode?'Войти':'Создать';$('password').autocomplete=registerMode?'new-password':'current-password';$('emailField').classList.add('hidden');$('email').required=false;$('usernameField').classList.remove('hidden');$('username').required=true;$('username').autocomplete='username';$('username').placeholder='Например, player_01'}
 function errorText(e){if(e?.message?.includes('Invalid login'))return 'Неверный логин или пароль.';if(e?.message?.includes('User already registered'))return 'Такой логин уже занят. Выбери другой.';if(e?.message?.includes('Email not confirmed'))return 'В Supabase нужно отключить подтверждение email: Authentication → Providers → Email → Confirm email.';if(e?.message?.includes('duplicate key')||e?.code==='23505')return 'Такой логин уже занят. Выбери другой.';return e?.message||'Произошла ошибка. Попробуй ещё раз.'}
 async function loadProfile(){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',me.id).single();if(error)throw error;me=data}
@@ -681,7 +678,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authErro
  localStorage.setItem(KEY,'1');await loadUsers();
  }catch(err){$('authError').textContent=errorText(err)}finally{$('authSubmit').disabled=false;authMode()}});
 async function loadUsers(){show('pickScreen');$('usersList').innerHTML='<div class="empty">Загружаем пользователей…</div>';try{const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username');if(error)throw error;const active=localStorage.getItem(ACTIVE_CHAT);if(active==='self'){await openFriend(me);return}if(!data.length){$('usersList').innerHTML='<div class="empty">Пока никто не зарегистрировался. Можно открыть ⭐ Избранное из окна чата.</div>';return}const saved=localStorage.getItem(FRIEND),chosen=data.find(u=>String(u.id)===saved);if(chosen){await openFriend(chosen);return}$('usersList').innerHTML='';data.forEach(u=>{const b=document.createElement('button');b.className='user-row';b.innerHTML='<div class="avatar">'+avatarMarkup(u)+'</div><div><div class="user-name">'+esc(friendDisplayName(u))+'</div><div class="user-hint">'+esc(u.status_text||'Нажми, чтобы открыть личный чат')+'</div></div>';b.addEventListener('click',()=>openFriend(u));$('usersList').appendChild(b)})}catch(err){$('usersError').textContent=errorText(err);$('usersList').innerHTML='<div class="empty">Не удалось загрузить пользователей. Проверь SQL-настройку Supabase.</div>'}}
-async function openFriend(u){if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(scheduledTimer){clearInterval(scheduledTimer);scheduledTimer=null}friend=u;const selfChat=String(u.id)===String(me.id);localStorage.setItem(ACTIVE_CHAT,selfChat?'self':String(u.id));if(!selfChat)localStorage.setItem(FRIEND,String(u.id));$('messages').innerHTML='<div class="date-pill">'+(selfChat?'Избранное · видно только тебе':'Начало переписки')+'</div>';historyIds.clear();renderFriendHeader();show('chatScreen');await loadHistory();connectRealtime();setupCallChannel();pollTimer=setInterval(()=>{if(friend&&document.visibilityState==='visible'){loadHistory(true);refreshReactions()}},8000);scheduledTimer=setInterval(processScheduledMessages,30000);processScheduledMessages()}
+async function openFriend(u){if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(scheduledTimer){clearInterval(scheduledTimer);scheduledTimer=null}friend=u;const selfChat=String(u.id)===String(me.id);localStorage.setItem(ACTIVE_CHAT,selfChat?'self':String(u.id));if(!selfChat)localStorage.setItem(FRIEND,String(u.id));$('messages').innerHTML='<div class="date-pill">'+(selfChat?'Избранное · видно только тебе':'Начало переписки')+'</div>';historyIds.clear();renderFriendHeader();show('chatScreen');await loadHistory();connectRealtime();setupCallChannel();pollTimer=setInterval(()=>{if(friend&&document.visibilityState==='visible'){loadHistory(true);refreshReactions()}},8000);scheduledTimer=setInterval(()=>{if(document.visibilityState==='visible')processScheduledMessages()},60000);processScheduledMessages()}
 function messageKey(m){return String(m.id)}
 async function addMessage(m){const key=messageKey(m);if(historyIds.has(key))return;historyIds.add(key);const mine=String(m.sender_id)===String(me.id);const el=document.createElement('div');el.className='bubble'+(mine?' mine':'');el.dataset.messageId=String(m.id);let body=esc(m.content||'');let file='';if(m.attachment_path){const name=String(m.attachment_name||'Вложение');const voice=name.startsWith('voice-message|');const {data,error}=await db.storage.from('block-files').createSignedUrl(m.attachment_path,3600,voice?{}:{download:true});if(!error&&data?.signedUrl){if(voice){const duration=esc(name.split('|')[1]||'');file='<div class="voice-label">🎙 Голосовое сообщение'+(duration?' · '+duration:'')+'</div><audio class="voice-audio" controls preload="metadata" src="'+esc(data.signedUrl)+'"></audio>'}else{const executable=/\.(apk|exe)$/i.test(name);file='<a class="file-link" href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener" download>📎 Скачать '+esc(name)+'</a>'+(executable?'<div class="file-safety">⚠️ Исполняемый файл. Скачивай и открывай только если доверяешь отправителю.</div>':'')}}}const d=new Date(m.created_at),time=isNaN(d.getTime())?'':d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});el.innerHTML=body+file+'<div class="bubble-time">'+time+'</div><div class="bubble-reactions" data-reactions-for="'+esc(m.id)+'"></div><div class="reaction-picker">'+['❤️','😂','👍','🔥','😮','😢'].map(x=>'<button type="button" data-react-id="'+esc(m.id)+'" data-react-emoji="'+x+'">'+x+'</button>').join('')+'</div><button class="bubble-pin" type="button" data-pin-id="'+esc(m.id)+'">📌 Закрепить</button>';$('messages').appendChild(el);syncPinButton(el);renderPinnedBar();loadOneReaction(m.id,el);$('messages').scrollTop=$('messages').scrollHeight}
 
@@ -716,7 +713,7 @@ function saveFavoritesMessage(message){const key=favoritesMessagesKey();let list
 async function loadHistory(silent=false){if(isFavoritesChat()){let list=[];try{list=JSON.parse(localStorage.getItem(favoritesMessagesKey())||'[]');if(!Array.isArray(list))list=[]}catch{list=[]}for(const m of list)await addMessage(m);return}const {data,error}=await db.from('messages').select('*').or('and(sender_id.eq.'+me.id+',receiver_id.eq.'+friend.id+'),and(sender_id.eq.'+friend.id+',receiver_id.eq.'+me.id+')').order('created_at',{ascending:true});if(error){if(!silent)toast('История: '+errorText(error));return}for(const m of data||[])await addMessage(m)}
 function updateFriendPresence(){if(!friend||!presenceChannel)return;const online=!!presenceChannel.presenceState()[String(friend.id)];$('friendState').innerHTML=online?'<span class="online-dot"></span>В сети':esc(friend.status_text||'Не в сети')}
 function startPresence(){if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=db.channel('block-presence-global',{config:{presence:{key:String(me.id)}}}).on('presence',{event:'sync'},updateFriendPresence).subscribe(async status=>{if(status==='SUBSCRIBED'){await presenceChannel.track({username:me.username,online_at:new Date().toISOString()});updateFriendPresence()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){setConnection('нет соединения')}});setupBattleshipChannel()}
-function connectRealtime(){if(channel)db.removeChannel(channel);channel=db.channel('block-chat-'+[me.id,friend.id].sort().join('-')).on('broadcast',{event:'mini_game'},({payload})=>handleMiniGameEvent(payload)).on('broadcast',{event:'typing'},({payload})=>{if(!payload||String(payload.from)!==String(friend?.id)||String(payload.to)!==String(me.id))return;$('typingIndicator').classList.toggle('hidden',!payload.typing);if(payload.typing){clearTimeout(typingHideTimer);typingHideTimer=setTimeout(()=>$('typingIndicator').classList.add('hidden'),3500)}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{const m=payload.new;if((m.sender_id===me.id&&m.receiver_id===friend.id)||(m.sender_id===friend.id&&m.receiver_id===me.id))await addMessage(m)}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles',filter:'id=eq.'+friend.id},payload=>{friend=payload.new;renderFriendHeader();updateFriendPresence()}).subscribe(status=>{if(status==='SUBSCRIBED'){setConnection('в сети')}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){setConnection('нет соединения');$('friendState').textContent='Проблема соединения'}})}
+function connectRealtime(){if(channel)db.removeChannel(channel);channel=db.channel('block-chat-'+[me.id,friend.id].sort().join('-')).on('broadcast',{event:'mini_game'},({payload})=>handleMiniGameEvent(payload)).on('broadcast',{event:'typing'},({payload})=>{if(!payload||String(payload.from)!==String(friend?.id)||String(payload.to)!==String(me.id))return;$('typingIndicator').classList.toggle('hidden',!payload.typing);if(payload.typing){clearTimeout(typingHideTimer);typingHideTimer=setTimeout(()=>$('typingIndicator').classList.add('hidden'),3500)}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{const m=payload.new;if((m.sender_id===me.id&&m.receiver_id===friend.id)||(m.sender_id===friend.id&&m.receiver_id===me.id)){await addMessage(m);if(String(m.sender_id)!==String(me.id))void notifyNativeIncomingMessage(m)}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles',filter:'id=eq.'+friend.id},payload=>{friend=payload.new;renderFriendHeader();updateFriendPresence()}).subscribe(status=>{if(status==='SUBSCRIBED'){setConnection('в сети')}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){setConnection('нет соединения');$('friendState').textContent='Проблема соединения'}})}
 async function sendMessage(content,attachment_path=null,attachment_name=null){if(sending)return;sending=true;stopTyping();try{if(isFavoritesChat()){const data={id:'fav-'+crypto.randomUUID(),sender_id:me.id,receiver_id:me.id,content,attachment_path,attachment_name,created_at:new Date().toISOString()};saveFavoritesMessage(data);await addMessage(data);return}const {data,error}=await db.from('messages').insert({sender_id:me.id,receiver_id:friend.id,content,attachment_path,attachment_name}).select().single();if(error)throw error;await addMessage(data)}catch(err){toast('Не отправлено: '+errorText(err))}finally{sending=false}}
 async function sendLongTextAsFile(){const content=$('messageInput').value.trim();if(!content||!friend)return;if(content.length>1000000){toast('Текст слишком большой для одного файла');return}try{const blob=new Blob(['\uFEFF'+content],{type:'text/plain;charset=utf-8'});const file=new File([blob],'message.txt',{type:'text/plain'});const path=me.id+'/'+crypto.randomUUID()+'-message.txt';toast('Создаём message.txt…');const {error}=await db.storage.from('block-files').upload(path,file,{upsert:false,contentType:'text/plain'});if(error)throw error;$('messageInput').value='';$('messageInput').style.height='42px';$('longMessageOffer').classList.add('hidden');await sendMessage('📄 Длинное сообщение отправлено файлом message.txt',path,'message.txt')}catch(err){toast('Не удалось создать файл: '+errorText(err))}}
 
