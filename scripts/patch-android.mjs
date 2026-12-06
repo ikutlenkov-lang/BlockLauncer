@@ -29,21 +29,36 @@ await writeFile(manifestPath, manifest);
 const mainPath = 'android/app/src/main/java/com/block/messenger/MainActivity.java';
 let main = await readFile(mainPath, 'utf8');
 if (!main.includes('UnifiedPushPlugin')) {
-  main = main.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport com.block.messenger.UnifiedPushPlugin;');
+  main = main.replace(
+    'import com.getcapacitor.BridgeActivity;',
+    'import com.getcapacitor.BridgeActivity;\nimport com.block.messenger.UnifiedPushPlugin;'
+  );
 
-  // Capacitor templates can already declare onCreate(). Add registration to
-  // that method instead of creating a second method (which breaks javac).
-  const onCreate = /(public|protected)\s+void\s+onCreate\s*\\(\s*Bundle\s+\\w+\s*\\)\s*\\{/;
-  if (onCreate.test(main)) {
-    main = main.replace(onCreate, match => match + '\n        registerPlugin(UnifiedPushPlugin.class);');
+  // Add plugin registration inside an existing onCreate method when present.
+  // Avoid declaring a second onCreate(Bundle), which makes javac fail.
+  const methodMatch = main.match(/onCreate\s*\(/);
+  if (methodMatch) {
+    const methodIndex = methodMatch.index;
+    const bodyStart = main.indexOf('{', methodIndex);
+    if (bodyStart < 0) throw new Error('Не найдено тело MainActivity.onCreate()');
+    main = main.slice(0, bodyStart + 1) +
+      '\n        registerPlugin(UnifiedPushPlugin.class);' +
+      main.slice(bodyStart + 1);
   } else {
     if (!main.includes('import android.os.Bundle;')) {
-      main = main.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;');
+      main = main.replace(
+        'import com.getcapacitor.BridgeActivity;',
+        'import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;'
+      );
     }
-    main = main.replace(
-      'public class MainActivity extends BridgeActivity {',
-      'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(UnifiedPushPlugin.class);\n        super.onCreate(savedInstanceState);\n    }'
-    );
+    const classStart = main.indexOf('public class MainActivity extends BridgeActivity {');
+    if (classStart < 0) throw new Error('Не найден класс MainActivity');
+    const bodyStart = main.indexOf('{', classStart);
+    main = main.slice(0, bodyStart + 1) +
+      '\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n' +
+      '        registerPlugin(UnifiedPushPlugin.class);\n' +
+      '        super.onCreate(savedInstanceState);\n    }' +
+      main.slice(bodyStart + 1);
   }
   await writeFile(mainPath, main);
 }
