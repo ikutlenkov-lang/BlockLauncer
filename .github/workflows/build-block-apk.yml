@@ -41,6 +41,24 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Add microphone and notification permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          permissions = [
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.POST_NOTIFICATIONS",
+          ]
+          for permission in permissions:
+              tag = f'<uses-permission android:name="{permission}" />'
+              if tag not in s:
+                  s = s.replace("<application", f"    {tag}\\n    <application", 1)
+          p.write_text(s)
+          PY
+
       - name: Sync Android project
         run: npx cap sync android
 
