@@ -29,8 +29,22 @@ await writeFile(manifestPath, manifest);
 const mainPath = 'android/app/src/main/java/com/block/messenger/MainActivity.java';
 let main = await readFile(mainPath, 'utf8');
 if (!main.includes('UnifiedPushPlugin')) {
-  main = main.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;\nimport com.block.messenger.UnifiedPushPlugin;');
-  main = main.replace('public class MainActivity extends BridgeActivity {', 'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(UnifiedPushPlugin.class);\n        super.onCreate(savedInstanceState);\n    }');
+  main = main.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport com.block.messenger.UnifiedPushPlugin;');
+
+  // Capacitor templates can already declare onCreate(). Add registration to
+  // that method instead of creating a second method (which breaks javac).
+  const onCreate = /(public|protected)\\s+void\\s+onCreate\\s*\\(\\s*Bundle\\s+\\w+\\s*\\)\\s*\\{/;
+  if (onCreate.test(main)) {
+    main = main.replace(onCreate, match => match + '\\n        registerPlugin(UnifiedPushPlugin.class);');
+  } else {
+    if (!main.includes('import android.os.Bundle;')) {
+      main = main.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;');
+    }
+    main = main.replace(
+      'public class MainActivity extends BridgeActivity {',
+      'public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(UnifiedPushPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }'
+    );
+  }
   await writeFile(mainPath, main);
 }
 console.log('BLOCK UnifiedPush native integration installed.');
