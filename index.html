@@ -1599,7 +1599,18 @@ let blockLiveSelectedFile=null,blockLiveRefreshTimer=null,blockLiveLoading=false
 function blockLiveAvatar(user){const name=esc(user?.username||'B');return user?.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="">':esc(name.slice(0,1).toUpperCase())}
 function blockLiveTime(value){const d=new Date(value);return isNaN(d.getTime())?'':d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 async function blockLiveCleanup(){
- try{const {data,error}=await db.rpc('cleanup_expired_block_live_posts');if(error)throw error;const paths=(data||[]).filter(Boolean);for(let i=0;i<paths.length;i+=100){const {error:removeError}=await db.storage.from('block-live-images').remove(paths.slice(i,i+100));if(removeError)console.warn('Block Live image cleanup:',removeError.message)}}catch(e){console.warn('Block Live expiry cleanup:',e.message)}
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session?.user?.id)return;
+  const {data,error}=await db.rpc('cleanup_expired_block_live_posts');
+  if(error)throw error;
+  const paths=(data||[]).filter(Boolean);
+  for(let i=0;i<paths.length;i+=100){
+   const {error:removeError}=await db.storage.from('block-live-images').remove(paths.slice(i,i+100));
+   if(removeError)console.warn('Block Live image cleanup:',removeError.message);
+  }
+ }catch(e){console.warn('Block Live expiry cleanup:',e.message)}
 }
 async function blockLiveLoad(){
  if(!db||!me||blockLiveLoading)return;
