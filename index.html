@@ -644,19 +644,21 @@ async function enablePushNotifications(){
       report('Запрашиваем системное разрешение Android…');
       const permission=await nativeApi.requestPermission();
       if(permission!=='granted')throw new Error('Android не разрешил уведомления. Разреши их в настройках приложения → Уведомления.');
-      report('Подключаем BLOCK к UnifiedPush…');
-      const registration=await nativeApi.registerPush();
-      const {error}=await db.from('push_subscriptions').upsert({
-        user_id:me.id,
-        endpoint:registration.endpoint,
-        p256dh:registration.p256dh,
-        auth:registration.auth
-      },{onConflict:'user_id,endpoint'});
-      if(error)throw new Error('Supabase не сохранил Android push-подписку: '+error.message);
+      report('Получаем защищённую сессию BLOCK…');
+      const {data,error}=await db.auth.getSession();
+      if(error||!data?.session)throw new Error('Не удалось получить активную сессию BLOCK. Выйди и войди снова.');
+      report('Запускаем фоновую службу BLOCK…');
+      await nativeApi.startBackgroundMonitoring({
+        url:SUPABASE_URL,
+        anon:SUPABASE_ANON_KEY,
+        userId:me.id,
+        accessToken:data.session.access_token,
+        refreshToken:data.session.refresh_token
+      });
       await nativeApi.showTestNotification();
-      report('Нативный push подключён. Подписка сохранена в Supabase; сообщения будут приходить через Android даже при закрытом BLOCK.');
-      button.textContent='🔔 Android push подключён';
-      toast('Нативные уведомления BLOCK подключены.');
+      report('Фоновая служба запущена. Android покажет постоянное уведомление «BLOCK работает в фоне». Проверка новых сообщений выполняется примерно раз в 20 секунд.');
+      button.textContent='🔔 Фоновые уведомления включены';
+      toast('BLOCK работает в фоне. ntfy не требуется.');
       return;
     }
 
@@ -692,7 +694,7 @@ async function enablePushNotifications(){
   }catch(error){
     console.error('[BLOCK Notifications]',error);
     report('ОШИБКА: '+(error?.name?error.name+': ':'')+(error?.message||String(error)));
-    button.textContent=window.BlockNativeNotifications?.isNative?.()?'Повторить разрешение Android':'Повторить подключение';
+    button.textContent=window.BlockNativeNotifications?.isNative?.()?'Повторить запуск фоновой службы':'Повторить подключение';
     toast(error?.message||String(error));
   }finally{button.disabled=false;}
 }
@@ -1367,7 +1369,7 @@ $('deleteAccountBtn').addEventListener('click',async()=>{
     button.disabled=false;button.textContent='Удалить аккаунт навсегда';
   }
 });
-$('logoutBtn').addEventListener('click',async()=>{if(bsChannel){await db.removeChannel(bsChannel);bsChannel=null}if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime)db.removeChannel(groupRealtime);groupRealtime=null;await endVoiceCall(true);if(callChannel)db.removeChannel(callChannel);callChannel=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;await db.auth.signOut();localStorage.removeItem(KEY);localStorage.removeItem(FRIEND);me=null;friend=null;show('authScreen');setConnection('не подключено')});
+$('logoutBtn').addEventListener('click',async()=>{if(bsChannel){await db.removeChannel(bsChannel);bsChannel=null}if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime)db.removeChannel(groupRealtime);groupRealtime=null;await endVoiceCall(true);if(callChannel)db.removeChannel(callChannel);callChannel=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;try{await window.BlockNativeNotifications?.stopBackgroundMonitoring?.()}catch(e){console.warn('[BLOCK background service stop]',e)}await db.auth.signOut();localStorage.removeItem(KEY);localStorage.removeItem(FRIEND);me=null;friend=null;show('authScreen');setConnection('не подключено')});
 async function boot(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('ВСТАВЬТЕ_')){show('authScreen');$('authError').textContent='Нужно добавить URL и публичный ключ проекта Supabase в настройки сайта.';setConnection('не настроено');return}if(!window.supabase){$('authError').textContent='Не удалось загрузить библиотеку Supabase. Обнови страницу.';return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data}=await db.auth.getSession();if(!data.session){show('authScreen');setConnection('не подключено');return}me=data.session.user;try{await loadProfile();startPresence();await loadUsers()}catch(err){await db.auth.signOut();show('authScreen');$('authError').textContent='Профиль не найден. Проверь SQL-настройку Supabase: '+errorText(err)}}
 
 
