@@ -895,7 +895,7 @@ messageMenu.addEventListener('click',async e=>{
    else{list.push({id,text:(el?.querySelector('.bubble-content')?.textContent||'Вложение').slice(0,220),sender:el?.classList.contains('mine')?'Вы':friend?.username||'Друг',time:Date.now()});savePinnedMessages(list);toast('Сообщение закреплено')}
    renderPinnedBar();
   }
- }catch(err){toast('Не удалось выполнить действие: '+(err?.message||err))}
+ }catch(err){const msg=err?.code==='42501'?'Недостаточно прав на изменение сообщения. Проверь подключение и обнови приложение.':(err?.message||err);toast('Не удалось выполнить действие: '+msg)}
 });
 async function editMessageByElement(el,id){
  if(!el||String(el.dataset.senderId)!==String(me.id))return;
