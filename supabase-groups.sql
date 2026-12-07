@@ -150,3 +150,26 @@ exception
   when undefined_object then
     raise notice 'Публикация supabase_realtime не найдена. Включи Realtime для block_group_messages в настройках таблицы.';
 end $$;
+
+-- Разрешить участникам группы просматривать вложения, отправленные в их группы.
+-- Файлы по-прежнему доступны только авторизованным участникам соответствующей переписки.
+drop policy if exists "Chat participants can read shared files" on storage.objects;
+create policy "Chat participants can read shared files" on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'block-files'
+    and (
+      (storage.foldername(name))[1] = (select auth.uid())::text
+      or exists (
+        select 1 from public.messages m
+        where m.attachment_path = objects.name
+          and (m.sender_id = (select auth.uid()) or m.receiver_id = (select auth.uid()))
+      )
+      or exists (
+        select 1 from public.block_group_messages gm
+        where gm.content like 'BLOCK_FILE:%'
+          and position('"path":"' || objects.name || '"' in gm.content) > 0
+          and public.block_is_group_member(gm.group_id)
+      )
+    )
+  );
