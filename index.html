@@ -1862,7 +1862,8 @@ function blockCallTile(user,isLocal){
  tile.querySelector('.call-person-meta small').textContent=user.muted?'Микрофон выключен':(user.camera?'Видео включено':'На связи');
  const video=tile.querySelector('video');video.muted=true;
  if(isLocal&&blockCallCameraTrack){video.srcObject=blockCallLocalStream;video.style.display='block';avatar.style.display='none';video.play().catch(()=>{})}
- else if(!isLocal){const pc=blockCallPeers.get(id);if(pc?._remoteStream?.getVideoTracks().length){video.srcObject=pc._remoteStream;video.style.display='block';avatar.style.display='none';video.play().catch(()=>{})}else{video.style.display='none';avatar.style.display='grid'}}
+ else if(isLocal){video.srcObject=null;video.style.display='none';avatar.style.display='grid'}
+ else {const pc=blockCallPeers.get(id);if(user.camera&&pc?._remoteStream?.getVideoTracks().length){video.srcObject=pc._remoteStream;video.style.display='block';avatar.style.display='none';video.play().catch(()=>{})}else{video.style.display='none';avatar.style.display='grid'}}
  if(!isLocal){const pc=blockCallPeers.get(id);if(pc?._remoteStream){const audio=tile.querySelector('audio');audio.srcObject=pc._remoteStream;audio.play().catch(()=>{})}}
  return tile
 }
@@ -1969,7 +1970,7 @@ async function blockCallToggleCamera(){
 async function blockCallLeave(closeRoom=true){
  if(blockCallLeaving)return;blockCallLeaving=true;const room=blockCallRoom,channel=blockCallChannel;
  if(room&&closeRoom&&String(room.owner_id)===String(me?.id)&&channel)try{await channel.send({type:'broadcast',event:'room_closed',payload:{owner_id:String(me.id)}})}catch{}
- if(room&&closeRoom&&String(room.owner_id)===String(me?.id))try{await db.from('block_call_rooms').update({is_active:false}).eq('id',room.id).eq('owner_id',me.id)}catch(err){console.warn(err)}
+ if(room&&closeRoom&&String(room.owner_id)===String(me?.id)){try{await db.from('block_call_rooms').update({is_active:false}).eq('id',room.id).eq('owner_id',me.id);await db.from('block_call_members').delete().eq('room_id',room.id)}catch(err){console.warn(err)}}
  if(channel){try{await channel.untrack()}catch{}try{await db.removeChannel(channel)}catch{}}
  if(room&&me)try{await db.from('block_call_members').delete().eq('room_id',room.id).eq('user_id',me.id)}catch{}
  for(const pc of blockCallPeers.values())try{pc.close()}catch{}blockCallPeers.clear();
