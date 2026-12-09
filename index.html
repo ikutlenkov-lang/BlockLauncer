@@ -2109,6 +2109,33 @@ authMode();boot();
 @media(max-width:390px){.block-portal-grid{grid-template-columns:1fr}.block-portal-card{min-height:125px}.block-portal-icon{float:left;margin:0 13px 35px 0}.block-portal-card p{max-width:none}}
 @media(prefers-reduced-motion:reduce){#blockEcosystemHome *,#blockPortalHomeButton{animation:none!important;transition:none!important}}
 </style>
+
+<style id="block-mini-apps-style">
+#blockPortalDetail{width:min(900px,100%);max-height:calc(100dvh - 36px);overflow:auto}
+.block-app-shell{margin-top:18px}
+.block-app-panel{padding:17px;border:1px solid #344968;border-radius:17px;background:#0b1628}
+.block-app-muted{color:#9aacc7;font-size:12px;line-height:1.55}
+.block-app-input,.block-app-textarea{width:100%;padding:12px;border:1px solid #344968;border-radius:12px;background:#081321;color:#f4f7ff;outline:none}
+.block-app-textarea{min-height:90px;resize:vertical}
+.block-app-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.block-app-btn{padding:10px 14px;border:1px solid #45648d;border-radius:11px;background:#203653;color:#eaf3ff;font-weight:750;cursor:pointer}
+.block-app-btn.primary{background:linear-gradient(135deg,#83baff,#3978e8);color:#071323;border:0}
+.block-app-btn:disabled{opacity:.5;cursor:not-allowed}
+.block-ai-chat{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow:auto;margin:14px 0}
+.block-ai-msg{max-width:90%;padding:11px 13px;border:1px solid #344968;border-radius:13px;background:#14243a;color:#e8f1ff;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.block-ai-msg.user{align-self:flex-end;background:#24518b;border-color:#477bc2}
+.block-cloud-files{display:grid;gap:8px;margin-top:14px}
+.block-cloud-file{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #344968;border-radius:12px;background:#101e32;min-width:0}
+.block-cloud-file span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}
+.block-cloud-file button{padding:7px 9px;border-radius:9px;background:#263b59;color:#eaf3ff}
+.block-game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:14px auto}
+.block-game-cell{aspect-ratio:1;border:1px solid #405a7c;border-radius:13px;background:#14243a;color:#eaf3ff;font-size:30px;font-weight:900}
+.block-game-cell:disabled{opacity:.85}
+.block-game-stat{padding:12px;border:1px solid #344968;border-radius:12px;background:#101e32;text-align:center}
+.block-game-stat strong{display:block;font-size:24px;margin-top:5px}
+.block-app-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:600px){.block-app-two{grid-template-columns:1fr}#blockPortalDetail{padding:20px}}
+</style>
 <div id="blockEcosystemHome" role="main" aria-label="Главное меню экосистемы BLOCK">
  <div class="block-portal-wrap" id="blockPortalHome">
   <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark">B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
@@ -2118,9 +2145,9 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="messenger"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">💬</div><h3>BLOCK MESSENGER</h3><p>Личные сообщения, звонки и общение с друзьями.</p></button>
    <button class="block-portal-card" type="button" data-block-app="live"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✦</div><h3>BLOCK LIVE</h3><p>Социальная лента, публикации и фотографии.</p></button>
    <button class="block-portal-card" type="button" data-block-app="vita"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🛍️</div><h3>BLOCK VITA</h3><p>Маркетплейс, объявления и аукционные идеи.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Собственный ИИ на Python. Без внешних API и чужих моделей.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Личное пространство для файлов, заметок и материалов.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Браузерные игры, достижения и таблицы рекордов.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Автономный помощник: диалог, базовые знания и история без внешних API.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
   </div>
   <div class="block-portal-foot">BLOCK · Единый стиль. Разные возможности.</div>
  </div>
@@ -2140,59 +2167,102 @@ authMode();boot();
  const homeButton=document.getElementById('blockPortalHomeButton');
  if(!portal||!shell||!nav||!pages)return;
  const apps={
-  ai:{icon:'🧠',title:'BLOCK AI',status:'СОБСТВЕННАЯ РАЗРАБОТКА · БЕЗ API',text:'BLOCK AI создаётся как самостоятельный проект, а не оболочка над ChatGPT или Gemini. Основа — Python-ядро, собственная система распознавания намерений и генерации ответов, JSON-база знаний и SQLite-память. Сначала научим его поддерживать диалог и запоминать контекст, затем будем постепенно расширять знания и возможности.'},
-  cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'В РАЗРАБОТКЕ',text:'Отдельное пространство экосистемы для хранения файлов, изображений, заметок и материалов. Планируем продумать загрузку, папки, поиск и синхронизацию. Этот раздел пока не подключён к хранилищу.'},
-  arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'В РАЗРАБОТКЕ',text:'Игровой центр BLOCK: браузерные мини-игры, личные рекорды, достижения и таблицы результатов. Сам раздел уже добавлен в экосистему; игровые режимы подключим отдельным этапом.'}
+  ai:{icon:'🧠',title:'BLOCK AI',status:'ЛОКАЛЬНЫЙ ПОМОЩНИК · БЕЗ API'},
+  cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'ЛИЧНОЕ ХРАНИЛИЩЕ ЭТОГО БРАУЗЕРА'},
+  arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'МИНИ-ИГРЫ И РЕКОРДЫ'}
  };
- function hideApps(){
-  shell.style.display='none';
-  nav.style.display='none';
-  pages.classList.remove('active');
-  pages.style.display='none';
-  homeButton.style.display='none';
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='none'}
+ function showHome(){hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
+ function detailBase(key,body){
+  const a=apps[key];home.style.display='none';detail.style.display='block';
+  document.getElementById('blockPortalDetailIcon').textContent=a.icon;
+  document.getElementById('blockPortalDetailTitle').textContent=a.title;
+  document.getElementById('blockPortalDetailStatus').textContent=a.status;
+  document.getElementById('blockPortalDetailText').textContent='';
+  let old=detail.querySelector('.block-app-shell');if(old)old.remove();
+  const wrap=document.createElement('div');wrap.className='block-app-shell';wrap.innerHTML=body;detail.appendChild(wrap);
+  return wrap;
  }
- function showHome(){
-  hideApps();
-  portal.style.display='grid';
-  home.style.display='block';
-  detail.style.display='none';
-  window.scrollTo({top:0,behavior:'smooth'});
+ function openAI(){
+  const w=detailBase('ai',`
+   <div class="block-app-panel"><div class="block-app-muted">Я работаю автономно: отвечаю по встроенным знаниям и простым правилам. Я не подключён к большой языковой модели, поэтому сложные вопросы могу не понять.</div>
+    <div class="block-ai-chat" id="blockAIChat"></div>
+    <textarea class="block-app-textarea" id="blockAIInput" placeholder="Напиши вопрос… (Enter — отправить, Shift+Enter — новая строка)"></textarea>
+    <div class="block-app-row"><button class="block-app-btn primary" id="blockAISend">Отправить</button><button class="block-app-btn" id="blockAIClear">Очистить историю</button></div>
+    <div class="block-app-muted" style="margin-top:10px">Попробуй спросить: «Что ты умеешь?», «Расскажи про Minecraft», «Помоги с HTML», «Сколько будет 17+25?»</div>
+   </div>`);
+  const chat=w.querySelector('#blockAIChat'),input=w.querySelector('#blockAIInput');
+  let history=[];try{history=JSON.parse(localStorage.getItem('block_ai_history_v1')||'[]')}catch{}
+  const draw=()=>{chat.innerHTML=history.map(m=>'<div class="block-ai-msg '+(m.role==='user'?'user':'')+'">'+esc(m.text)+'</div>').join('');chat.scrollTop=chat.scrollHeight};
+  const answer=q=>{
+   const t=q.toLowerCase().trim();
+   const add=(a,b)=>{const m=t.match(new RegExp('(?:сколько будет|посчитай)?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*\\'+a+'\\s*(-?\\d+(?:[.,]\\d+)?)'));if(!m)return null;const x=Number(m[1].replace(',','.')),y=Number(m[2].replace(',','.'));return String(b(x,y))};
+   let calc=add('\\+', (a,b)=>a+b)||add('-', (a,b)=>a-b)||add('\\*', (a,b)=>a*b)||add('/',(a,b)=>b===0?'На ноль делить нельзя.':a/b);
+   if(calc)return 'Получается: '+calc;
+   if(/привет|здравств|хай|hello/.test(t))return 'Привет! Я BLOCK AI — локальный помощник. Чем займёмся?';
+   if(/что ты умеешь|помощ|возможност/.test(t))return 'Я могу поддержать простой диалог, отвечать на базовые вопросы о Minecraft, HTML и Python, считать простые примеры и хранить историю чата на этом устройстве. Напиши вопрос своими словами.';
+   if(/minecraft|майнкрафт|крафт|эндер|крипер/.test(t))return 'Minecraft — игра-песочница. Могу подсказать базовые вещи: для верстака нужно 4 доски; факел создаётся из угля или древесного угля и палки; кровать — из 3 блоков шерсти и 3 досок. Уточни, что именно хочешь узнать.';
+   if(/html|сайт|веб-страниц/.test(t))return 'HTML задаёт структуру страницы. Начни с <!doctype html>, затем добавь <html>, <head> с <title> и <body>. Для оформления используют CSS, а для интерактивности — JavaScript.';
+   if(/python|пайтон/.test(t))return 'Python — язык программирования с простым синтаксисом. Например: print("Привет, BLOCK!") выводит текст. Переменные создаются так: name = "Alex".';
+   if(/кто ты|как тебя зовут/.test(t))return 'Я BLOCK AI — простой автономный помощник внутри экосистемы BLOCK.';
+   if(/спасибо/.test(t))return 'Пожалуйста! Если хочешь, задай следующий вопрос.';
+   if(/время|дата/.test(t))return 'Сейчас на этом устройстве: '+new Date().toLocaleString('ru-RU')+'.';
+   if(/памят|запомни/.test(t))return 'История диалога сохраняется локально в этом браузере. Отдельную постоянную память о фактах я пока не веду.';
+   return 'Пока не знаю точного ответа на это. Я работаю без внешних ИИ-моделей и могу отвечать только по встроенной базе и простым шаблонам. Попробуй задать вопрос про Minecraft, HTML, Python или простой пример по математике.';
+  };
+  const send=()=>{const q=input.value.trim();if(!q)return;history.push({role:'user',text:q},{role:'ai',text:answer(q)});history=history.slice(-80);localStorage.setItem('block_ai_history_v1',JSON.stringify(history));input.value='';draw()};
+  w.querySelector('#blockAISend').onclick=send;input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+  w.querySelector('#blockAIClear').onclick=()=>{history=[];localStorage.removeItem('block_ai_history_v1');draw()};
+  draw();if(!history.length){history.push({role:'ai',text:'Привет! Я BLOCK AI. Я уже умею отвечать на несколько базовых тем. Напиши мне что-нибудь.'});localStorage.setItem('block_ai_history_v1',JSON.stringify(history));draw()}
  }
- function showDetail(key){
-  const item=apps[key];if(!item)return;
-  home.style.display='none';detail.style.display='block';
-  document.getElementById('blockPortalDetailIcon').textContent=item.icon;
-  document.getElementById('blockPortalDetailTitle').textContent=item.title;
-  document.getElementById('blockPortalDetailStatus').textContent=item.status;
-  document.getElementById('blockPortalDetailText').textContent=item.text;
+ function openCloud(){
+  const w=detailBase('cloud',`
+   <div class="block-app-two">
+    <div class="block-app-panel"><h3 style="margin:0 0 8px">📁 Мои файлы</h3><p class="block-app-muted">Выбери файлы с устройства. Они останутся в хранилище этого браузера.</p><input id="blockCloudUpload" class="block-app-input" type="file" multiple><div id="blockCloudFiles" class="block-cloud-files"></div></div>
+    <div class="block-app-panel"><h3 style="margin:0 0 8px">📝 Заметки</h3><p class="block-app-muted">Заметки автоматически сохраняются на этом устройстве.</p><textarea id="blockCloudNotes" class="block-app-textarea" placeholder="Запиши идею или важную информацию…"></textarea><div class="block-app-muted" id="blockCloudNoteStatus" style="margin-top:8px">Сохранено локально</div></div>
+   </div>`);
+  const dbName='BLOCK_CLOUD_LOCAL',request=indexedDB.open(dbName,1);
+  const files=w.querySelector('#blockCloudFiles'),upload=w.querySelector('#blockCloudUpload');
+  w.querySelector('#blockCloudNotes').value=localStorage.getItem('block_cloud_notes_v1')||'';
+  w.querySelector('#blockCloudNotes').addEventListener('input',e=>{localStorage.setItem('block_cloud_notes_v1',e.target.value);w.querySelector('#blockCloudNoteStatus').textContent='Сохранено ✓'});
+  request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'id'})};
+  request.onerror=()=>{files.textContent='Не удалось открыть локальное хранилище. Проверь настройки браузера.'};
+  request.onsuccess=()=>{const db=request.result;
+   const refresh=()=>{const tx=db.transaction('files','readonly'),get=tx.objectStore('files').getAll();get.onsuccess=()=>{files.innerHTML='';if(!get.result.length){files.innerHTML='<div class="block-app-muted">Пока нет файлов. Добавь первый файл выше.</div>';return}
+    get.result.sort((a,b)=>b.created-a.created).forEach(f=>{const row=document.createElement('div');row.className='block-cloud-file';const name=document.createElement('span');name.textContent='📄 '+f.name+' · '+(f.size/1024).toFixed(1)+' КБ';const down=document.createElement('button');down.textContent='Скачать';down.onclick=()=>{const url=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};const del=document.createElement('button');del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить файл '+f.name+'?')){db.transaction('files','readwrite').objectStore('files').delete(f.id).onsuccess=refresh}};row.append(name,down,del);files.append(row)});
+   }};
+   refresh();upload.addEventListener('change',async()=>{const list=[...upload.files];for(const file of list){await new Promise(resolve=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id:crypto.randomUUID(),name:file.name,size:file.size,created:Date.now(),blob:file});tx.oncomplete=resolve;tx.onerror=resolve})}upload.value='';refresh()});
+  };
+ }
+ function openArcade(){
+  const w=detailBase('arcade',`
+   <div class="block-app-two">
+    <div class="block-app-panel"><h3 style="margin:0 0 5px">⭕ Крестики-нолики</h3><div class="block-app-muted" id="blockTttStatus">Твой ход — X. Играй против друга на одном устройстве.</div><div class="block-game-grid" id="blockTttBoard"></div><div class="block-app-row"><button class="block-app-btn" id="blockTttReset">Новая партия</button></div><div class="block-app-muted" id="blockTttScore" style="margin-top:10px"></div></div>
+    <div class="block-app-panel"><h3 style="margin:0 0 5px">⚡ Проверка реакции</h3><div class="block-app-muted">Нажми «Начать», дождись зелёного сигнала и быстро нажми кнопку.</div><div class="block-game-stat" style="margin-top:13px"><span id="blockReactionStatus">Готов?</span><strong id="blockReactionTime">—</strong></div><div class="block-app-row"><button class="block-app-btn primary" id="blockReactionStart">Начать</button><button class="block-app-btn" id="blockReactionHit" disabled>ЖМИ!</button></div><div class="block-app-muted" id="blockReactionBest" style="margin-top:10px"></div></div>
+    <div class="block-app-panel"><h3 style="margin:0 0 5px">🖱️ Кликер</h3><div class="block-app-muted">Набирай клики и побей свой рекорд.</div><div class="block-game-stat" style="margin-top:13px">Кликов<strong id="blockClickCount">0</strong></div><div class="block-app-row"><button class="block-app-btn primary" id="blockClickButton">+1 клик</button><button class="block-app-btn" id="blockClickReset">Сбросить</button></div><div class="block-app-muted" id="blockClickBest" style="margin-top:10px"></div></div>
+   </div>`);
+  let board=Array(9).fill(''),turn='X',done=false,score=JSON.parse(localStorage.getItem('block_arcade_ttt_v1')||'{"X":0,"O":0,"D":0}');
+  const boardEl=w.querySelector('#blockTttBoard'),status=w.querySelector('#blockTttStatus');
+  const winner=()=>{for(const [a,b,c] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(board[a]&&board[a]===board[b]&&board[b]===board[c])return board[a];return board.every(Boolean)?'D':null};
+  const draw=()=>{boardEl.innerHTML='';board.forEach((v,i)=>{const b=document.createElement('button');b.className='block-game-cell';b.textContent=v;b.disabled=!!v||done;b.onclick=()=>{board[i]=turn;const win=winner();if(win){done=true;score[win]++;localStorage.setItem('block_arcade_ttt_v1',JSON.stringify(score));status.textContent=win==='D'?'Ничья!':('Победил '+win+'!')}else{turn=turn==='X'?'O':'X';status.textContent='Ход: '+turn}draw()};boardEl.append(b)});w.querySelector('#blockTttScore').textContent='X: '+score.X+' · O: '+score.O+' · Ничьи: '+score.D};
+  w.querySelector('#blockTttReset').onclick=()=>{board=Array(9).fill('');turn='X';done=false;status.textContent='Твой ход — X.';draw()};draw();
+  let reactionTimer=null,started=0,waiting=false;
+  const bestEl=w.querySelector('#blockReactionBest');bestEl.textContent='Лучший результат: '+(localStorage.getItem('block_arcade_reaction_best')||'—');
+  w.querySelector('#blockReactionStart').onclick=()=>{clearTimeout(reactionTimer);waiting=true;started=0;w.querySelector('#blockReactionHit').disabled=true;w.querySelector('#blockReactionStatus').textContent='Жди зелёный сигнал…';w.querySelector('#blockReactionTime').textContent='—';reactionTimer=setTimeout(()=>{started=performance.now();w.querySelector('#blockReactionStatus').textContent='ЖМИ СЕЙЧАС!';w.querySelector('#blockReactionHit').disabled=false},1200+Math.random()*2600)};
+  w.querySelector('#blockReactionHit').onclick=()=>{if(!waiting)return;if(!started){w.querySelector('#blockReactionStatus').textContent='Слишком рано!';clearTimeout(reactionTimer)}else{const ms=Math.round(performance.now()-started);w.querySelector('#blockReactionTime').textContent=ms+' мс';w.querySelector('#blockReactionStatus').textContent='Отличная попытка!';const old=Number(localStorage.getItem('block_arcade_reaction_best')||0);if(!old||ms<old)localStorage.setItem('block_arcade_reaction_best',ms);bestEl.textContent='Лучший результат: '+localStorage.getItem('block_arcade_reaction_best')+' мс'}waiting=false;w.querySelector('#blockReactionHit').disabled=true};
+  let clicks=0;const bestKey='block_arcade_click_best';const update=()=>{w.querySelector('#blockClickCount').textContent=clicks;w.querySelector('#blockClickBest').textContent='Рекорд: '+(localStorage.getItem(bestKey)||0)};w.querySelector('#blockClickButton').onclick=()=>{clicks++;const old=Number(localStorage.getItem(bestKey)||0);if(clicks>old)localStorage.setItem(bestKey,clicks);update()};w.querySelector('#blockClickReset').onclick=()=>{clicks=0;update()};update();
  }
  function openApp(key){
-  if(key==='vita'){
-   window.location.href='https://ikutlenkov-lang.github.io/BloVito/';
-   return;
-  }
-  if(key==='ai'||key==='cloud'||key==='arcade'){showDetail(key);return;}
-  portal.style.display='none';
-  shell.style.display='';
-  nav.style.display='';
-  pages.style.display='';
-  homeButton.style.display='block';
-  const tab=nav.querySelector('[data-block-tab="'+key+'"]');
-  if(tab)tab.click();
+  if(key==='vita'){window.location.href='https://ikutlenkov-lang.github.io/BloVito/';return}
+  if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}
+  portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
+  const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
- portal.addEventListener('click',event=>{
-  const card=event.target.closest('[data-block-app]');
-  if(card)openApp(card.dataset.blockApp);
-  if(event.target.closest('[data-block-home]'))showHome();
- });
+ portal.addEventListener('click',event=>{const card=event.target.closest('[data-block-app]');if(card)openApp(card.dataset.blockApp);if(event.target.closest('[data-block-home]'))showHome()});
  homeButton.addEventListener('click',showHome);
- document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&portal.style.display!=='none'&&detail.style.display==='block'){
-   home.style.display='block';detail.style.display='none';
-  }
- });
- hideApps();
- portal.style.display='grid';
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&portal.style.display!=='none'&&detail.style.display==='block'){home.style.display='block';detail.style.display='none'}});
+ hideApps();portal.style.display='grid';
 })();
 </script>
 
