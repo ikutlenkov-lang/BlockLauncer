@@ -667,7 +667,7 @@ let db=null,me=null,friend=null,channel=null,presenceChannel=null,callChannel=nu
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)};
 let currentScreen='authScreen',blockAdminPassword=null;
-function show(which){if(which!=='settingsScreen'&&blockAdminPassword!==null){blockAdminPassword=null;$('adminPanel')?.classList.add('hidden');$('adminLoginCard')?.classList.remove('hidden');$('adminPasswordInput')&&($('adminPasswordInput').value='');$('adminError')&&($('adminError').textContent='');$('adminPanelError')&&($('adminPanelError').textContent='')}currentScreen=which;['authScreen','pickScreen','chatScreen','groupsScreen','gamesScreen','callsScreen','notesScreen','toolsScreen','settingsScreen'].forEach(id=>{const el=$(id);el.classList.toggle('hidden',id!==which);if(id===which){el.classList.remove('view-enter');void el.offsetWidth;el.classList.add('view-enter')}});const logged=which!=='authScreen';$('sidebar').classList.toggle('hidden',!logged);$('logoutBtn').classList.toggle('hidden',!logged);$('profileBtn').classList.toggle('hidden',!logged);$('pushBtn').classList.toggle('hidden',!logged);document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===which));}
+function show(which){if(which!=='callsScreen'&&blockCallRoom&&!blockCallLeaving)blockCallLeave(true);if(which!=='settingsScreen'&&blockAdminPassword!==null){blockAdminPassword=null;$('adminPanel')?.classList.add('hidden');$('adminLoginCard')?.classList.remove('hidden');$('adminPasswordInput')&&($('adminPasswordInput').value='');$('adminError')&&($('adminError').textContent='');$('adminPanelError')&&($('adminPanelError').textContent='')}currentScreen=which;['authScreen','pickScreen','chatScreen','groupsScreen','gamesScreen','callsScreen','notesScreen','toolsScreen','settingsScreen'].forEach(id=>{const el=$(id);el.classList.toggle('hidden',id!==which);if(id===which){el.classList.remove('view-enter');void el.offsetWidth;el.classList.add('view-enter')}});const logged=which!=='authScreen';$('sidebar').classList.toggle('hidden',!logged);$('logoutBtn').classList.toggle('hidden',!logged);$('profileBtn').classList.toggle('hidden',!logged);$('pushBtn').classList.toggle('hidden',!logged);document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===which));}
 function avatarMarkup(user){const initial=esc((user?.username||'?').slice(0,1).toUpperCase());return user?.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="">':initial}
 function nickStore(){try{return JSON.parse(localStorage.getItem('block_friend_nicks_'+me.id)||'{}')}catch{return {}}}
 function friendDisplayName(user){return nickStore()[String(user.id)]||user.username}
@@ -1933,7 +1933,7 @@ async function blockCallEnterRoom(room){
   const {error:delErr}=await db.from('block_call_members').delete().eq('room_id',room.id).eq('user_id',me.id);if(delErr)console.warn(delErr.message);
   const {error:joinErr}=await db.from('block_call_members').insert({room_id:room.id,user_id:me.id});if(joinErr)throw joinErr;
   await blockCallSubscribe(room);blockCallRender();
- }catch(err){await blockCallLeave(false);throw err}
+ }catch(err){await blockCallLeave(String(room.owner_id)===String(me.id));throw err}
 }
 async function blockCallCreateRoom(){
  blockCallError('');const name=blockCallRoomName($('callCreateName').value);
