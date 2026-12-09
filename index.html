@@ -1969,13 +1969,13 @@ async function blockCallToggleCamera(){
 }
 async function blockCallLeave(closeRoom=true){
  if(blockCallLeaving)return;blockCallLeaving=true;const room=blockCallRoom,channel=blockCallChannel;
+ if(blockCallLocalStream)blockCallLocalStream.getTracks().forEach(t=>t.stop());blockCallLocalStream=null;blockCallCameraTrack=null;
  if(room&&closeRoom&&String(room.owner_id)===String(me?.id)&&channel)try{await channel.send({type:'broadcast',event:'room_closed',payload:{owner_id:String(me.id)}})}catch{}
- if(room&&closeRoom&&String(room.owner_id)===String(me?.id)){try{await db.from('block_call_rooms').update({is_active:false}).eq('id',room.id).eq('owner_id',me.id);await db.from('block_call_members').delete().eq('room_id',room.id)}catch(err){console.warn(err)}}
+ if(room&&closeRoom&&String(room.owner_id)===String(me?.id)){try{await db.from('block_call_rooms').delete().eq('id',room.id).eq('owner_id',me.id)}catch(err){console.warn(err)}}
  if(channel){try{await channel.untrack()}catch{}try{await db.removeChannel(channel)}catch{}}
  if(room&&me)try{await db.from('block_call_members').delete().eq('room_id',room.id).eq('user_id',me.id)}catch{}
  for(const pc of blockCallPeers.values())try{pc.close()}catch{}blockCallPeers.clear();
- if(blockCallLocalStream)blockCallLocalStream.getTracks().forEach(t=>t.stop());
- blockCallLocalStream=null;blockCallCameraTrack=null;blockCallChannel=null;blockCallRoom=null;blockCallMuted=false;
+ blockCallChannel=null;blockCallRoom=null;blockCallMuted=false;
  $('callRoomView').classList.add('hidden');$('callLobby').classList.remove('hidden');$('callParticipants').innerHTML='';
  $('callMicBtn').classList.remove('is-off');$('callMicBtn').querySelector('span').textContent='🎙️';$('callMicBtn').querySelector('small').textContent='Выключить микрофон';
  $('callCameraBtn').classList.remove('is-off');$('callCameraBtn').querySelector('small').textContent='Включить камеру';blockCallLeaving=false;
