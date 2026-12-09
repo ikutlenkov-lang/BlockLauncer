@@ -1914,7 +1914,7 @@ async function blockCallSyncPeers(){
  const ids=new Set(users.map(u=>String(u.user_id)));for(const [uid,pc] of blockCallPeers)if(!ids.has(uid)){pc.close();blockCallPeers.delete(uid)}
 }
 async function blockCallSubscribe(room){
- blockCallChannel=db.channel('block-call-'+room.id,{config:{presence:{key:String(me.id)},broadcast:{self:false}}});
+ blockCallChannel=db.channel('block-call-'+room.id,{config:{private:true,presence:{key:String(me.id)},broadcast:{self:false}}});
  blockCallChannel.on('presence',{event:'sync'},()=>blockCallSyncPeers().catch(console.warn));
  blockCallChannel.on('broadcast',{event:'signal'},({payload})=>blockCallHandleSignal(payload).catch(err=>console.warn('[BLOCK CALLS signal]',err)));
  blockCallChannel.on('broadcast',{event:'room_closed'},({payload})=>{if(String(payload?.owner_id)!==String(me.id)){toast('Владелец закрыл комнату');blockCallLeave(false)}});
