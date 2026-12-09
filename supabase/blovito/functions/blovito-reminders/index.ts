@@ -1,0 +1,27 @@
+import {createClient} from "npm:@supabase/supabase-js@2.57.0";
+import webpush from "npm:web-push@3.6.7";
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-blovito-cron-secret","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const out=(x:unknown,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{...cors,"Content-Type":"application/json"}});
+const url=Deno.env.get("BLOCK_URL")??"",key=Deno.env.get("BLOCK_SERVICE_ROLE_KEY")??"";
+const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+async function vapidConfig(){const {data,error}=await db.rpc("blovito_get_vapid_config");if(error)throw error;return{pub:Deno.env.get("VAPID_PUBLIC_KEY")??data?.blovito_vapid_public_key??"",priv:Deno.env.get("VAPID_PRIVATE_KEY")??data?.blovito_vapid_private_key??"",subject:Deno.env.get("VAPID_SUBJECT")??data?.blovito_vapid_subject??"mailto:notifications@blovito.app"}}
+function allowed(tz:string){try{const h=Number(new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",hourCycle:"h23"}).format(new Date()));return h<8||h>=13}catch{return false}}
+async function push(userId:string,payload:unknown){const {data:subs}=await db.from("blovito_push_subscriptions").select("endpoint,p256dh,auth").eq("user_id",userId);const vapid=await vapidConfig();let sent=0;if(vapid.pub&&vapid.priv&&subs?.length){webpush.setVapidDetails(vapid.subject,vapid.pub,vapid.priv);for(const s of subs){try{await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},JSON.stringify(payload));sent++}catch(e){const status=(e as any)?.statusCode;if(status===404||status===410)await db.from("blovito_push_subscriptions").delete().eq("endpoint",s.endpoint)}}}return sent}
+Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return out({error:"Method not allowed"},405);try{const supplied=req.headers.get("x-blovito-cron-secret")??"";const {data:authorized,error:authError}=await db.rpc("blovito_verify_cron_secret",{p_secret:supplied});if(authError||authorized!==true)return out({error:"Unauthorized"},401);const {data:orders,error}=await db.from("blovito_orders").select("id,seller_id,buyer_id,price,created_at,push_sent_at,reminder_sent_at,listing:blovito_listings(title),buyer:blovito_profiles!blovito_orders_buyer_id_fkey(username),seller:blovito_profiles!blovito_orders_seller_id_fkey(timezone)").eq("status","awaiting_handover").order("created_at",{ascending:true}).limit(100);if(error)throw error;let sentPurchases=0,sentReminders=0;for(const o of orders??[]){const seller=Array.isArray(o.seller)?o.seller[0]:o.seller;if(!seller||!allowed(seller.timezone||"Europe/Moscow"))continue;const listing=Array.isArray(o.listing)?o.listing[0]:o.listing;const buyer=Array.isArray(o.buyer)?o.buyer[0]:o.buyer;const title=listing?.title||"Объявление";const dueReminder=!o.reminder_sent_at&&(Date.now()-new Date(o.created_at).getTime()>=86400000);if(!o.push_sent_at&&!dueReminder){const n=await push(o.seller_id,{title:"Новая покупка · BloVito",body:"@"+(buyer?.username||"Покупатель")+" купил «"+title+"» за "+o.price+" BloCoin. Подготовь вещь к безопасной передаче.",tag:"blovito-order-"+o.id,url:"./"});if(n>0){await db.from("blovito_orders").update({push_sent_at:new Date().toISOString()}).eq("id",o.id);sentPurchases++}}if(dueReminder){await db.from("blovito_notifications").insert({user_id:o.seller_id,title:"Напоминание о передаче вещи",body:"Покупатель ждёт вещь «"+title+"». Если передача ещё не состоялась, договорись о ней вместе со взрослым."});await push(o.seller_id,{title:"BloVito · Напоминание",body:"Не забудь о вещи «"+title+"» — покупатель ждёт",tag:"blovito-reminder-"+o.id,url:"./"});await db.from("blovito_orders").update({reminder_sent_at:new Date().toISOString(),push_sent_at:o.push_sent_at||new Date().toISOString()}).eq("id",o.id);sentReminders++}}
+const {data:queuedMessages,error:queuedError}=await db.from("blovito_messages").select("id,conversation_id,sender_id,body,created_at,conversation:blovito_conversations(id,buyer_id,seller_id,listing:blovito_listings(title))").is("push_sent_at",null).order("created_at",{ascending:true}).limit(100);
+if(queuedError)throw queuedError;
+let sentChatMessages=0;
+for(const m of queuedMessages??[]){
+ const c=Array.isArray(m.conversation)?m.conversation[0]:m.conversation;
+ if(!c)continue;
+ const recipientId=m.sender_id===c.buyer_id?c.seller_id:c.buyer_id;
+ const [{data:recipient},{data:sender}]=await Promise.all([
+  db.from("blovito_profiles").select("timezone").eq("id",recipientId).single(),
+  db.from("blovito_profiles").select("username").eq("id",m.sender_id).single()
+ ]);
+ if(!allowed(recipient?.timezone||"Europe/Moscow"))continue;
+ const listing=Array.isArray(c.listing)?c.listing[0]:c.listing;
+ const sent=await push(recipientId,{title:"Новое сообщение · BloVito",body:"@"+(sender?.username||"Участник")+": "+String(m.body||"Новое сообщение").slice(0,120),tag:"blovito-chat-"+c.id,url:"./"});
+ if(sent>0){await db.from("blovito_messages").update({push_sent_at:new Date().toISOString()}).eq("id",m.id);sentChatMessages++;}
+}
+return out({ok:true,sentPurchases,sentReminders,sentChatMessages,checked:orders?.length??0,queuedMessages:queuedMessages?.length??0})}catch(e){console.error("BloVito reminders",e);return out({error:"Reminder job failed"},500)}});
