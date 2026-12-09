@@ -2068,6 +2068,134 @@ authMode();boot();
 })();
 </script>
 
+
+<style id="block-ecosystem-home-style">
+#blockEcosystemHome{position:fixed;inset:0;z-index:15000;display:grid;place-items:center;overflow:auto;padding:clamp(18px,4vw,42px);background:radial-gradient(ellipse at 12% 0%,#243b68 0,transparent 36%),radial-gradient(ellipse at 100% 90%,#26315b 0,transparent 34%),#080d18;color:#f4f7ff;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+#blockEcosystemHome *{box-sizing:border-box}
+.block-portal-wrap{width:min(1040px,100%);margin:auto}
+.block-portal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}
+.block-portal-brand{display:flex;align-items:center;gap:13px;font-size:24px;font-weight:950;letter-spacing:2px}
+.block-portal-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#91c5ff,#5478ee);color:#071426;font-size:25px;box-shadow:0 10px 30px #477fe955}
+.block-portal-chip{border:1px solid #ffffff20;background:#ffffff09;border-radius:999px;padding:8px 13px;color:#a9bfdf;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.block-portal-hero{padding:clamp(22px,4vw,38px);border:1px solid #8db8ff35;border-radius:28px;background:linear-gradient(115deg,#1a2c4cdd,#17213be8 65%,#20364bde);box-shadow:0 22px 70px #0005;position:relative;overflow:hidden;margin-bottom:22px}
+.block-portal-hero:after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;right:-75px;top:-125px;background:#6da7ff22;filter:blur(5px)}
+.block-portal-eyebrow{color:#9dc5ff;font-size:10px;letter-spacing:2px;font-weight:850;margin-bottom:12px}
+.block-portal-hero h1{font-size:clamp(30px,6vw,54px);letter-spacing:-2px;line-height:1.02;margin:0 0 12px;max-width:680px}
+.block-portal-hero p{margin:0;color:#b6c6df;font-size:14px;line-height:1.65;max-width:650px}
+.block-portal-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:24px 2px 13px}
+.block-portal-section-title h2{margin:0;font-size:17px;letter-spacing:.2px}
+.block-portal-section-title span{color:#8193b1;font-size:11px}
+.block-portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.block-portal-card{position:relative;min-height:168px;text-align:left;padding:19px;border:1px solid #293b58;border-radius:20px;background:linear-gradient(155deg,#17243aee,#101827f5);color:#f4f7ff;cursor:pointer;overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s;animation:blockPortalRise .5s both}
+.block-portal-card:nth-child(2){animation-delay:.04s}.block-portal-card:nth-child(3){animation-delay:.08s}.block-portal-card:nth-child(4){animation-delay:.12s}.block-portal-card:nth-child(5){animation-delay:.16s}.block-portal-card:nth-child(6){animation-delay:.2s}
+.block-portal-card:hover{transform:translateY(-5px);border-color:#719be5;box-shadow:0 16px 36px #0005}
+.block-portal-card:active{transform:scale(.985)}
+.block-portal-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;margin-bottom:15px;font-size:22px;background:linear-gradient(145deg,#477fe955,#2858b755);border:1px solid #8eb8ff35}
+.block-portal-card h3{margin:0 0 6px;font-size:15px;font-weight:850;letter-spacing:.4px}
+.block-portal-card p{margin:0;color:#98a9c4;font-size:11px;line-height:1.55;max-width:260px}
+.block-portal-card .block-portal-arrow{position:absolute;right:17px;top:19px;color:#7799ca;font-size:18px}
+.block-portal-foot{text-align:center;color:#657794;font-size:10px;margin:23px 0 2px}
+#blockPortalDetail{display:none;width:min(620px,100%);margin:auto;padding:clamp(25px,5vw,42px);border:1px solid #344968;border-radius:28px;background:linear-gradient(150deg,#192943f5,#0e1727f5);box-shadow:0 25px 80px #0008;animation:blockPortalRise .3s ease both}
+#blockPortalDetail .block-portal-icon{width:62px;height:62px;font-size:29px;margin-bottom:18px}
+#blockPortalDetail h2{font-size:clamp(25px,5vw,36px);margin:0 0 10px}
+#blockPortalDetail p{color:#a8b8d0;line-height:1.7;font-size:13px}
+#blockPortalDetail .block-portal-status{display:inline-flex;margin:8px 0 15px;padding:7px 11px;border:1px solid #7895c644;border-radius:999px;color:#a9c8f6;background:#477fe91c;font-size:10px;font-weight:800;letter-spacing:.7px}
+.block-portal-home-btn{display:inline-flex;align-items:center;gap:9px;margin-top:15px;padding:12px 16px;border:1px solid #45648d;border-radius:13px;background:#203653;color:#eaf3ff;font-weight:750;cursor:pointer}
+#blockEcosystemHome button:focus-visible,#blockPortalHomeButton:focus-visible{outline:2px solid #9bc6ff;outline-offset:3px}
+#blockPortalHomeButton{position:fixed;z-index:14999;left:18px;bottom:calc(94px + env(safe-area-inset-bottom));width:44px;height:44px;border:1px solid #ffffff30;border-radius:15px;background:#15243bdc;color:#eaf3ff;font-size:21px;box-shadow:0 8px 28px #0007;backdrop-filter:blur(16px);cursor:pointer;display:none;transition:transform .2s,background .2s}
+#blockPortalHomeButton:hover{transform:translateY(-3px);background:#29466d}
+@keyframes blockPortalRise{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){#blockEcosystemHome{padding:17px}.block-portal-head{margin-bottom:18px}.block-portal-brand{font-size:20px}.block-portal-mark{width:42px;height:42px}.block-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.block-portal-card{min-height:158px;padding:15px;border-radius:17px}.block-portal-card p{font-size:10px}.block-portal-hero{border-radius:22px}.block-portal-section-title{margin-top:19px}}
+@media(max-width:390px){.block-portal-grid{grid-template-columns:1fr}.block-portal-card{min-height:125px}.block-portal-icon{float:left;margin:0 13px 35px 0}.block-portal-card p{max-width:none}}
+@media(prefers-reduced-motion:reduce){#blockEcosystemHome *,#blockPortalHomeButton{animation:none!important;transition:none!important}}
+</style>
+<div id="blockEcosystemHome" role="main" aria-label="Главное меню экосистемы BLOCK">
+ <div class="block-portal-wrap" id="blockPortalHome">
+  <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark">B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
+  <section class="block-portal-hero"><div class="block-portal-eyebrow">ТВОЯ ЦИФРОВАЯ ЭКОСИСТЕМА</div><h1>Всё нужное.<br>В одном BLOCK.</h1><p>Общайся, делись моментами, находи интересное и открывай новые сервисы. Выбери приложение, с которого хочешь начать.</p></section>
+  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>6 сервисов BLOCK</span></div>
+  <div class="block-portal-grid">
+   <button class="block-portal-card" type="button" data-block-app="messenger"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">💬</div><h3>BLOCK MESSENGER</h3><p>Личные сообщения, звонки и общение с друзьями.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="live"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✦</div><h3>BLOCK LIVE</h3><p>Социальная лента, публикации и фотографии.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="vita"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🛍️</div><h3>BLOCK VITA</h3><p>Маркетплейс, объявления и аукционные идеи.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Собственный ИИ на Python. Без внешних API и чужих моделей.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Личное пространство для файлов, заметок и материалов.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Браузерные игры, достижения и таблицы рекордов.</p></button>
+  </div>
+  <div class="block-portal-foot">BLOCK · Единый стиль. Разные возможности.</div>
+ </div>
+ <section id="blockPortalDetail" aria-live="polite">
+  <div class="block-portal-icon" id="blockPortalDetailIcon">🧠</div><h2 id="blockPortalDetailTitle">BLOCK AI</h2><div class="block-portal-status" id="blockPortalDetailStatus">В ПЛАНАХ</div><p id="blockPortalDetailText"></p><button class="block-portal-home-btn" type="button" data-block-home>⌂ <span>Главное меню</span></button>
+ </section>
+</div>
+<button id="blockPortalHomeButton" type="button" aria-label="Вернуться в главное меню" title="Главное меню">⌂</button>
+<script id="block-ecosystem-home-script">
+(()=>{
+ const portal=document.getElementById('blockEcosystemHome');
+ const home=document.getElementById('blockPortalHome');
+ const detail=document.getElementById('blockPortalDetail');
+ const shell=document.querySelector('.shell');
+ const nav=document.getElementById('blockGlobalNav');
+ const pages=document.getElementById('blockGlobalPages');
+ const homeButton=document.getElementById('blockPortalHomeButton');
+ if(!portal||!shell||!nav||!pages)return;
+ const apps={
+  ai:{icon:'🧠',title:'BLOCK AI',status:'СОБСТВЕННАЯ РАЗРАБОТКА · БЕЗ API',text:'BLOCK AI создаётся как самостоятельный проект, а не оболочка над ChatGPT или Gemini. Основа — Python-ядро, собственная система распознавания намерений и генерации ответов, JSON-база знаний и SQLite-память. Сначала научим его поддерживать диалог и запоминать контекст, затем будем постепенно расширять знания и возможности.'},
+  cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'В РАЗРАБОТКЕ',text:'Отдельное пространство экосистемы для хранения файлов, изображений, заметок и материалов. Планируем продумать загрузку, папки, поиск и синхронизацию. Этот раздел пока не подключён к хранилищу.'},
+  arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'В РАЗРАБОТКЕ',text:'Игровой центр BLOCK: браузерные мини-игры, личные рекорды, достижения и таблицы результатов. Сам раздел уже добавлен в экосистему; игровые режимы подключим отдельным этапом.'}
+ };
+ function hideApps(){
+  shell.style.display='none';
+  nav.style.display='none';
+  pages.classList.remove('active');
+  pages.style.display='none';
+  homeButton.style.display='none';
+ }
+ function showHome(){
+  hideApps();
+  portal.style.display='grid';
+  home.style.display='block';
+  detail.style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+ function showDetail(key){
+  const item=apps[key];if(!item)return;
+  home.style.display='none';detail.style.display='block';
+  document.getElementById('blockPortalDetailIcon').textContent=item.icon;
+  document.getElementById('blockPortalDetailTitle').textContent=item.title;
+  document.getElementById('blockPortalDetailStatus').textContent=item.status;
+  document.getElementById('blockPortalDetailText').textContent=item.text;
+ }
+ function openApp(key){
+  if(key==='vita'){
+   window.location.href='https://ikutlenkov-lang.github.io/BloVito/';
+   return;
+  }
+  if(key==='ai'||key==='cloud'||key==='arcade'){showDetail(key);return;}
+  portal.style.display='none';
+  shell.style.display='';
+  nav.style.display='';
+  pages.style.display='';
+  homeButton.style.display='block';
+  const tab=nav.querySelector('[data-block-tab="'+key+'"]');
+  if(tab)tab.click();
+ }
+ portal.addEventListener('click',event=>{
+  const card=event.target.closest('[data-block-app]');
+  if(card)openApp(card.dataset.blockApp);
+  if(event.target.closest('[data-block-home]'))showHome();
+ });
+ homeButton.addEventListener('click',showHome);
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&portal.style.display!=='none'&&detail.style.display==='block'){
+   home.style.display='block';detail.style.display='none';
+  }
+ });
+ hideApps();
+ portal.style.display='grid';
+})();
+</script>
+
 </body>
 </html>
 
