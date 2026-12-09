@@ -2334,14 +2334,10 @@ authMode();boot();
 <div id="viewmodal" class="hidden" style="position:fixed;inset:0;background:#05070de8;z-index:8;display:grid;place-items:center;padding:16px"><div class="panel modal-card" style="width:min(680px,100%);max-height:92vh;overflow:auto"><div class="section-title"><div><h2 id="viewtitle">Товар</h2><div id="viewprice" class="price"></div></div><button class="ghost" id="closeview">✕</button></div><img id="gallerymain" class="gallery-main" alt="Фотография товара"><div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost" id="galleryprev">← Назад</button><span class="muted" id="gallerycount"></span><button class="ghost" id="gallerynext">Вперёд →</button></div><div id="gallerythumbs" class="gallery-thumbs"></div><p id="viewdesc" class="muted"></p></div></div><div id="toast" class="toast hidden"></div></div></template>
 <script type="module">import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
 
-const BLOCK_VITA_SUPABASE_URL='https://bohnivogyrohzbawyxpe.supabase.co';
-const BLOCK_VITA_SUPABASE_KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
-const blockVitaSupabase=createClient(BLOCK_VITA_SUPABASE_URL,BLOCK_VITA_SUPABASE_KEY);
 window.blockVitaMount=async function(){
  const root=document.getElementById('blockVitaApp');
  if(!root||root.dataset.initialized==='1')return;
  root.dataset.initialized='1';
- const URL=BLOCK_VITA_SUPABASE_URL,KEY=BLOCK_VITA_SUPABASE_KEY,supabase=blockVitaSupabase;
  const URL='https://bohnivogyrohzbawyxpe.supabase.co';
 const KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
 const supabase=createClient(URL,KEY);
