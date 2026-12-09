@@ -2082,15 +2082,15 @@ authMode();boot();
 .block-portal-eyebrow{color:#9dc5ff;font-size:10px;letter-spacing:2px;font-weight:850;margin-bottom:12px}
 .block-portal-hero h1{font-size:clamp(30px,6vw,54px);letter-spacing:-2px;line-height:1.02;margin:0 0 12px;max-width:680px}
 .block-portal-hero p{margin:0;color:#b6c6df;font-size:14px;line-height:1.65;max-width:650px}
-.block-portal-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:24px 2px 13px}
+.block-portal-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:18px 2px 10px}
 .block-portal-section-title h2{margin:0;font-size:17px;letter-spacing:.2px}
 .block-portal-section-title span{color:#8193b1;font-size:11px}
 .block-portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.block-portal-card{position:relative;min-height:168px;text-align:left;padding:19px;border:1px solid #293b58;border-radius:20px;background:linear-gradient(155deg,#17243aee,#101827f5);color:#f4f7ff;cursor:pointer;overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s;animation:blockPortalRise .5s both}
-.block-portal-card:nth-child(2){animation-delay:.04s}.block-portal-card:nth-child(3){animation-delay:.08s}.block-portal-card:nth-child(4){animation-delay:.12s}.block-portal-card:nth-child(5){animation-delay:.16s}.block-portal-card:nth-child(6){animation-delay:.2s}
+.block-portal-card{position:relative;min-height:136px;text-align:left;padding:15px;border:1px solid #293b58;border-radius:17px;background:linear-gradient(155deg,#17243aee,#101827f5);color:#f4f7ff;cursor:pointer;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+
 .block-portal-card:hover{transform:translateY(-5px);border-color:#719be5;box-shadow:0 16px 36px #0005}
 .block-portal-card:active{transform:scale(.985)}
-.block-portal-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;margin-bottom:15px;font-size:22px;background:linear-gradient(145deg,#477fe955,#2858b755);border:1px solid #8eb8ff35}
+.block-portal-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;margin-bottom:10px;font-size:20px;background:linear-gradient(145deg,#477fe955,#2858b755);border:1px solid #8eb8ff35}
 .block-portal-card h3{margin:0 0 6px;font-size:15px;font-weight:850;letter-spacing:.4px}
 .block-portal-card p{margin:0;color:#98a9c4;font-size:11px;line-height:1.55;max-width:260px}
 .block-portal-card .block-portal-arrow{position:absolute;right:17px;top:19px;color:#7799ca;font-size:18px}
@@ -2105,8 +2105,8 @@ authMode();boot();
 #blockPortalHomeButton{position:fixed;z-index:14999;left:18px;bottom:calc(94px + env(safe-area-inset-bottom));width:44px;height:44px;border:1px solid #ffffff30;border-radius:15px;background:#15243bdc;color:#eaf3ff;font-size:21px;box-shadow:0 8px 28px #0007;backdrop-filter:blur(16px);cursor:pointer;display:none;transition:transform .2s,background .2s}
 #blockPortalHomeButton:hover{transform:translateY(-3px);background:#29466d}
 @keyframes blockPortalRise{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:700px){#blockEcosystemHome{padding:17px}.block-portal-head{margin-bottom:18px}.block-portal-brand{font-size:20px}.block-portal-mark{width:42px;height:42px}.block-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.block-portal-card{min-height:158px;padding:15px;border-radius:17px}.block-portal-card p{font-size:10px}.block-portal-hero{border-radius:22px}.block-portal-section-title{margin-top:19px}}
-@media(max-width:390px){.block-portal-grid{grid-template-columns:1fr}.block-portal-card{min-height:125px}.block-portal-icon{float:left;margin:0 13px 35px 0}.block-portal-card p{max-width:none}}
+@media(max-width:700px){#blockEcosystemHome{padding:15px}.block-portal-head{margin-bottom:14px}.block-portal-brand{font-size:20px}.block-portal-mark{width:42px;height:42px}.block-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.block-portal-card{min-height:126px;padding:12px;border-radius:15px}.block-portal-card p{font-size:10px}.block-portal-hero{border-radius:20px;padding:20px}.block-portal-section-title{margin-top:15px}}
+@media(max-width:390px){.block-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.block-portal-card{min-height:132px}.block-portal-card h3{font-size:12px}.block-portal-icon{margin-bottom:8px}.block-portal-card p{max-width:none}}
 @media(prefers-reduced-motion:reduce){#blockEcosystemHome *,#blockPortalHomeButton{animation:none!important;transition:none!important}}
 </style>
 
@@ -2133,7 +2133,7 @@ authMode();boot();
 .block-game-cell:disabled{opacity:.85}
 .block-game-stat{padding:12px;border:1px solid #344968;border-radius:12px;background:#101e32;text-align:center}
 .block-game-stat strong{display:block;font-size:24px;margin-top:5px}
-.block-app-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.block-app-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.block-app-panel{padding:14px}.block-game-stat{padding:10px}.block-snake-canvas{display:block;width:min(100%,320px);aspect-ratio:1;margin:12px auto;background:#071321;border:1px solid #344968;border-radius:12px;touch-action:none}.block-snake-controls{display:grid;grid-template-columns:repeat(3,42px);justify-content:center;gap:5px;margin-top:10px}.block-snake-controls button{height:38px;border-radius:9px;background:#203653;border:1px solid #45648d;color:#eaf3ff;font-size:17px}.block-snake-controls button:nth-child(1){grid-column:2}.block-snake-controls button:nth-child(2){grid-column:1;grid-row:2}.block-snake-controls button:nth-child(3){grid-column:2;grid-row:2}.block-snake-controls button:nth-child(4){grid-column:3;grid-row:2}
 @media(max-width:600px){.block-app-two{grid-template-columns:1fr}#blockPortalDetail{padding:20px}}
 </style>
 <div id="blockEcosystemHome" role="main" aria-label="Главное меню экосистемы BLOCK">
@@ -2173,7 +2173,7 @@ authMode();boot();
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='none'}
- function showHome(){hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
+ function showHome(){if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';window.scrollTo({top:0,behavior:'auto'})}
  function detailBase(key,body){
   const a=apps[key];home.style.display='none';detail.style.display='block';
   document.getElementById('blockPortalDetailIcon').textContent=a.icon;
@@ -2186,35 +2186,52 @@ authMode();boot();
  }
  function openAI(){
   const w=detailBase('ai',`
-   <div class="block-app-panel"><div class="block-app-muted">Я работаю автономно: отвечаю по встроенным знаниям и простым правилам. Я не подключён к большой языковой модели, поэтому сложные вопросы могу не понять.</div>
+   <div class="block-app-panel">
+    <div class="block-app-muted">Локальный помощник BLOCK. Может поддерживать обычный диалог, объяснять темы, придумывать идеи, помогать с учёбой и кодом. История хранится в этом браузере; ответы формируются встроенной логикой, без подключения к облачной ИИ-модели.</div>
     <div class="block-ai-chat" id="blockAIChat"></div>
-    <textarea class="block-app-textarea" id="blockAIInput" placeholder="Напиши вопрос… (Enter — отправить, Shift+Enter — новая строка)"></textarea>
+    <textarea class="block-app-textarea" id="blockAIInput" placeholder="Напиши сообщение… (Enter — отправить)" style="margin-top:10px"></textarea>
     <div class="block-app-row"><button class="block-app-btn primary" id="blockAISend">Отправить</button><button class="block-app-btn" id="blockAIClear">Очистить историю</button></div>
-    <div class="block-app-muted" style="margin-top:10px">Попробуй спросить: «Что ты умеешь?», «Расскажи про Minecraft», «Помоги с HTML», «Сколько будет 17+25?»</div>
+    <div class="block-app-muted" style="margin-top:10px">Можно спросить про Minecraft, HTML, Python, математику, попросить идею для игры, объяснение или короткую историю.</div>
    </div>`);
   const chat=w.querySelector('#blockAIChat'),input=w.querySelector('#blockAIInput');
   let history=[];try{history=JSON.parse(localStorage.getItem('block_ai_history_v1')||'[]')}catch{}
+  const save=()=>localStorage.setItem('block_ai_history_v1',JSON.stringify(history.slice(-100)));
   const draw=()=>{chat.innerHTML=history.map(m=>'<div class="block-ai-msg '+(m.role==='user'?'user':'')+'">'+esc(m.text)+'</div>').join('');chat.scrollTop=chat.scrollHeight};
   const answer=q=>{
-   const t=q.toLowerCase().trim();
-   const add=(a,b)=>{const m=t.match(new RegExp('(?:сколько будет|посчитай)?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*\\'+a+'\\s*(-?\\d+(?:[.,]\\d+)?)'));if(!m)return null;const x=Number(m[1].replace(',','.')),y=Number(m[2].replace(',','.'));return String(b(x,y))};
-   let calc=add('\\+', (a,b)=>a+b)||add('-', (a,b)=>a-b)||add('\\*', (a,b)=>a*b)||add('/',(a,b)=>b===0?'На ноль делить нельзя.':a/b);
-   if(calc)return 'Получается: '+calc;
-   if(/привет|здравств|хай|hello/.test(t))return 'Привет! Я BLOCK AI — локальный помощник. Чем займёмся?';
-   if(/что ты умеешь|помощ|возможност/.test(t))return 'Я могу поддержать простой диалог, отвечать на базовые вопросы о Minecraft, HTML и Python, считать простые примеры и хранить историю чата на этом устройстве. Напиши вопрос своими словами.';
-   if(/minecraft|майнкрафт|крафт|эндер|крипер/.test(t))return 'Minecraft — игра-песочница. Могу подсказать базовые вещи: для верстака нужно 4 доски; факел создаётся из угля или древесного угля и палки; кровать — из 3 блоков шерсти и 3 досок. Уточни, что именно хочешь узнать.';
-   if(/html|сайт|веб-страниц/.test(t))return 'HTML задаёт структуру страницы. Начни с <!doctype html>, затем добавь <html>, <head> с <title> и <body>. Для оформления используют CSS, а для интерактивности — JavaScript.';
-   if(/python|пайтон/.test(t))return 'Python — язык программирования с простым синтаксисом. Например: print("Привет, BLOCK!") выводит текст. Переменные создаются так: name = "Alex".';
-   if(/кто ты|как тебя зовут/.test(t))return 'Я BLOCK AI — простой автономный помощник внутри экосистемы BLOCK.';
-   if(/спасибо/.test(t))return 'Пожалуйста! Если хочешь, задай следующий вопрос.';
-   if(/время|дата/.test(t))return 'Сейчас на этом устройстве: '+new Date().toLocaleString('ru-RU')+'.';
-   if(/памят|запомни/.test(t))return 'История диалога сохраняется локально в этом браузере. Отдельную постоянную память о фактах я пока не веду.';
-   return 'Пока не знаю точного ответа на это. Я работаю без внешних ИИ-моделей и могу отвечать только по встроенной базе и простым шаблонам. Попробуй задать вопрос про Minecraft, HTML, Python или простой пример по математике.';
+   const t=q.toLowerCase().trim(),lastUser=[...history].reverse().find(m=>m.role==='user'&&m.text!==q);
+   const nums=t.match(/(-?\d+(?:[.,]\d+)?)\s*([+*/−-])\s*(-?\d+(?:[.,]\d+)?)/);
+   if(nums){const a=Number(nums[1].replace(',','.')),b=Number(nums[3].replace(',','.')),op=nums[2];if(op==='/'&&b===0)return 'На ноль делить нельзя. Если хочешь, объясню почему.';const n=op==='+'?a+b:op==='-'||op==='−'?a-b:op==='*'?a*b:a/b;return 'Посчитал: '+n+'. Могу ещё показать решение по шагам.'}
+   if(/^(привет|здравствуй|здравствуйте|хай|ку|доброе утро|добрый вечер)/.test(t))return 'Привет! Рад продолжить разговор. Что сегодня интереснее — игры, программирование, Minecraft или просто поболтаем?';
+   if(/как дела|как ты|что нового/.test(t))return 'У меня всё стабильно: готов отвечать, объяснять и придумывать идеи. А у тебя как дела? Чем сейчас занимаешься?';
+   if(/что ты умеешь|помощ|возможност/.test(t))return 'Могу поддержать диалог, объяснять базовые темы по Minecraft, HTML и Python, решать простые примеры, придумывать идеи для игр и сайтов, писать небольшие тексты, загадки и истории. Могу учитывать тему предыдущего сообщения в рамках этой беседы. Важно: это локальный помощник с набором правил, а не полноценная облачная нейросеть.';
+   if(/майнкрафт|minecraft|крипер|эндер|редстоун|верстак/.test(t)){
+    if(/редстоун/.test(t))return 'Редстоун — система для механизмов в Minecraft. Из него делают цепи, двери, фермы и ловушки. Для начала попробуй рычаг, пыль редстоуна и поршень — так проще понять сигнал.';
+    if(/эндер/.test(t))return 'В Minecraft измерение Края связано с эндерменами и драконом Края. Чтобы попасть туда в режиме выживания, нужно найти крепость и активировать портал глазами Эндера.';
+    if(/крипер/.test(t))return 'Крипер — враждебный моб, который тихо подходит к игроку и взрывается рядом. Держи дистанцию и не подпускай его к постройкам.';
+    return 'Minecraft — песочница, где можно строить, исследовать мир, добывать ресурсы и создавать механизмы. Например, верстак делается из четырёх досок, а факел — из палки и угля. Что именно хочешь узнать: выживание, постройки, редстоун или серверы?';
+   }
+   if(/html|сайт|веб-страниц/.test(t))return 'HTML отвечает за структуру сайта: заголовки, текст, изображения, кнопки и поля. CSS задаёт внешний вид, а JavaScript добавляет действия. Например, кнопка может менять текст на странице. Хочешь, я объясню это на маленьком примере?';
+   if(/python|пайтон/.test(t))return 'Python — язык программирования с понятным синтаксисом. Например, print("Привет!") выводит текст, а name = "Alex" сохраняет строку в переменную. Для начала изучи print, переменные, if, циклы и функции.';
+   if(/роблокс|roblox/.test(t))return 'В Roblox Studio игры создают из объектов и скриптов на Lua. Хороший первый проект — маленькая карта с точкой появления, монетами и дверью, которая открывается по нажатию.';
+   if(/иде(я|и)|что добавить|придумай/.test(t))return 'Идея: добавь в игру систему ежедневных заданий. Игрок получает три случайные цели, например найти предмет, посетить район или выиграть мини-игру, а за выполнение открывает косметическую награду. Это добавит цель, не перегружая интерфейс.';
+   if(/шутк|смешн/.test(t))return 'Почему программист не любит природу? Там слишком много багов — и ни одного удобного отладчика.';
+   if(/загадк/.test(t))return 'Загадка: чем больше из неё берёшь, тем больше она становится. Что это? Напиши свой вариант — проверим.';
+   if(/истори|расскажи сказ|рассказ/.test(t))return 'Однажды маленький робот нашёл на старом сервере папку «Не открывать». Он долго думал, но любопытство победило. Внутри оказался не вирус и не секретный код, а карта неизвестного цифрового города. На карте мигала одна точка: «Ты здесь». Робот понял, что приключение только начинается.';
+   if(/почему|объясни/.test(t))return 'Давай разберёмся. Напиши, что именно кажется непонятным, и я объясню простыми словами, по пунктам и с примером.';
+   if(/помоги|домашк|задач|уравнен/.test(t))return 'Конечно. Пришли условие задачи целиком. Я сначала покажу ход решения, а затем объясню, откуда берется каждый шаг.';
+   if(/спасибо|благодар/.test(t))return 'Пожалуйста! Можем продолжить — задавай следующий вопрос.';
+   if(/кто ты|как тебя зовут/.test(t))return 'Я BLOCK AI — встроенный помощник экосистемы BLOCK. Я работаю прямо в браузере и сохраняю переписку на этом устройстве.';
+   if(/пока|до свидан/.test(t))return 'До встречи! Переписка останется в истории этого браузера.';
+   if(/время|дата/.test(t))return 'По часам этого устройства сейчас: '+new Date().toLocaleString('ru-RU')+'.';
+   if(/ещё|подробнее|продолжай|расскажи больше/.test(t)&&lastUser)return 'Продолжу тему «'+lastUser.text+'». Могу раскрыть её подробнее: сначала объяснить основу, затем привести пример и дать небольшое задание. Какую часть разобрать первой?';
+   if(/да|ага|окей|ок$/.test(t))return 'Хорошо! Тогда давай двигаться дальше. Можешь уточнить вопрос или написать, что хочешь сделать следующим шагом.';
+   return 'Понял тебя. Чтобы ответить точнее, добавь немного деталей: что именно хочешь узнать или получить в итоге? Я могу объяснить простыми словами, привести пример или предложить пошаговый план.';
   };
-  const send=()=>{const q=input.value.trim();if(!q)return;history.push({role:'user',text:q},{role:'ai',text:answer(q)});history=history.slice(-80);localStorage.setItem('block_ai_history_v1',JSON.stringify(history));input.value='';draw()};
+  const send=()=>{const q=input.value.trim();if(!q)return;history.push({role:'user',text:q},{role:'ai',text:answer(q)});history=history.slice(-100);save();input.value='';draw()};
   w.querySelector('#blockAISend').onclick=send;input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   w.querySelector('#blockAIClear').onclick=()=>{history=[];localStorage.removeItem('block_ai_history_v1');draw()};
-  draw();if(!history.length){history.push({role:'ai',text:'Привет! Я BLOCK AI. Я уже умею отвечать на несколько базовых тем. Напиши мне что-нибудь.'});localStorage.setItem('block_ai_history_v1',JSON.stringify(history));draw()}
+  if(!history.length)history.push({role:'ai',text:'Привет! Я BLOCK AI. Можем поговорить, придумать идею, разобрать задачу или обсудить Minecraft. С чего начнём?'});
+  draw();save();input.focus();
  }
  function openCloud(){
   const w=detailBase('cloud',`
@@ -2238,22 +2255,40 @@ authMode();boot();
  function openArcade(){
   const w=detailBase('arcade',`
    <div class="block-app-two">
-    <div class="block-app-panel"><h3 style="margin:0 0 5px">⭕ Крестики-нолики</h3><div class="block-app-muted" id="blockTttStatus">Твой ход — X. Играй против друга на одном устройстве.</div><div class="block-game-grid" id="blockTttBoard"></div><div class="block-app-row"><button class="block-app-btn" id="blockTttReset">Новая партия</button></div><div class="block-app-muted" id="blockTttScore" style="margin-top:10px"></div></div>
-    <div class="block-app-panel"><h3 style="margin:0 0 5px">⚡ Проверка реакции</h3><div class="block-app-muted">Нажми «Начать», дождись зелёного сигнала и быстро нажми кнопку.</div><div class="block-game-stat" style="margin-top:13px"><span id="blockReactionStatus">Готов?</span><strong id="blockReactionTime">—</strong></div><div class="block-app-row"><button class="block-app-btn primary" id="blockReactionStart">Начать</button><button class="block-app-btn" id="blockReactionHit" disabled>ЖМИ!</button></div><div class="block-app-muted" id="blockReactionBest" style="margin-top:10px"></div></div>
+    <div class="block-app-panel"><h3 style="margin:0 0 5px">⭕ Крестики-нолики</h3><div class="block-app-muted" id="blockTttStatus">Играй против друга на одном устройстве.</div><div class="block-game-grid" id="blockTttBoard"></div><div class="block-app-row"><button class="block-app-btn" id="blockTttReset">Новая партия</button></div><div class="block-app-muted" id="blockTttScore" style="margin-top:10px"></div></div>
+    <div class="block-app-panel"><h3 style="margin:0 0 5px">⚡ Проверка реакции</h3><div class="block-app-muted">Дождись сигнала и нажми кнопку как можно быстрее.</div><div class="block-game-stat" style="margin-top:13px"><span id="blockReactionStatus">Готов?</span><strong id="blockReactionTime">—</strong></div><div class="block-app-row"><button class="block-app-btn primary" id="blockReactionStart">Начать</button><button class="block-app-btn" id="blockReactionHit" disabled>ЖМИ!</button></div><div class="block-app-muted" id="blockReactionBest" style="margin-top:10px"></div></div>
     <div class="block-app-panel"><h3 style="margin:0 0 5px">🖱️ Кликер</h3><div class="block-app-muted">Набирай клики и побей свой рекорд.</div><div class="block-game-stat" style="margin-top:13px">Кликов<strong id="blockClickCount">0</strong></div><div class="block-app-row"><button class="block-app-btn primary" id="blockClickButton">+1 клик</button><button class="block-app-btn" id="blockClickReset">Сбросить</button></div><div class="block-app-muted" id="blockClickBest" style="margin-top:10px"></div></div>
+    <div class="block-app-panel"><h3 style="margin:0 0 5px">🐍 Змейка</h3><div class="block-app-muted">Собирай точки, не врезайся в стены и в собственный хвост.</div><div class="block-game-stat" style="margin-top:10px">Очки<strong id="blockSnakeScore">0</strong></div><canvas id="blockSnakeCanvas" class="block-snake-canvas" width="320" height="320" aria-label="Игра Змейка"></canvas><div class="block-app-row"><button class="block-app-btn primary" id="blockSnakeStart">Начать / заново</button><button class="block-app-btn" id="blockSnakePause">Пауза</button></div><div class="block-snake-controls"><button data-dir="up" aria-label="Вверх">↑</button><button data-dir="left" aria-label="Влево">←</button><button data-dir="down" aria-label="Вниз">↓</button><button data-dir="right" aria-label="Вправо">→</button></div><div class="block-app-muted" id="blockSnakeStatus" style="text-align:center;margin-top:8px">Нажми «Начать» или используй стрелки.</div><div class="block-app-muted" id="blockSnakeBest" style="margin-top:5px"></div></div>
    </div>`);
   let board=Array(9).fill(''),turn='X',done=false,score=JSON.parse(localStorage.getItem('block_arcade_ttt_v1')||'{"X":0,"O":0,"D":0}');
   const boardEl=w.querySelector('#blockTttBoard'),status=w.querySelector('#blockTttStatus');
-  const winner=()=>{for(const [a,b,c] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(board[a]&&board[a]===board[b]&&board[b]===board[c])return board[a];return board.every(Boolean)?'D':null};
-  const draw=()=>{boardEl.innerHTML='';board.forEach((v,i)=>{const b=document.createElement('button');b.className='block-game-cell';b.textContent=v;b.disabled=!!v||done;b.onclick=()=>{board[i]=turn;const win=winner();if(win){done=true;score[win]++;localStorage.setItem('block_arcade_ttt_v1',JSON.stringify(score));status.textContent=win==='D'?'Ничья!':('Победил '+win+'!')}else{turn=turn==='X'?'O':'X';status.textContent='Ход: '+turn}draw()};boardEl.append(b)});w.querySelector('#blockTttScore').textContent='X: '+score.X+' · O: '+score.O+' · Ничьи: '+score.D};
+  const winner=()=>{for(const [a,b,c] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a];return board.every(Boolean)?'D':null};
+  const draw=()=>{boardEl.innerHTML='';board.forEach((v,i)=>{const b=document.createElement('button');b.className='block-game-cell';b.textContent=v;b.disabled=!!v||done;b.onclick=()=>{board[i]=turn;const win=winner();if(win){done=true;score[win]++;localStorage.setItem('block_arcade_ttt_v1',JSON.stringify(score));status.textContent=win==='D'?'Ничья!':'Победил '+win+'!'}else{turn=turn==='X'?'O':'X';status.textContent='Ход: '+turn}draw()};boardEl.append(b)});w.querySelector('#blockTttScore').textContent='X: '+score.X+' · O: '+score.O+' · Ничьи: '+score.D};
   w.querySelector('#blockTttReset').onclick=()=>{board=Array(9).fill('');turn='X';done=false;status.textContent='Твой ход — X.';draw()};draw();
   let reactionTimer=null,started=0,waiting=false;
   const bestEl=w.querySelector('#blockReactionBest');bestEl.textContent='Лучший результат: '+(localStorage.getItem('block_arcade_reaction_best')||'—');
   w.querySelector('#blockReactionStart').onclick=()=>{clearTimeout(reactionTimer);waiting=true;started=0;w.querySelector('#blockReactionHit').disabled=true;w.querySelector('#blockReactionStatus').textContent='Жди зелёный сигнал…';w.querySelector('#blockReactionTime').textContent='—';reactionTimer=setTimeout(()=>{started=performance.now();w.querySelector('#blockReactionStatus').textContent='ЖМИ СЕЙЧАС!';w.querySelector('#blockReactionHit').disabled=false},1200+Math.random()*2600)};
   w.querySelector('#blockReactionHit').onclick=()=>{if(!waiting)return;if(!started){w.querySelector('#blockReactionStatus').textContent='Слишком рано!';clearTimeout(reactionTimer)}else{const ms=Math.round(performance.now()-started);w.querySelector('#blockReactionTime').textContent=ms+' мс';w.querySelector('#blockReactionStatus').textContent='Отличная попытка!';const old=Number(localStorage.getItem('block_arcade_reaction_best')||0);if(!old||ms<old)localStorage.setItem('block_arcade_reaction_best',ms);bestEl.textContent='Лучший результат: '+localStorage.getItem('block_arcade_reaction_best')+' мс'}waiting=false;w.querySelector('#blockReactionHit').disabled=true};
   let clicks=0;const bestKey='block_arcade_click_best';const update=()=>{w.querySelector('#blockClickCount').textContent=clicks;w.querySelector('#blockClickBest').textContent='Рекорд: '+(localStorage.getItem(bestKey)||0)};w.querySelector('#blockClickButton').onclick=()=>{clicks++;const old=Number(localStorage.getItem(bestKey)||0);if(clicks>old)localStorage.setItem(bestKey,clicks);update()};w.querySelector('#blockClickReset').onclick=()=>{clicks=0;update()};update();
+  const canvas=w.querySelector('#blockSnakeCanvas'),ctx=canvas.getContext('2d'),snakeScore=w.querySelector('#blockSnakeScore'),snakeStatus=w.querySelector('#blockSnakeStatus'),snakeBest=w.querySelector('#blockSnakeBest');
+  const N=16,C=20;let snake=[],food={x:10,y:8},dir={x:1,y:0},next={x:1,y:0},snakeTimer=null,playing=false,points=0;
+  const bestSnakeKey='block_arcade_snake_best';
+  const paint=()=>{ctx.clearRect(0,0,320,320);ctx.fillStyle='#0b1a2b';ctx.fillRect(0,0,320,320);ctx.strokeStyle='#14263b';for(let i=1;i<N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(320,i*C);ctx.stroke()}ctx.fillStyle='#ff7c8d';ctx.beginPath();ctx.arc(food.x*C+10,food.y*C+10,7,0,Math.PI*2);ctx.fill();snake.forEach((p,i)=>{ctx.fillStyle=i===0?'#8fc1ff':'#4d86d6';ctx.fillRect(p.x*C+2,p.y*C+2,C-4,C-4)});};
+  const updateSnakeMeta=()=>{snakeScore.textContent=points;snakeBest.textContent='Рекорд: '+(localStorage.getItem(bestSnakeKey)||0)};
+  const stopSnake=message=>{clearInterval(snakeTimer);snakeTimer=null;playing=false;if(message)snakeStatus.textContent=message};
+  const stepSnake=()=>{dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)){stopSnake('Игра окончена! Нажми «Начать / заново».');return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){points++;food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};while(snake.some(p=>p.x===food.x&&p.y===food.y))food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};const old=Number(localStorage.getItem(bestSnakeKey)||0);if(points>old)localStorage.setItem(bestSnakeKey,points);updateSnakeMeta()}else snake.pop();paint()};
+  const setDir=name=>{const d={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[name];if(d&&!(d.x===-dir.x&&d.y===-dir.y))next=d};
+  const startSnake=()=>{stopSnake();snake=[{x:5,y:8},{x:4,y:8},{x:3,y:8}];food={x:10,y:8};dir={x:1,y:0};next={x:1,y:0};points=0;playing=true;snakeStatus.textContent='Игра идёт!';updateSnakeMeta();paint();snakeTimer=setInterval(stepSnake,135)};
+  w.querySelector('#blockSnakeStart').onclick=startSnake;
+  w.querySelector('#blockSnakePause').onclick=()=>{if(playing)stopSnake('Пауза. Нажми «Начать / заново», чтобы начать заново.');else snakeStatus.textContent='Нажми «Начать / заново», чтобы начать.'};
+  w.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.dir)));
+  const keyHandler=e=>{if(!w.isConnected)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setDir(({ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'})[e.key])}};
+  document.addEventListener('keydown',keyHandler);
+  const oldStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{stopSnake();document.removeEventListener('keydown',keyHandler);if(oldStop)oldStop()};
+  updateSnakeMeta();paint();
  }
  function openApp(key){
+  if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(key==='vita'){window.location.href='https://ikutlenkov-lang.github.io/BloVito/';return}
   if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
