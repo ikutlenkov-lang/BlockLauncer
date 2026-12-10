@@ -1,6 +1,6 @@
 import webpush from "npm:web-push@3.6.7";
 import {createClient} from "npm:@supabase/supabase-js@2.57.0";
-const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const out=(x:unknown,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const url=Deno.env.get("BLOCK_URL")??"",service=Deno.env.get("BLOCK_SERVICE_ROLE_KEY")??"";
 const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
