@@ -2500,7 +2500,7 @@ authMode();boot();
 </section>
 <main id="app" class="hidden">
 <section class="hero"><div><h1>Покупай. Продавай.<br>Копи BloCoin.</h1><p>Твой мини-маркетплейс. Выставляй вещи, находи интересное и рассчитывайся внутренней валютой.</p></div><div class="stats"><div class="stat"><small>Твой баланс</small><b class="coin" id="balance">0 BloCoin</b></div><div class="stat"><small>Дней подряд</small><b id="streak">0 🔥</b></div></div></section>
-<div class="notice">BloCoin — внутренняя бонусная валюта, не деньги. Объявления проходят проверку перед публикацией. Здесь разрешены только книги, игры, одежда, игрушки, изделия ручной работы и коллекционные предметы. Не публикуй личные контакты и адреса. Передачу физических вещей организуйте только с участием доверенного взрослого.</div>
+<div class="notice">BloCoin — внутренняя бонусная валюта, не деньги. Новые объявления сразу появляются в каталоге. Здесь разрешены книги, игры, одежда, игрушки, изделия ручной работы и коллекционные предметы. Не публикуй личные контакты, адреса и ссылки. Передачу реальных вещей всегда организуй вместе с родителем или другим доверенным взрослым.</div>
 <section id="page-market"><div class="toolbar"><input id="search" class="field search" placeholder="Поиск товаров…"><select id="category" class="field" style="max-width:190px"><option value="">Все категории</option><option>Книги</option><option>Игры</option><option>Одежда</option><option>Игрушки</option><option>Рукоделие</option><option>Коллекции</option></select><button id="newlisting">＋ Выставить вещь</button></div><div class="section-title"><h2>Свежие объявления</h2><span class="muted" id="count"></span></div><div class="grid" id="listings"></div></section>
 <section id="page-my" class="hidden"><div class="section-title"><h2>Мои объявления</h2><button id="newlisting2">＋ Добавить</button></div><div class="grid" id="mylistings"></div></section>
 <section id="page-orders" class="hidden"><div class="section-title"><h2>Мои покупки и продажи</h2></div><div class="list" id="orderslist"></div></section>
@@ -2509,7 +2509,67 @@ authMode();boot();
 </main>
 </div>
 <div id="modal" class="hidden" style="position:fixed;inset:0;background:#05070dcc;z-index:5;display:grid;place-items:center;padding:16px"><div class="panel" style="width:min(520px,100%);max-height:90vh;overflow:auto"><div class="section-title"><h2>Новое объявление</h2><button class="ghost" id="closemodal">✕</button></div><form id="listingform" class="stack"><input class="field" id="ltitle" placeholder="Название вещи" maxlength="70" required><textarea class="field" id="ldesc" placeholder="Описание" maxlength="600" rows="4" required></textarea><select class="field" id="lcat"><option>Книги</option><option>Игры</option><option>Одежда</option><option>Игрушки</option><option>Рукоделие</option><option>Коллекции</option></select><input class="field" id="lprice" type="number" min="1" max="100000" placeholder="Цена в BloCoin" required><div class="stack"><label for="lphotos"><b>Фотографии товара</b><span class="muted"> · до 6 фото, JPG/PNG/WebP/AVIF, до 5 МБ каждое</span></label><input class="field" id="lphotos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><div id="photopreview" class="preview-grid"></div><div id="photohint" class="muted">Добавь несколько фотографий — они появятся здесь до публикации.</div></div><label class="muted"><input type="checkbox" id="adultcheck" required> Я согласовал(а) передачу вещи с родителем или доверенным взрослым.</label><button type="submit" id="publishListingBtn">Опубликовать</button><div id="listingError" role="alert" aria-live="polite" style="min-height:18px;color:#ff9aa8;font-size:12px;line-height:1.45"></div></form></div></div>
-<div id="viewmodal" class="hidden" style="position:fixed;inset:0;background:#05070de8;z-index:8;display:grid;place-items:center;padding:16px"><div class="panel modal-card" style="width:min(680px,100%);max-height:92vh;overflow:auto"><div class="section-title"><div><h2 id="viewtitle">Товар</h2><div id="viewprice" class="price"></div><div id="viewmeta" class="muted" style="font-size:12px;margin-top:5px"></div></div><button class="ghost" id="closeview">✕</button></div><img id="gallerymain" class="gallery-main" alt="Фотография товара"><div id="viewNoPhoto" class="muted hidden" style="padding:34px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px">К этому объявлению не добавили фотографию.</div><div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost" id="galleryprev">← Назад</button><span class="muted" id="gallerycount"></span><button class="ghost" id="gallerynext">Вперёд →</button></div><div id="gallerythumbs" class="gallery-thumbs"></div><p id="viewdesc" class="muted"></p></div></div><div id="toast" class="toast hidden"></div></div></template>
+<div id="viewmodal" class="hidden" style="position:fixed;inset:0;background:#05070de8;z-index:8;display:grid;place-items:center;padding:16px"><div class="panel modal-card" style="width:min(680px,100%);max-height:92vh;overflow:auto"><div class="section-title"><div><h2 id="viewtitle">Товар</h2><div id="viewprice" class="price"></div><div id="viewmeta" class="muted" style="font-size:12px;margin-top:5px"></div></div><button class="ghost" id="closeview">✕</button></div><img id="gallerymain" class="gallery-main" alt="Фотография товара"><div id="viewNoPhoto" class="muted hidden" style="padding:34px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px">К этому объявлению не добавили фотографию.</div><div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost" id="galleryprev">← Назад</button><span class="muted" id="gallerycount"></span><button class="ghost" id="gallerynext">Вперёд →</button></div><div id="gallerythumbs" class="gallery-thumbs"></div><p id="viewdesc" class="muted"></p></div></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div></div><style id="blovito-mobile-fixes">
+#blockVitaApp{overflow-x:hidden}
+#blockVitaApp .wrap{box-sizing:border-box;width:100%;min-width:0}
+#blockVitaApp .toast{z-index:10020;max-width:min(520px,calc(100vw - 24px));white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.45}
+@media(max-width:700px){
+ #blockVitaApp .wrap{padding:12px 10px calc(24px + env(safe-area-inset-bottom))}
+ #blockVitaApp .top{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px}
+ #blockVitaApp .brand{font-size:22px}
+ #blockVitaApp .nav{width:100%;display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;overflow-y:hidden;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #blockVitaApp .nav::-webkit-scrollbar{display:none}
+ #blockVitaApp .nav button{flex:0 0 auto;min-height:44px;padding:10px 13px;white-space:nowrap;scroll-snap-align:start}
+ #blockVitaApp #userbar{width:100%;justify-content:space-between}
+ #blockVitaApp .hero{margin:12px 0 15px;padding:18px 15px;border-radius:18px;gap:14px}
+ #blockVitaApp .hero h1{font-size:clamp(28px,8vw,36px);letter-spacing:-1.2px}
+ #blockVitaApp .hero p{font-size:13px;line-height:1.5}
+ #blockVitaApp .stats{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #blockVitaApp .stat{min-width:0;padding:10px 11px}
+ #blockVitaApp .stat b{display:block;font-size:18px;overflow-wrap:anywhere}
+ #blockVitaApp .coin{font-size:17px}
+ #blockVitaApp .toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:15px 0}
+ #blockVitaApp .search,#blockVitaApp .toolbar .field,#blockVitaApp .toolbar button{width:100%;min-width:0;max-width:none!important;min-height:44px}
+ #blockVitaApp .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #blockVitaApp .photo{height:126px}
+ #blockVitaApp .cardbody{padding:10px}
+ #blockVitaApp .card h3{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+ #blockVitaApp .cardbody>.muted{font-size:10px;line-height:1.35}
+ #blockVitaApp .cardfoot{align-items:stretch;flex-direction:column;gap:8px}
+ #blockVitaApp .cardfoot .row{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #blockVitaApp .cardfoot .row button{width:100%;min-width:0;min-height:43px;padding:7px 5px;font-size:11px;white-space:normal}
+ #blockVitaApp .cardfoot .price{font-size:17px}
+ #blockVitaApp .section-title{align-items:flex-start;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+ #blockVitaApp .section-title h2{font-size:20px}
+ #blockVitaApp .panel{padding:13px;margin:10px 0}
+ #blockVitaApp .chat-layout{grid-template-columns:minmax(0,1fr);gap:9px;min-height:0}
+ #blockVitaApp .chat-list{display:flex;flex-wrap:nowrap;gap:8px;max-height:132px;overflow:auto;padding:9px}
+ #blockVitaApp .chat-entry{flex:0 0 min(72vw,235px);width:min(72vw,235px);min-height:58px;margin:0}
+ #blockVitaApp .chat-window{min-height:58dvh;min-height:min(62dvh,560px)}
+ #blockVitaApp .chat-messages{min-height:220px;max-height:none;overscroll-behavior:contain}
+ #blockVitaApp .chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+ #blockVitaApp .chat-form .field{min-width:0}
+ #blockVitaApp .chat-form button{min-width:88px;min-height:44px}
+ #blockVitaApp #modal{padding:8px!important;place-items:end center!important}
+ #blockVitaApp #modal>.panel{width:100%!important;max-height:92dvh!important;margin:0;border-radius:20px 20px 12px 12px}
+ #blockVitaApp #viewmodal{padding:8px!important}
+ #blockVitaApp #viewmodal>.panel{width:100%!important;max-height:calc(100dvh - 16px)!important;margin:0;border-radius:18px;overflow:auto}
+ #blockVitaApp .gallery-main{height:min(46dvh,360px)}
+ #blockVitaApp .field,#blockVitaApp input,#blockVitaApp textarea,#blockVitaApp select{font-size:16px}
+ #blockVitaApp button{min-height:42px;touch-action:manipulation}
+ #blockVitaApp .toast{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;max-width:none;transform:none}
+}
+@media(max-width:380px){
+ #blockVitaApp .grid{grid-template-columns:minmax(0,1fr)}
+ #blockVitaApp .photo{height:170px}
+ #blockVitaApp .cardbody{padding:13px}
+ #blockVitaApp .card h3{font-size:16px}
+}
+@media(hover:none){
+ #blockVitaApp .card:hover{transform:none;box-shadow:none}
+ #blockVitaApp button:hover:not(:disabled){transform:none;box-shadow:none}
+}
+</style></template>
 <script type="module">import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
 
 window.blockVitaMount=async function(){
@@ -2523,7 +2583,10 @@ const supabase=createClient(URL,KEY);
  let user=null,profile=null,allListings=[],selectedPhotos=[],previewUrls=[],galleryPhotos=[],galleryIndex=0,chatConversations=[],activeConversation=null;
 const $=id=>root.querySelector('#'+id);
 const emailFor=name=>name.trim().toLowerCase()+'@blovito.app';
-function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3000)}
+let toastTimer=null;
+function toast(t){const box=$('toast');box.textContent=String(t||'Что-то пошло не так.');box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.add('hidden'),5200)}
+function friendlyError(error,fallback='Не удалось выполнить действие. Попробуй ещё раз.'){const raw=String(error?.message||error?.error_description||error||'');if(/недостаточно\s*blo\s*coin|insufficient|not enough.*(coin|balance)|balance.*(low|insufficient)/i.test(raw))return 'Не хватает BloCoin. Проверь баланс и цену объявления.';if(/failed to fetch|networkerror|network request|cors|edge function.*request/i.test(raw))return 'Не удалось связаться с сервером BloVito. Проверь интернет и попробуй ещё раз.';return raw||fallback}
+async function edgeErrorMessage(error,fallback){let message=error?.message||fallback;try{if(error?.context&&typeof error.context.clone==='function'){const payload=await error.context.clone().json();if(payload?.error)message=payload.error}}catch{}return friendlyError({message},fallback)}
 function cleanName(v){return /^[a-zA-Z0-9_]{3,20}$/.test(v)}
 async function authDone(session){user=session.user;await loadProfile();$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('userbar').innerHTML='<span class="muted">@'+escapeHtml(profile.username)+'</span><button class="ghost" id="logout">Выйти</button>';$('logout').onclick=logout;await claimDaily();await refreshAll();listen()}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -2544,7 +2607,7 @@ async function loadNotifications(){const {data}=await supabase.from('blovito_not
 
 async function loadChats(){
  const {data,error}=await supabase.from('blovito_conversations').select('*').or('buyer_id.eq.'+user.id+',seller_id.eq.'+user.id).order('updated_at',{ascending:false});
- if(error){console.warn(error);return}
+ if(error){console.warn('[BloVito load chats]',error);$('chatlist').innerHTML='<p class="muted">Не удалось загрузить диалоги. Попробуй открыть чат ещё раз.</p>';return}
  chatConversations=data||[];
  const ids=[...new Set(chatConversations.flatMap(c=>[c.buyer_id,c.seller_id]))];
  const listingIds=[...new Set(chatConversations.map(c=>c.listing_id))];
@@ -2560,7 +2623,7 @@ async function loadChats(){
 async function loadChatMessages(){
  if(!activeConversation)return;
  const {data,error}=await supabase.from('blovito_messages').select('id,sender_id,body,created_at,read_at').eq('conversation_id',activeConversation.id).order('created_at',{ascending:true}).limit(250);
- if(error){console.warn(error);return}
+ if(error){console.warn('[BloVito load messages]',error);$('chatmessages').innerHTML='<p class="muted">Не удалось загрузить сообщения. Проверь подключение и открой диалог снова.</p>';return}
  $('chatmessages').innerHTML=(data||[]).map(m=>'<div class="chat-bubble '+(m.sender_id===user.id?'own':'')+'">'+escapeHtml(m.body)+'<small>'+new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</small></div>').join('')||'<p class="muted">Начни диалог первым сообщением.</p>';
  $('chatmessages').scrollTop=$('chatmessages').scrollHeight;
 }
@@ -2574,13 +2637,15 @@ async function openConversation(id){
 }
 async function startChat(listingId){
  const {data,error}=await supabase.functions.invoke('blovito-chat',{body:{action:'open',listing_id:listingId}});
- if(error)throw error;
+ if(error)throw new Error(await edgeErrorMessage(error,'Не удалось открыть переписку с продавцом.'));
+ if(!data?.conversation?.id)throw new Error('Сервер не вернул диалог. Обнови страницу и попробуй ещё раз.');
  const listing=allListings.find(x=>x.id===listingId);
+ if(listing?.seller_id===user?.id)throw new Error('Это твоё объявление — написать самому себе нельзя.');
  activeConversation={...data.conversation,other_name:listing?.blovito_profiles?.username||'Продавец',listing_title:listing?.title||data.listing_title||'Объявление'};
+ showPage('chat');
  await loadChats();
  const existing=chatConversations.find(c=>c.id===activeConversation.id);
  if(existing)activeConversation=existing;
- showPage('chat');
  await openConversation(activeConversation.id);
 }
 async function sendChatMessage(){
@@ -2590,7 +2655,7 @@ async function sendChatMessage(){
  $('chatsend').disabled=true;
  try{
   const {error}=await supabase.functions.invoke('blovito-chat',{body:{action:'send',conversation_id:activeConversation.id,message}});
-  if(error)throw error;
+  if(error)throw new Error(await edgeErrorMessage(error,'Не удалось отправить сообщение.'));
   input.value='';await loadChatMessages();await loadChats();
  }finally{$('chatsend').disabled=false}
 }
@@ -2599,7 +2664,32 @@ function showPage(page){
  ['market','my','orders','notices','chat'].forEach(p=>$('page-'+p).classList.toggle('hidden',p!==page));
  if(page==='chat')loadChats();
 }
-async function buy(id){if(!confirm('Купить эту вещь за BloCoin?'))return;const {data,error}=await supabase.rpc('blovito_purchase_listing',{p_listing_id:id});if(error)throw error;toast('Покупка оформлена!');const pushed=await supabase.functions.invoke('blovito-push',{body:{order_id:data.order_id}});if(pushed.error)console.warn('Push will be retried by the hourly worker',pushed.error);await refreshAll()}
+async function buy(id){
+ const listing=allListings.find(x=>x.id===id);
+ if(!listing){toast('Объявление уже недоступно. Обновляю каталог…');await loadListings();return}
+ if(listing.seller_id===user.id){toast('Нельзя купить собственное объявление.');return}
+ const {data:wallet,error:walletError}=await supabase.from('blovito_profiles').select('balance').eq('id',user.id).single();
+ if(walletError)throw new Error(friendlyError(walletError,'Не удалось проверить баланс BloCoin.'));
+ const balance=Number(wallet?.balance??0),price=Number(listing.price??0);
+ if(profile){profile={...profile,balance};paintStats()}
+ if(balance<price){toast('Не хватает BloCoin: у тебя '+balance+', а нужно '+price+'. Получи ежедневный бонус или подожди пополнения баланса.');return}
+ if(!confirm('Купить эту вещь за '+price+' BloCoin?'))return;
+ const {data,error}=await supabase.rpc('blovito_purchase_listing',{p_listing_id:id});
+ if(error){
+  const message=friendlyError(error);
+  if(/недостаточно|insufficient|not enough/i.test(message)){
+   await loadProfile().catch(()=>{});
+   const current=Number(profile?.balance??balance);
+   toast('Не хватает BloCoin: сейчас '+current+', а нужно '+price+'.');
+   return;
+  }
+  throw new Error(message);
+ }
+ toast('Покупка оформлена!');
+ const pushed=await supabase.functions.invoke('blovito-push',{body:{order_id:data.order_id}});
+ if(pushed.error)console.warn('Push will be retried by the hourly worker',pushed.error);
+ await Promise.all([loadProfile(),refreshAll()]);
+}
 async function markReady(id){const {error}=await supabase.rpc('blovito_mark_handed_over',{p_order_id:id});if(error)throw error;toast('Статус обновлён');await refreshAll()}
 async function subscribePush(){if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push не поддерживается этим браузером');const reg=await navigator.serviceWorker.register('./sw.js');const perm=await Notification.requestPermission();if(perm!=='granted')throw Error('Разрешение на уведомления не выдано');const {data}=await supabase.functions.invoke('blovito-push',{body:{action:'get_public_key'}});if(!data?.publicKey)throw Error('Push пока не настроен на сервере');const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(data.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});const j=sub.toJSON();const {error}=await supabase.from('blovito_push_subscriptions').upsert({user_id:user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(error)throw error;toast('Push-уведомления включены')}
 function listen(){supabase.channel('blovito-live-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'blovito_listings'},()=>loadListings()).on('postgres_changes',{event:'INSERT',schema:'public',table:'blovito_notifications',filter:'user_id=eq.'+user.id},()=>loadNotifications()).on('postgres_changes',{event:'INSERT',schema:'public',table:'blovito_messages'},payload=>{loadChats();if(activeConversation&&payload.new.conversation_id===activeConversation.id)loadChatMessages()}).subscribe()}
@@ -2620,9 +2710,22 @@ root.addEventListener('click',e=>{const item=e.target.closest('[data-open-listin
 root.addEventListener('keydown',e=>{const item=e.target.closest('[data-open-listing]');if(item&&!e.target.closest('button,a,input,textarea,select,label')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showGallery(item.dataset.openListing)}});
 $('closeview').onclick=()=>$('viewmodal').classList.add('hidden');$('galleryprev').onclick=()=>{galleryIndex=(galleryIndex+galleryPhotos.length-1)%galleryPhotos.length;renderGallery()};$('gallerynext').onclick=()=>{galleryIndex=(galleryIndex+1)%galleryPhotos.length;renderGallery()};
 root.addEventListener('click',e=>{const view=e.target.closest('[data-view]'),thumb=e.target.closest('[data-gallery-index]');if(view)showGallery(view.dataset.view);if(thumb){galleryIndex=Number(thumb.dataset.galleryIndex);renderGallery()}});
-root.addEventListener('click',e=>{const b=e.target.closest('[data-buy]'),r=e.target.closest('[data-ready]');if(b)buy(b.dataset.buy).catch(x=>toast(x.message));if(r)markReady(r.dataset.ready).catch(x=>toast(x.message))});
+root.addEventListener('click',e=>{const b=e.target.closest('[data-buy]'),r=e.target.closest('[data-ready]');if(b){b.disabled=true;const old=b.textContent;b.textContent='Проверяем…';buy(b.dataset.buy).catch(x=>toast(friendlyError(x,'Не удалось оформить покупку.'))).finally(()=>{if(b.isConnected){b.disabled=false;b.textContent=old}})}if(r)markReady(r.dataset.ready).catch(x=>toast(friendlyError(x,'Не удалось обновить статус заказа.')))});
 root.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-root.addEventListener('click',e=>{const c=e.target.closest('[data-chat]'),o=e.target.closest('[data-open-chat]');if(c)startChat(c.dataset.chat).catch(x=>toast(x.message));if(o)openConversation(o.dataset.openChat).catch(x=>toast(x.message))});
+root.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-chat]'),o=e.target.closest('[data-open-chat]');
+ if(c){
+  e.preventDefault();
+  if(c.dataset.busy==='1')return;
+  c.dataset.busy='1';c.disabled=true;
+  const oldText=c.textContent;c.textContent='Открываем…';
+  try{await startChat(c.dataset.chat)}
+  catch(error){toast(friendlyError(error,'Не удалось открыть переписку с продавцом.'))}
+  finally{if(c.isConnected){c.disabled=false;c.dataset.busy='0';c.textContent=oldText}}
+  return;
+ }
+ if(o){e.preventDefault();openConversation(o.dataset.openChat).catch(error=>toast(friendlyError(error,'Не удалось открыть диалог.')))}
+});
 $('chatform').onsubmit=e=>{e.preventDefault();sendChatMessage().catch(x=>toast(x.message))};
 $('enablepush').onclick=()=>subscribePush().catch(e=>toast(e.message));
 const {data:{session}}=await supabase.auth.getSession();if(session){try{await authDone(session)}catch(e){console.error(e);toast('Не удалось загрузить профиль: '+e.message)}}
