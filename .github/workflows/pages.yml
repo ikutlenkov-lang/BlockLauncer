@@ -32,6 +32,10 @@ jobs:
         with:
           path: .
 
+      # The Pages artifact can take a moment to become visible to deploy-pages.
+      - name: Wait for artifact metadata
+        run: sleep 8
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
