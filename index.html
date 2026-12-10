@@ -2500,7 +2500,7 @@ authMode();boot();
 </section>
 <main id="app" class="hidden">
 <section class="hero"><div><h1>Покупай. Продавай.<br>Копи BloCoin.</h1><p>Твой мини-маркетплейс. Выставляй вещи, находи интересное и рассчитывайся внутренней валютой.</p></div><div class="stats"><div class="stat"><small>Твой баланс</small><b class="coin" id="balance">0 BloCoin</b></div><div class="stat"><small>Дней подряд</small><b id="streak">0 🔥</b></div></div></section>
-<div class="notice">BloCoin — внутренняя бонусная валюта, не деньги. Новые объявления сразу появляются в каталоге. Здесь разрешены книги, игры, одежда, игрушки, изделия ручной работы и коллекционные предметы. Не публикуй личные контакты, адреса и ссылки. Передачу реальных вещей всегда организуй вместе с родителем или другим доверенным взрослым.</div>
+<div class="notice">BloCoin — внутренняя бонусная валюта, не деньги. Новые объявления сразу появляются в каталоге. Здесь разрешены книги, игры, одежда, игрушки, изделия ручной работы и коллекционные предметы. Не публикуй личные контакты, адреса и ссылки. Передачу реальных вещей всегда организуй вместе с родителем или другим доверенным взрослым.</div><div id="purchaseFeedback" class="notice hidden" role="status" aria-live="polite" style="margin-top:10px;border-color:#b98245;background:#302719;color:#ffe0ad"></div>
 <section id="page-market"><div class="toolbar"><input id="search" class="field search" placeholder="Поиск товаров…"><select id="category" class="field" style="max-width:190px"><option value="">Все категории</option><option>Книги</option><option>Игры</option><option>Одежда</option><option>Игрушки</option><option>Рукоделие</option><option>Коллекции</option></select><button id="newlisting">＋ Выставить вещь</button></div><div class="section-title"><h2>Свежие объявления</h2><span class="muted" id="count"></span></div><div class="grid" id="listings"></div></section>
 <section id="page-my" class="hidden"><div class="section-title"><h2>Мои объявления</h2><button id="newlisting2">＋ Добавить</button></div><div class="grid" id="mylistings"></div></section>
 <section id="page-orders" class="hidden"><div class="section-title"><h2>Мои покупки и продажи</h2></div><div class="list" id="orderslist"></div></section>
@@ -2509,7 +2509,16 @@ authMode();boot();
 </main>
 </div>
 <div id="modal" class="hidden" style="position:fixed;inset:0;background:#05070dcc;z-index:5;display:grid;place-items:center;padding:16px"><div class="panel" style="width:min(520px,100%);max-height:90vh;overflow:auto"><div class="section-title"><h2>Новое объявление</h2><button class="ghost" id="closemodal">✕</button></div><form id="listingform" class="stack"><input class="field" id="ltitle" placeholder="Название вещи" maxlength="70" required><textarea class="field" id="ldesc" placeholder="Описание" maxlength="600" rows="4" required></textarea><select class="field" id="lcat"><option>Книги</option><option>Игры</option><option>Одежда</option><option>Игрушки</option><option>Рукоделие</option><option>Коллекции</option></select><input class="field" id="lprice" type="number" min="1" max="100000" placeholder="Цена в BloCoin" required><div class="stack"><label for="lphotos"><b>Фотографии товара</b><span class="muted"> · до 6 фото, JPG/PNG/WebP/AVIF, до 5 МБ каждое</span></label><input class="field" id="lphotos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><div id="photopreview" class="preview-grid"></div><div id="photohint" class="muted">Добавь несколько фотографий — они появятся здесь до публикации.</div></div><label class="muted"><input type="checkbox" id="adultcheck" required> Я согласовал(а) передачу вещи с родителем или доверенным взрослым.</label><button type="submit" id="publishListingBtn">Опубликовать</button><div id="listingError" role="alert" aria-live="polite" style="min-height:18px;color:#ff9aa8;font-size:12px;line-height:1.45"></div></form></div></div>
-<div id="viewmodal" class="hidden" style="position:fixed;inset:0;background:#05070de8;z-index:8;display:grid;place-items:center;padding:16px"><div class="panel modal-card" style="width:min(680px,100%);max-height:92vh;overflow:auto"><div class="section-title"><div><h2 id="viewtitle">Товар</h2><div id="viewprice" class="price"></div><div id="viewmeta" class="muted" style="font-size:12px;margin-top:5px"></div></div><button class="ghost" id="closeview">✕</button></div><img id="gallerymain" class="gallery-main" alt="Фотография товара"><div id="viewNoPhoto" class="muted hidden" style="padding:34px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px">К этому объявлению не добавили фотографию.</div><div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost" id="galleryprev">← Назад</button><span class="muted" id="gallerycount"></span><button class="ghost" id="gallerynext">Вперёд →</button></div><div id="gallerythumbs" class="gallery-thumbs"></div><p id="viewdesc" class="muted"></p></div></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div></div><style id="blovito-mobile-fixes">
+<div id="viewmodal" class="hidden" style="position:fixed;inset:0;background:#05070de8;z-index:8;display:grid;place-items:center;padding:16px"><div class="panel modal-card" style="width:min(680px,100%);max-height:92vh;overflow:auto"><div class="section-title"><div><h2 id="viewtitle">Товар</h2><div id="viewprice" class="price"></div><div id="viewmeta" class="muted" style="font-size:12px;margin-top:5px"></div></div><button class="ghost" id="closeview">✕</button></div><img id="gallerymain" class="gallery-main" alt="Фотография товара"><div id="viewNoPhoto" class="muted hidden" style="padding:34px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px">К этому объявлению не добавили фотографию.</div><div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost" id="galleryprev">← Назад</button><span class="muted" id="gallerycount"></span><button class="ghost" id="gallerynext">Вперёд →</button></div><div id="gallerythumbs" class="gallery-thumbs"></div><p id="viewdesc" class="muted"></p></div></div><div id="purchaseConfirm" class="hidden" style="position:fixed;inset:0;background:#05070de8;z-index:10015;display:grid;place-items:center;padding:16px">
+ <div class="panel modal-card" style="width:min(440px,100%);max-height:90dvh;overflow:auto;margin:0">
+  <div class="section-title" style="margin-top:0"><h2>Подтвердить покупку</h2><button class="ghost" id="purchaseCancel" type="button" aria-label="Закрыть">✕</button></div>
+  <b id="purchaseConfirmTitle"></b>
+  <div class="price" id="purchaseConfirmPrice"></div>
+  <p class="muted" id="purchaseConfirmBalance"></p>
+  <div class="row" style="justify-content:flex-end"><button class="ghost" id="purchaseCancelBottom" type="button">Отмена</button><button id="purchaseAccept" type="button">Подтвердить покупку</button></div>
+ </div>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div></div><style id="blovito-mobile-fixes">
 #blockVitaApp{overflow-x:hidden}
 #blockVitaApp .wrap{box-sizing:border-box;width:100%;min-width:0}
 #blockVitaApp .toast{z-index:10020;max-width:min(520px,calc(100vw - 24px));white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.45}
@@ -2580,7 +2589,7 @@ window.blockVitaMount=async function(){
 const KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
 const supabase=createClient(URL,KEY);
 
- let user=null,profile=null,allListings=[],selectedPhotos=[],previewUrls=[],galleryPhotos=[],galleryIndex=0,chatConversations=[],activeConversation=null;
+ let user=null,profile=null,allListings=[],selectedPhotos=[],previewUrls=[],galleryPhotos=[],galleryIndex=0,chatConversations=[],activeConversation=null,purchaseResolver=null;
 const $=id=>root.querySelector('#'+id);
 const emailFor=name=>name.trim().toLowerCase()+'@blovito.app';
 let toastTimer=null;
@@ -2588,6 +2597,24 @@ function toast(t){const box=$('toast');box.textContent=String(t||'Что-то п
 function friendlyError(error,fallback='Не удалось выполнить действие. Попробуй ещё раз.'){const raw=String(error?.message||error?.error_description||error||'');if(/недостаточно\s*blo\s*coin|insufficient|not enough.*(coin|balance)|balance.*(low|insufficient)/i.test(raw))return 'Не хватает BloCoin. Проверь баланс и цену объявления.';if(/failed to fetch|networkerror|network request|cors|edge function.*request/i.test(raw))return 'Не удалось связаться с сервером BloVito. Проверь интернет и попробуй ещё раз.';return raw||fallback}
 async function edgeErrorMessage(error,fallback){let message=error?.message||fallback;try{if(error?.context&&typeof error.context.clone==='function'){const payload=await error.context.clone().json();if(payload?.error)message=payload.error}}catch{}return friendlyError({message},fallback)}
 function cleanName(v){return /^[a-zA-Z0-9_]{3,20}$/.test(v)}
+function setPurchaseFeedback(message){const box=$('purchaseFeedback');box.textContent=message;box.classList.remove('hidden');toast(message)}
+function clearPurchaseFeedback(){const box=$('purchaseFeedback');box.textContent='';box.classList.add('hidden')}
+function confirmPurchase(item,balance){
+ $('purchaseConfirmTitle').textContent=item.title||'Объявление';
+ $('purchaseConfirmPrice').textContent=Number(item.price||0)+' BloCoin';
+ $('purchaseConfirmBalance').textContent='Текущий баланс: '+balance+' BloCoin. После покупки останется '+(balance-Number(item.price||0))+' BloCoin.';
+ $('purchaseConfirm').classList.remove('hidden');
+ return new Promise(resolve=>{purchaseResolver=resolve});
+}
+function finishPurchaseConfirmation(accepted){
+ $('purchaseConfirm').classList.add('hidden');
+ const resolve=purchaseResolver;purchaseResolver=null;
+ if(resolve)resolve(accepted);
+}
+$('purchaseCancel').onclick=$('purchaseCancelBottom').onclick=()=>finishPurchaseConfirmation(false);
+$('purchaseAccept').onclick=()=>finishPurchaseConfirmation(true);
+$('purchaseConfirm').addEventListener('click',e=>{if(e.target===$('purchaseConfirm'))finishPurchaseConfirmation(false)});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('purchaseConfirm').classList.contains('hidden'))finishPurchaseConfirmation(false)});
 async function authDone(session){user=session.user;await loadProfile();$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('userbar').innerHTML='<span class="muted">@'+escapeHtml(profile.username)+'</span><button class="ghost" id="logout">Выйти</button>';$('logout').onclick=logout;await claimDaily();await refreshAll();listen()}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadProfile(){const {data,error}=await supabase.from('blovito_profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;paintStats()}
@@ -2642,6 +2669,8 @@ async function startChat(listingId){
  const listing=allListings.find(x=>x.id===listingId);
  if(listing?.seller_id===user?.id)throw new Error('Это твоё объявление — написать самому себе нельзя.');
  activeConversation={...data.conversation,other_name:listing?.blovito_profiles?.username||'Продавец',listing_title:listing?.title||data.listing_title||'Объявление'};
+ clearPurchaseFeedback();
+ toast('Переписка с продавцом открыта.');
  showPage('chat');
  await loadChats();
  const existing=chatConversations.find(c=>c.id===activeConversation.id);
@@ -2665,30 +2694,43 @@ function showPage(page){
  if(page==='chat')loadChats();
 }
 async function buy(id){
+ clearPurchaseFeedback();
+ if(!user){setPurchaseFeedback('Сначала войди в BloVito, чтобы совершить покупку.');return}
  const listing=allListings.find(x=>x.id===id);
- if(!listing){toast('Объявление уже недоступно. Обновляю каталог…');await loadListings();return}
- if(listing.seller_id===user.id){toast('Нельзя купить собственное объявление.');return}
+ if(!listing){setPurchaseFeedback('Объявление больше недоступно. Обновляю каталог…');await loadListings();return}
+ if(listing.seller_id===user.id){setPurchaseFeedback('Нельзя купить собственное объявление.');return}
+ if(listing.status!=='active'){setPurchaseFeedback('Это объявление уже недоступно для покупки.');await refreshAll();return}
+ const price=Number(listing.price??0);
+ if(!Number.isFinite(price)||price<1){setPurchaseFeedback('У объявления указана неверная цена. Сообщи об этом администратору.');return}
  const {data:wallet,error:walletError}=await supabase.from('blovito_profiles').select('balance').eq('id',user.id).single();
  if(walletError)throw new Error(friendlyError(walletError,'Не удалось проверить баланс BloCoin.'));
- const balance=Number(wallet?.balance??0),price=Number(listing.price??0);
+ const balance=Number(wallet?.balance??0);
  if(profile){profile={...profile,balance};paintStats()}
- if(balance<price){toast('Не хватает BloCoin: у тебя '+balance+', а нужно '+price+'. Получи ежедневный бонус или подожди пополнения баланса.');return}
- if(!confirm('Купить эту вещь за '+price+' BloCoin?'))return;
- const {data,error}=await supabase.rpc('blovito_purchase_listing',{p_listing_id:id});
- if(error){
-  const message=friendlyError(error);
-  if(/недостаточно|insufficient|not enough/i.test(message)){
-   await loadProfile().catch(()=>{});
-   const current=Number(profile?.balance??balance);
-   toast('Не хватает BloCoin: сейчас '+current+', а нужно '+price+'.');
-   return;
-  }
-  throw new Error(message);
+ if(balance<price){
+  setPurchaseFeedback('Не хватает BloCoin. У тебя '+balance+', а нужно '+price+'. Не подтверждай покупку — баланс не изменится. Получи ежедневный бонус.');
+  return;
  }
- toast('Покупка оформлена!');
- const pushed=await supabase.functions.invoke('blovito-push',{body:{order_id:data.order_id}});
- if(pushed.error)console.warn('Push will be retried by the hourly worker',pushed.error);
- await Promise.all([loadProfile(),refreshAll()]);
+ const accepted=await confirmPurchase(listing,balance);
+ if(!accepted)return;
+ const button=root.querySelector('[data-buy="'+id+'"]');
+ if(button){button.disabled=true;button.textContent='Покупаем…'}
+ try{
+  const {data,error}=await supabase.rpc('blovito_purchase_listing',{p_listing_id:id});
+  if(error){
+   const message=friendlyError(error);
+   if(/недостаточно|insufficient|not enough/i.test(message)){
+    await loadProfile().catch(()=>{});
+    const current=Number(profile?.balance??balance);
+    setPurchaseFeedback('Не хватает BloCoin. Сейчас у тебя '+current+', а нужно '+price+'.');
+    return;
+   }
+   throw new Error(message);
+  }
+  setPurchaseFeedback('Покупка оформлена! '+price+' BloCoin списано.');
+  await Promise.all([loadProfile(),refreshAll()]);
+ }finally{
+  if(button&&button.isConnected){button.disabled=false;button.textContent='Купить'}
+ }
 }
 async function markReady(id){const {error}=await supabase.rpc('blovito_mark_handed_over',{p_order_id:id});if(error)throw error;toast('Статус обновлён');await refreshAll()}
 async function subscribePush(){if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push не поддерживается этим браузером');const reg=await navigator.serviceWorker.register('./sw.js');const perm=await Notification.requestPermission();if(perm!=='granted')throw Error('Разрешение на уведомления не выдано');const {data}=await supabase.functions.invoke('blovito-push',{body:{action:'get_public_key'}});if(!data?.publicKey)throw Error('Push пока не настроен на сервере');const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(data.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});const j=sub.toJSON();const {error}=await supabase.from('blovito_push_subscriptions').upsert({user_id:user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(error)throw error;toast('Push-уведомления включены')}
@@ -2710,7 +2752,7 @@ root.addEventListener('click',e=>{const item=e.target.closest('[data-open-listin
 root.addEventListener('keydown',e=>{const item=e.target.closest('[data-open-listing]');if(item&&!e.target.closest('button,a,input,textarea,select,label')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showGallery(item.dataset.openListing)}});
 $('closeview').onclick=()=>$('viewmodal').classList.add('hidden');$('galleryprev').onclick=()=>{galleryIndex=(galleryIndex+galleryPhotos.length-1)%galleryPhotos.length;renderGallery()};$('gallerynext').onclick=()=>{galleryIndex=(galleryIndex+1)%galleryPhotos.length;renderGallery()};
 root.addEventListener('click',e=>{const view=e.target.closest('[data-view]'),thumb=e.target.closest('[data-gallery-index]');if(view)showGallery(view.dataset.view);if(thumb){galleryIndex=Number(thumb.dataset.galleryIndex);renderGallery()}});
-root.addEventListener('click',e=>{const b=e.target.closest('[data-buy]'),r=e.target.closest('[data-ready]');if(b){b.disabled=true;const old=b.textContent;b.textContent='Проверяем…';buy(b.dataset.buy).catch(x=>toast(friendlyError(x,'Не удалось оформить покупку.'))).finally(()=>{if(b.isConnected){b.disabled=false;b.textContent=old}})}if(r)markReady(r.dataset.ready).catch(x=>toast(friendlyError(x,'Не удалось обновить статус заказа.')))});
+root.addEventListener('click',e=>{const b=e.target.closest('[data-buy]'),r=e.target.closest('[data-ready]');if(b){e.preventDefault();if(b.disabled)return;buy(b.dataset.buy).catch(x=>setPurchaseFeedback(friendlyError(x,'Не удалось оформить покупку.')))}if(r)markReady(r.dataset.ready).catch(x=>toast(friendlyError(x,'Не удалось обновить статус заказа.')))});
 root.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 root.addEventListener('click',async e=>{
  const c=e.target.closest('[data-chat]'),o=e.target.closest('[data-open-chat]');
@@ -2720,11 +2762,11 @@ root.addEventListener('click',async e=>{
   c.dataset.busy='1';c.disabled=true;
   const oldText=c.textContent;c.textContent='Открываем…';
   try{await startChat(c.dataset.chat)}
-  catch(error){toast(friendlyError(error,'Не удалось открыть переписку с продавцом.'))}
+  catch(error){setPurchaseFeedback(friendlyError(error,'Не удалось открыть переписку с продавцом.'))}
   finally{if(c.isConnected){c.disabled=false;c.dataset.busy='0';c.textContent=oldText}}
   return;
  }
- if(o){e.preventDefault();openConversation(o.dataset.openChat).catch(error=>toast(friendlyError(error,'Не удалось открыть диалог.')))}
+ if(o){e.preventDefault();openConversation(o.dataset.openChat).catch(error=>setPurchaseFeedback(friendlyError(error,'Не удалось открыть диалог.')))}
 });
 $('chatform').onsubmit=e=>{e.preventDefault();sendChatMessage().catch(x=>toast(x.message))};
 $('enablepush').onclick=()=>subscribePush().catch(e=>toast(e.message));
