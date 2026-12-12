@@ -2165,8 +2165,8 @@ async function blockDirectSetupInbox(){
  blockDirectInboxPromise=(async()=>{
   if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null}
   blockDirectInboxUser=uid;
-  const channel=db.channel('block-direct-inbox:'+uid,{config:{private:true}});
-  channel.on('broadcast',{event:'invite'},({payload})=>blockDirectHandleInvite(payload).catch(err=>console.warn('[BLOCK incoming call]',err)));
+  const channel=db.channel('block-direct-inbox-'+uid);
+  channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'call_push_events',filter:'receiver_id=eq.'+uid},({new:row})=>blockDirectHandleInvite(row).catch(err=>console.warn('[BLOCK incoming call]',err)));
   blockDirectInbox=channel;
   try{await blockDirectSubscribe(channel,'входящего канала звонков')}
   catch(err){blockDirectInbox=null;blockDirectInboxUser=null;throw err}
@@ -2248,18 +2248,20 @@ async function blockDirectCreatePeer(){
  return pc;
 }
 async function blockDirectHandleInvite(payload){
- if(!payload||String(payload.to)!==String(me?.id)||String(payload.from)===String(me?.id)||!payload.callId)return;
+ const senderId=payload?.sender_id,receiverId=payload?.receiver_id,callId=payload?.call_id;
+ if(!payload||String(receiverId)!==String(me?.id)||String(senderId)===String(me?.id)||!callId)return;
  if(blockDirectPC||blockDirectCallBusy||blockDirectIncomingData){await blockDirectRespondBusy(payload).catch(()=>{});return}
- let user=blockDirectPeopleCache.find(item=>String(item.id)===String(payload.from));
- if(!user){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',payload.from).maybeSingle();if(error||!data)return;user=data}
- blockDirectIncomingData={payload,user};show('callsScreen');
+ let user=blockDirectPeopleCache.find(item=>String(item.id)===String(senderId));
+ if(!user){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',senderId).maybeSingle();if(error||!data)return;user=data}
+ blockDirectIncomingData={payload:{callId:String(callId)},user};show('callsScreen');
  $('blockDirectIncomingAvatar').innerHTML=blockDirectAvatarMarkup(user);
- $('blockDirectIncomingText').textContent=(user.username||'Пользователь BLOCK')+' звонит тебе';
+ $('blockDirectIncomingText').textContent=(user.username||payload.caller_name||'Пользователь BLOCK')+' звонит тебе';
  $('blockDirectIncoming').classList.remove('hidden');
 }
-async function blockDirectRespondBusy(payload){
- const user={id:String(payload.from)},channel=db.channel(blockDirectTopic(me.id,user.id,payload.callId),{config:{private:true}});
- try{await blockDirectSubscribe(channel,'канала отклонения звонка');await channel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(user.id),callId:String(payload.callId),type:'busy',data:{}}})}
+async function blockDirectRespondBusy(invite){
+ const user={id:String(invite.sender_id)},callId=String(invite.call_id);
+ const channel=db.channel(blockDirectTopic(me.id,user.id,callId),{config:{private:true}});
+ try{await blockDirectSubscribe(channel,'канала отклонения звонка');await channel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(user.id),callId:callId,type:'busy',data:{}}})}
  finally{try{await db.removeChannel(channel)}catch{}}
 }
 async function blockDirectAcceptIncoming(){
@@ -2288,8 +2290,8 @@ async function blockDirectStartCall(user){
  blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectShowStage(user,'Запрашиваем доступ к микрофону…');
  try{
   await blockDirectGetMicrophone();await blockDirectOpenCallChannel(user,blockDirectCallId);await blockDirectCreatePeer();
-  await blockDirectSendInvite(user,blockDirectCallId);
-  await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:blockDirectCallId,caller_name:me.username||'Пользователь BLOCK'}).then(({error})=>{if(error)console.warn('[BLOCK call push]',error.message)});
+  const {error:inviteError}=await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:blockDirectCallId,caller_name:me.username||'Пользователь BLOCK'});
+  if(inviteError)throw inviteError;
   blockDirectStatus('Вызов… ожидаем ответа');
   blockDirectRingingTimer=setTimeout(()=>{if(blockDirectCallRole==='caller'&&blockDirectPC){toast('Нет ответа');blockDirectEndCall(false)}},45000);
  }catch(err){toast('Не удалось начать звонок: '+(err.message||err));await blockDirectEndCall(false)}
