@@ -657,46 +657,7 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 <div class="tool-card"><h3>🔐 Генератор паролей</h3><p>Случайная комбинация символов. Пароль создаётся на устройстве.</p><input id="passwordLength" type="number" min="8" max="64" value="16" aria-label="Длина пароля"><div class="tool-actions"><button class="primary-mini" id="passwordGenerate">Сгенерировать</button><button id="passwordCopy">Копировать</button></div><div class="tool-result" id="passwordResult">Нажми «Сгенерировать»</div></div>
 </div></section>
 
-<section class="workspace-panel hidden" id="callsScreen">
- <div class="block-direct-wrap">
-  <header class="block-direct-head">
-   <div><div class="block-direct-kicker">BLOCK · ЛИЧНЫЕ ЗВОНКИ</div><h1 class="panel-heading">Звонки</h1><p class="panel-subtitle">Выбери друга и начни аудио- или видеозвонок.</p></div>
-   <button class="block-direct-refresh" id="blockDirectRefresh" type="button" aria-label="Обновить список">↻</button>
-  </header>
-  <div class="block-direct-list-view" id="blockDirectListView">
-   <div class="block-direct-search"><span>⌕</span><input id="blockDirectSearch" type="search" placeholder="Найти друга…" autocomplete="off" aria-label="Поиск друга"></div>
-   <div class="block-direct-list-label"><strong>Контакты BLOCK</strong><span id="blockDirectCount">Загружаем…</span></div>
-   <div class="block-direct-people" id="blockDirectPeople"><div class="block-direct-empty">Подключаем список пользователей…</div></div>
-   <div class="block-direct-footnote">🔒 Соединение между устройствами устанавливается напрямую. Камера включается только по нажатию.</div>
-   <div class="block-direct-error" id="blockDirectError" role="status" aria-live="polite"></div>
-  </div>
-  <div class="block-direct-stage hidden" id="blockDirectStage">
-   <div class="block-direct-stage-top"><button type="button" class="block-direct-back" id="blockDirectBack">← Контакты</button><span class="block-direct-secure">🔒 Личный звонок</span></div>
-   <div class="block-direct-person-stage">
-    <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
-    <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
-    <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
-    <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
-    <div class="block-direct-call-status" id="blockDirectCallStatus">Вызов…</div>
-    <div class="block-direct-call-time" id="blockDirectCallTime">00:00</div>
-   </div>
-   <div class="block-direct-controls">
-    <button type="button" class="block-direct-control" id="blockDirectMic"><span>🎙️</span><small>Выключить микрофон</small></button>
-    <button type="button" class="block-direct-control" id="blockDirectCamera"><span>📷</span><small>Включить камеру</small></button>
-    <button type="button" class="block-direct-control block-direct-hangup" id="blockDirectHangup"><span>☎</span><small>Завершить</small></button>
-   </div>
-  </div>
-  <div class="block-direct-incoming hidden" id="blockDirectIncoming" role="dialog" aria-modal="true" aria-labelledby="blockDirectIncomingTitle">
-   <div class="block-direct-incoming-card">
-    <div class="block-direct-incoming-kicker">ВХОДЯЩИЙ ЗВОНОК</div>
-    <div class="block-direct-incoming-avatar" id="blockDirectIncomingAvatar">B</div>
-    <h2 id="blockDirectIncomingTitle">Тебе звонят</h2><p id="blockDirectIncomingText">Пользователь BLOCK</p>
-    <div class="block-direct-incoming-actions"><button type="button" id="blockDirectReject" class="block-direct-reject">Отклонить</button><button type="button" id="blockDirectAccept" class="block-direct-accept">Принять</button></div>
-   </div>
-  </div>
- </div>
- <div id="blockLegacyCallRooms" class="hidden" aria-hidden="true"><div class="calls-wrap"><div class="calls-heading"><div><h1 class="panel-heading">🎙️ BLOCK CALLS</h1><p class="panel-subtitle">Голосовые комнаты для друзей. Создай комнату или подключись по её названию.</p></div><span class="calls-live-chip"><i></i> REALTIME</span></div><div id="callLobby" class="call-lobby"><div class="call-lobby-card"><div class="call-card-icon">＋</div><h2>Создать комнату</h2><p>Придумай название и пригласи друзей. Они смогут войти по этому названию.</p><label class="call-field-label" for="callCreateName">Название комнаты</label><input class="call-input" id="callCreateName" maxlength="40" placeholder="Например, Вечерний чат"><button class="call-primary" id="callCreateBtn" type="button">Создать комнату <span>→</span></button></div><div class="call-lobby-card"><div class="call-card-icon join">↗</div><h2>Войти в комнату</h2><p>Введи точное название комнаты, которую создал твой друг.</p><label class="call-field-label" for="callJoinName">Название комнаты</label><input class="call-input" id="callJoinName" maxlength="40" placeholder="Название комнаты друга"><button class="call-secondary" id="callJoinBtn" type="button">Войти в комнату <span>→</span></button></div></div><div class="call-tip">🔒 Микрофон включается только после твоего действия и разрешения браузера. Камера по умолчанию выключена.</div><div class="error" id="callLobbyError" role="status" aria-live="polite"></div></div><div id="callRoomView" class="hidden"><div class="call-room-head"><div><div class="call-room-kicker">ГОЛОСОВАЯ КОМНАТА</div><h2 id="callRoomTitle">Комната</h2><div class="call-room-status" id="callRoomStatus">Подключаемся…</div></div><div class="call-room-head-actions"><button class="call-copy-btn" id="callCopyNameBtn" type="button">⧉ Скопировать название</button><button class="call-close-btn" id="callCloseRoomBtn" type="button" title="Закрыть комнату">×</button></div></div><div class="call-stage" id="callParticipants"></div><div class="call-bottom"><div class="call-bottom-info"><strong id="callMemberCount">1 участник</strong><span>Звук передаётся напрямую между участниками</span></div><div class="call-controls"><button class="call-control" id="callMicBtn" type="button"><span>🎙️</span><small>Выключить микрофон</small></button><button class="call-control" id="callCameraBtn" type="button"><span>📷</span><small>Включить камеру</small></button><button class="call-control call-leave" id="callLeaveBtn" type="button"><span>☎</span><small>Отключиться</small></button></div></div></div></div></div>
-</section><section class="workspace-panel hidden" id="settingsScreen"><h1 class="panel-heading">Настройки BLOCK</h1><p class="panel-subtitle">Оформление, уведомления и поведение всех разделов BLOCK. Параметры сохраняются на этом устройстве.</p><div class="settings-list">
+<section class="workspace-panel hidden" id="settingsScreen"><h1 class="panel-heading">Настройки BLOCK</h1><p class="panel-subtitle">Оформление, уведомления и поведение всех разделов BLOCK. Параметры сохраняются на этом устройстве.</p><div class="settings-list">
 <div class="setting-card"><h3>🎨 Внешний вид</h3><div class="setting-row"><div><label for="themeSetting">Тема оформления</label><small>Выбери общий стиль интерфейса</small></div><select id="themeSetting"><option value="default">BLOCK Blue</option><option value="midnight">Midnight</option><option value="light">Светлая</option></select></div><div class="setting-row"><div><label for="fontSetting">Размер текста</label><small>Увеличивает текст интерфейса</small></div><select id="fontSetting"><option value="13">Обычный</option><option value="14">Крупнее</option><option value="15">Большой</option></select></div><div class="setting-row"><div><label for="compactSetting">Компактный чат</label><small>Уменьшает отступы между сообщениями</small></div><input id="compactSetting" type="checkbox"></div><div class="setting-row"><div><label for="motionSetting">Анимации интерфейса</label><small>Можно отключить плавные переходы</small></div><input id="motionSetting" type="checkbox" checked></div></div>
 <div class="setting-card"><h3>🔔 Уведомления и удобство</h3><div class="setting-row"><div><label for="soundSetting">Звук отправки</label><small>Короткий сигнал после отправки сообщения</small></div><input id="soundSetting" type="checkbox"></div><div class="setting-row"><div><label for="enterSetting">Отправка по Enter</label><small>Если выключить, Enter будет переносить строку</small></div><input id="enterSetting" type="checkbox" checked></div><div class="setting-row"><div><div><label>Push-уведомления</label><small>Нажми кнопку, чтобы браузер запросил разрешение. Если раньше выбрано «Запретить», разреши уведомления в настройках сайта.</small></div><button class="secondary" id="pushSettingsBtn" type="button">🔔 Включить уведомления</button></div></div></div>
 <div class="setting-card"><h3>🛠 Дополнительно</h3><div class="setting-row"><div><label>Сохранение настроек</label><small>Настройки хранятся локально в текущем браузере</small></div><button class="secondary" id="resetSettings">Сбросить настройки</button></div><div class="tool-result" id="settingsStatus">Настройки готовы к изменению.</div></div>
@@ -2399,8 +2360,69 @@ authMode();boot();
 </script>
 
 
+<style id="block-calls-standalone-page-style">
+#blockGlobalPages[data-section="calls"]{
+ display:block;overflow:auto;align-items:stretch;justify-content:flex-start;
+ padding:16px 14px calc(98px + env(safe-area-inset-bottom));
+}
+#blockGlobalPages[data-section="calls"] #callsScreen{
+ display:block;width:min(1080px,100%);height:100%;min-height:100%;
+ margin:0 auto;padding:0;overflow:auto;
+ border:1px solid #ffffff19;border-radius:24px;
+ background:linear-gradient(145deg,#131f32f5,#0c1524f5);
+ box-shadow:0 22px 75px #0007;
+}
+#blockGlobalPages[data-section="calls"] #callsScreen.hidden{display:none!important}
+#blockGlobalPages[data-section="calls"] .block-direct-wrap{width:100%;max-width:980px;margin:0 auto;padding:clamp(16px,3vw,32px)}
+@media(max-width:600px){
+ #blockGlobalPages[data-section="calls"]{padding:9px 8px calc(92px + env(safe-area-inset-bottom))}
+ #blockGlobalPages[data-section="calls"] #callsScreen{border-radius:18px}
+ #blockGlobalPages[data-section="calls"] .block-direct-wrap{padding:16px 12px}
+}
+</style>
 <div id="blockGlobalPages" aria-live="polite" data-section="live">
  <section class="block-settings-view" id="blockSettingsView" aria-label="Настройки BLOCK"></section>
+ <section class="workspace-panel hidden" id="callsScreen">
+ <div class="block-direct-wrap">
+  <header class="block-direct-head">
+   <div><div class="block-direct-kicker">BLOCK · ЛИЧНЫЕ ЗВОНКИ</div><h1 class="panel-heading">Звонки</h1><p class="panel-subtitle">Выбери друга и начни аудио- или видеозвонок.</p></div>
+   <button class="block-direct-refresh" id="blockDirectRefresh" type="button" aria-label="Обновить список">↻</button>
+  </header>
+  <div class="block-direct-list-view" id="blockDirectListView">
+   <div class="block-direct-search"><span>⌕</span><input id="blockDirectSearch" type="search" placeholder="Найти друга…" autocomplete="off" aria-label="Поиск друга"></div>
+   <div class="block-direct-list-label"><strong>Контакты BLOCK</strong><span id="blockDirectCount">Загружаем…</span></div>
+   <div class="block-direct-people" id="blockDirectPeople"><div class="block-direct-empty">Подключаем список пользователей…</div></div>
+   <div class="block-direct-footnote">🔒 Соединение между устройствами устанавливается напрямую. Камера включается только по нажатию.</div>
+   <div class="block-direct-error" id="blockDirectError" role="status" aria-live="polite"></div>
+  </div>
+  <div class="block-direct-stage hidden" id="blockDirectStage">
+   <div class="block-direct-stage-top"><button type="button" class="block-direct-back" id="blockDirectBack">← Контакты</button><span class="block-direct-secure">🔒 Личный звонок</span></div>
+   <div class="block-direct-person-stage">
+    <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
+    <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
+    <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
+    <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
+    <div class="block-direct-call-status" id="blockDirectCallStatus">Вызов…</div>
+    <div class="block-direct-call-time" id="blockDirectCallTime">00:00</div>
+   </div>
+   <div class="block-direct-controls">
+    <button type="button" class="block-direct-control" id="blockDirectMic"><span>🎙️</span><small>Выключить микрофон</small></button>
+    <button type="button" class="block-direct-control" id="blockDirectCamera"><span>📷</span><small>Включить камеру</small></button>
+    <button type="button" class="block-direct-control block-direct-hangup" id="blockDirectHangup"><span>☎</span><small>Завершить</small></button>
+   </div>
+  </div>
+  <div class="block-direct-incoming hidden" id="blockDirectIncoming" role="dialog" aria-modal="true" aria-labelledby="blockDirectIncomingTitle">
+   <div class="block-direct-incoming-card">
+    <div class="block-direct-incoming-kicker">ВХОДЯЩИЙ ЗВОНОК</div>
+    <div class="block-direct-incoming-avatar" id="blockDirectIncomingAvatar">B</div>
+    <h2 id="blockDirectIncomingTitle">Тебе звонят</h2><p id="blockDirectIncomingText">Пользователь BLOCK</p>
+    <div class="block-direct-incoming-actions"><button type="button" id="blockDirectReject" class="block-direct-reject">Отклонить</button><button type="button" id="blockDirectAccept" class="block-direct-accept">Принять</button></div>
+   </div>
+  </div>
+ </div>
+ <div id="blockLegacyCallRooms" class="hidden" aria-hidden="true"><div class="calls-wrap"><div class="calls-heading"><div><h1 class="panel-heading">🎙️ BLOCK CALLS</h1><p class="panel-subtitle">Голосовые комнаты для друзей. Создай комнату или подключись по её названию.</p></div><span class="calls-live-chip"><i></i> REALTIME</span></div><div id="callLobby" class="call-lobby"><div class="call-lobby-card"><div class="call-card-icon">＋</div><h2>Создать комнату</h2><p>Придумай название и пригласи друзей. Они смогут войти по этому названию.</p><label class="call-field-label" for="callCreateName">Название комнаты</label><input class="call-input" id="callCreateName" maxlength="40" placeholder="Например, Вечерний чат"><button class="call-primary" id="callCreateBtn" type="button">Создать комнату <span>→</span></button></div><div class="call-lobby-card"><div class="call-card-icon join">↗</div><h2>Войти в комнату</h2><p>Введи точное название комнаты, которую создал твой друг.</p><label class="call-field-label" for="callJoinName">Название комнаты</label><input class="call-input" id="callJoinName" maxlength="40" placeholder="Название комнаты друга"><button class="call-secondary" id="callJoinBtn" type="button">Войти в комнату <span>→</span></button></div></div><div class="call-tip">🔒 Микрофон включается только после твоего действия и разрешения браузера. Камера по умолчанию выключена.</div><div class="error" id="callLobbyError" role="status" aria-live="polite"></div></div><div id="callRoomView" class="hidden"><div class="call-room-head"><div><div class="call-room-kicker">ГОЛОСОВАЯ КОМНАТА</div><h2 id="callRoomTitle">Комната</h2><div class="call-room-status" id="callRoomStatus">Подключаемся…</div></div><div class="call-room-head-actions"><button class="call-copy-btn" id="callCopyNameBtn" type="button">⧉ Скопировать название</button><button class="call-close-btn" id="callCloseRoomBtn" type="button" title="Закрыть комнату">×</button></div></div><div class="call-stage" id="callParticipants"></div><div class="call-bottom"><div class="call-bottom-info"><strong id="callMemberCount">1 участник</strong><span>Звук передаётся напрямую между участниками</span></div><div class="call-controls"><button class="call-control" id="callMicBtn" type="button"><span>🎙️</span><small>Выключить микрофон</small></button><button class="call-control" id="callCameraBtn" type="button"><span>📷</span><small>Включить камеру</small></button><button class="call-control call-leave" id="callLeaveBtn" type="button"><span>☎</span><small>Отключиться</small></button></div></div></div></div></div>
+</section>
+
  <section class="block-launcher-view" id="blockLauncherView" aria-label="Block Launcher — Minecraft">
   <header class="bl-hero">
    <div class="bl-brand"><div class="bl-logo">⛏</div><div><div class="bl-title">Block Launcher</div><div class="bl-subtitle">Minecraft — серверы, справочник и полезные подсказки</div></div></div>
@@ -2458,17 +2480,14 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
  if(!nav||!shell||!pages)return;
  const settingsHost=document.getElementById('blockSettingsView');
  const settingsPanel=document.getElementById('settingsScreen');
- if(settingsHost&&settingsPanel)settingsHost.appendChild(settingsPanel);
+ const callsPanel=document.getElementById('callsScreen');
+ if(settingsHost&&settingsPanel&&settingsPanel.parentElement!==settingsHost)settingsHost.appendChild(settingsPanel);
  const sidebar=document.getElementById('sidebar');
  function markActive(tab){
   nav.querySelectorAll('[data-block-tab]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blockTab===tab)));
  }
- function showCallsFallback(){
-  const calls=document.getElementById('callsScreen');
-  if(!calls)return;
-  document.querySelectorAll('.workspace-panel').forEach(panel=>panel.classList.toggle('hidden',panel!==calls));
-  calls.classList.remove('hidden');
-  if(typeof window.blockDirectOpen==='function')window.blockDirectOpen();
+ function resetPageSections(){
+  pages.querySelectorAll(':scope > section').forEach(section=>{section.style.display=''});
  }
  function activate(tab){
   markActive(tab);
@@ -2480,26 +2499,29 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
    document.body.dataset.blockSection='messenger';
    if(sidebar)sidebar.classList.remove('hidden');
    if(typeof window.blockOpenMessenger==='function')window.blockOpenMessenger();
-   else {
-    document.querySelectorAll('.workspace-panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!=='chatScreen'));
-   }
+   else document.querySelectorAll('.workspace-panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!=='chatScreen'));
+   resetPageSections();
    return;
   }
   if(tab==='calls'){
-   pages.classList.remove('active');pages.style.display='none';
-   shell.style.display='';nav.style.display='';
+   shell.style.display='none';nav.style.display='';
+   pages.style.display='';pages.dataset.section='calls';pages.classList.add('active');
    document.body.dataset.blockSection='calls';
+   resetPageSections();
+   pages.querySelectorAll(':scope > section').forEach(section=>{section.style.display=section===callsPanel?'block':'none'});
    if(settings)settings.classList.add('hidden');
-   if(typeof window.blockOpenCalls==='function')window.blockOpenCalls();
-   else showCallsFallback();
    if(sidebar)sidebar.classList.add('hidden');
+   if(typeof window.blockOpenCalls==='function')window.blockOpenCalls();
+   else if(callsPanel){
+    callsPanel.classList.remove('hidden');
+    if(typeof window.blockDirectOpen==='function')window.blockDirectOpen();
+   }
    return;
   }
-  shell.style.display='none';
-  pages.style.display='';
-  pages.dataset.section=tab;
-  pages.classList.add('active');
+  shell.style.display='none';nav.style.display='';
+  pages.style.display='';pages.dataset.section=tab;pages.classList.add('active');
   document.body.dataset.blockSection=tab;
+  resetPageSections();
   if(tab==='live'){
    if(settings)settings.classList.add('hidden');
    if(typeof window.blockLiveOpen==='function')window.blockLiveOpen();
@@ -2917,9 +2939,10 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=detail.querySelector('[data-block-home]');if(back){back.innerHTML='← <span>Назад</span>';back.setAttribute('aria-label','Назад в BLOCK')}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
   if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}
   if(key==='calls'){
-   portal.style.display='none';shell.style.display='';nav.style.display='';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='block';
+   portal.style.display='none';shell.style.display='none';nav.style.display='';homeButton.style.display='block';
    const callsTab=nav.querySelector('[data-block-tab="calls"]');
-   if(callsTab)callsTab.click();else if(window.blockOpenCalls)window.blockOpenCalls();
+   if(callsTab)callsTab.click();
+   else{pages.style.display='';pages.dataset.section='calls';pages.classList.add('active');if(window.blockOpenCalls)window.blockOpenCalls();}
    return;
   }
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
