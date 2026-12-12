@@ -2145,7 +2145,11 @@ async function blockDirectSetupInbox(){
   channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'call_push_events',filter:'receiver_id=eq.'+uid},({new:row})=>blockDirectHandleInvite(row).catch(err=>console.warn('[BLOCK incoming call]',err)));
   blockDirectInbox=channel;
   try{await blockDirectSubscribe(channel,'входящего канала звонков')}
-  catch(err){blockDirectInbox=null;blockDirectInboxUser=null;throw err}
+  catch(err){
+   blockDirectInbox=null;blockDirectInboxUser=null;
+   try{await db.removeChannel(channel)}catch(cleanupError){console.warn('[BLOCK inbox cleanup]',cleanupError)}
+   throw err;
+  }
   try{
    const cutoff=new Date(Date.now()-45000).toISOString();
    const {data,error}=await db.from('call_push_events').select('id,sender_id,receiver_id,call_id,caller_name,created_at').eq('receiver_id',uid).gte('created_at',cutoff).order('created_at',{ascending:false}).limit(5);
@@ -2178,13 +2182,33 @@ function blockDirectRenderPeople(){
 }
 async function blockDirectLoadPeople(){
  const list=$('blockDirectPeople');if(list)list.innerHTML='<div class="block-direct-empty">Загружаем контакты…</div>';
- try{const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username');if(error)throw error;blockDirectPeopleCache=data||[];blockDirectRenderPeople()}
- catch(err){if(list)list.innerHTML='<div class="block-direct-empty">Не удалось загрузить контакты: '+esc(err.message||'ошибка')+'</div>';blockDirectError('Проверь доступ к таблице profiles в Supabase.')}
+ const count=$('blockDirectCount');if(count)count.textContent='Загружаем…';
+ try{
+  if(!db||!me?.id)throw new Error('Сеанс входа истёк. Выйди и войди в BLOCK заново.');
+  const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username').limit(100);
+  if(error)throw error;
+  blockDirectPeopleCache=Array.isArray(data)?data:[];
+  blockDirectRenderPeople();
+  return blockDirectPeopleCache.length;
+ }catch(err){
+  console.error('[BLOCK contacts load]',err);
+  if(list)list.innerHTML='<div class="block-direct-empty">Не удалось загрузить контакты: '+esc(err.message||'ошибка')+'. Нажми ↻, чтобы попробовать ещё раз.</div>';
+  if(count)count.textContent='Ошибка загрузки';
+  blockDirectError(err.message||'Не удалось загрузить список пользователей.');
+  return 0;
+ }
 }
 async function blockDirectOpen(){
  if(!db||!me?.id){blockDirectError('Сначала войди в аккаунт BLOCK.');return}
  blockDirectError('');
- try{await blockDirectSetupInbox();await blockDirectLoadPeople()}catch(err){blockDirectError(err.message||'Не удалось подключить звонки.')}
+ // Contacts are independent of the incoming-call notification channel.
+ // Load the list first so a Realtime subscription issue cannot hide contacts.
+ await blockDirectLoadPeople();
+ // Keep incoming call notifications alive in the background, but never block the contacts screen.
+ blockDirectSetupInbox().catch(err=>{
+  console.warn('[BLOCK incoming call inbox]',err);
+  blockDirectError('Контакты загружены. Подключение входящих уведомлений временно недоступно.');
+ });
 }
 function blockDirectShowStage(user,status){
  $('blockDirectListView').classList.add('hidden');$('blockDirectStage').classList.remove('hidden');
