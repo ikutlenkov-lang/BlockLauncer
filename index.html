@@ -318,6 +318,64 @@ button,a,label{ -webkit-user-select:none;user-select:none; }
 
 /* Mobile performance: avoid expensive backdrop filters while scrolling. */
 @media(max-width:760px){.window,.profile-modal,.avatar-editor,.message-image-viewer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.messages{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.bubble{contain:layout style}}
+
+/* BLOCK direct calls — Telegram-like personal audio/video call */
+.block-direct-wrap{width:min(980px,100%);margin:0 auto;padding:clamp(14px,2.5vw,28px);color:var(--text)}
+.block-direct-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.block-direct-kicker{font-size:10px;letter-spacing:.16em;font-weight:800;color:#80b5ff;margin-bottom:7px}
+.block-direct-head .panel-heading{margin:0 0 6px}.block-direct-head .panel-subtitle{margin:0}
+.block-direct-refresh,.block-direct-back{border:1px solid var(--line);background:#172338;color:#eaf2ff;border-radius:13px;padding:11px 14px;font:700 15px inherit;cursor:pointer}
+.block-direct-search{display:flex;align-items:center;gap:10px;background:#121d30;border:1px solid #2c3b54;border-radius:15px;padding:0 15px;margin-bottom:18px;color:#8ea4c5}
+.block-direct-search input{width:100%;height:48px;background:transparent;border:0;outline:0;color:#fff;font:14px inherit}
+.block-direct-list-label{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;color:#eaf0fb;font-size:13px}
+.block-direct-list-label span{font-size:11px;color:#8193af}
+.block-direct-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.block-direct-person{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #2a3850;border-radius:17px;background:linear-gradient(135deg,#17243a,#111a2a);color:#f3f6fc;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.block-direct-person:hover{transform:translateY(-2px);border-color:#5a8fe8;background:linear-gradient(135deg,#1c3150,#142039)}
+.block-direct-person:disabled{opacity:.5;cursor:wait;transform:none}
+.block-direct-person-avatar,.block-direct-avatar,.block-direct-incoming-avatar{display:grid;place-items:center;overflow:hidden;flex:0 0 auto;border-radius:50%;background:linear-gradient(145deg,#4c82dc,#7356bd);color:white;font-weight:800}
+.block-direct-person-avatar{width:48px;height:48px;font-size:17px}
+.block-direct-person-avatar img,.block-direct-avatar img,.block-direct-incoming-avatar img{width:100%;height:100%;object-fit:cover}
+.block-direct-person-meta{flex:1;min-width:0}.block-direct-person-name{font-size:14px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.block-direct-person-sub{margin-top:4px;font-size:11px;color:#8d9fbc}.block-direct-person-arrow{font-size:22px;color:#8fb9ff}
+.block-direct-empty{padding:26px 18px;text-align:center;color:#8fa0bb;border:1px dashed #30405b;border-radius:16px;grid-column:1/-1;font-size:13px}
+.block-direct-footnote{margin-top:18px;color:#8092ad;font-size:11px;line-height:1.5}.block-direct-error{min-height:18px;margin-top:8px;color:#ff9b9b;font-size:12px}
+.block-direct-stage{min-height:560px;display:flex;flex-direction:column;border:1px solid #2b3c58;border-radius:25px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#263c62 0%,#142039 48%,#0d1525 100%);box-shadow:0 22px 60px #0004}
+.block-direct-stage.hidden{display:none}.block-direct-stage-top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
+.block-direct-secure{font-size:11px;color:#a5c5f5}
+.block-direct-person-stage{position:relative;flex:1;min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px 15px 35px;overflow:hidden}
+.block-direct-avatar{width:142px;height:142px;border:4px solid #ffffff24;box-shadow:0 14px 60px #0006;font-size:48px;margin-bottom:18px;z-index:1}
+.block-direct-remote-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0d1525;display:none}
+.block-direct-person-name,.block-direct-call-status,.block-direct-call-time{position:relative;z-index:2;text-shadow:0 2px 12px #0009}
+.block-direct-person-name{font-size:22px;font-weight:800}.block-direct-call-status{margin-top:8px;font-size:13px;color:#c2d2eb}
+.block-direct-call-time{margin-top:5px;font-size:12px;color:#8fa6c8;font-variant-numeric:tabular-nums}
+.block-direct-local-preview{position:absolute;right:17px;bottom:17px;width:128px;aspect-ratio:3/4;z-index:4;border:1px solid #ffffff55;border-radius:17px;overflow:hidden;background:#080e19;box-shadow:0 12px 30px #0008}
+.block-direct-local-preview video{width:100%;height:100%;object-fit:cover}.block-direct-local-preview span{position:absolute;left:8px;bottom:7px;font-size:10px;text-shadow:0 1px 4px #000}
+.block-direct-controls{display:flex;align-items:center;justify-content:center;gap:13px;padding:20px 12px max(20px,env(safe-area-inset-bottom));background:#0b1220bb;border-top:1px solid #ffffff14}
+.block-direct-control{min-width:106px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 12px;border:1px solid #ffffff22;border-radius:16px;background:#253650;color:#fff;cursor:pointer}
+.block-direct-control span{font-size:21px}.block-direct-control small{font-size:10px;font-weight:650;color:#d1def2;white-space:nowrap}
+.block-direct-control.is-off{background:#51303a;border-color:#a95a65}.block-direct-hangup{background:#d74454;border-color:#ff7785}.block-direct-hangup small{color:#fff}
+.block-direct-incoming{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:20px;background:#050914c9;backdrop-filter:blur(15px)}
+.block-direct-incoming.hidden{display:none}.block-direct-incoming-card{width:min(390px,100%);padding:30px 24px;border:1px solid #53688888;border-radius:27px;background:linear-gradient(160deg,#1c2d49,#101827);box-shadow:0 24px 90px #0009;text-align:center}
+.block-direct-incoming-kicker{font-size:10px;letter-spacing:.18em;font-weight:800;color:#8ab6ff}
+.block-direct-incoming-avatar{width:100px;height:100px;margin:20px auto 14px;font-size:34px;border:3px solid #ffffff2c}
+.block-direct-incoming-card h2{font-size:21px;margin:0 0 7px}.block-direct-incoming-card p{font-size:13px;color:#9eafc9;margin:0 0 24px}
+.block-direct-incoming-actions{display:flex;gap:10px}.block-direct-incoming-actions button{flex:1;border:0;border-radius:14px;padding:13px 10px;font:700 13px inherit;cursor:pointer}
+.block-direct-reject{background:#50303b;color:#ffb9c0}.block-direct-accept{background:#24865b;color:#fff}
+#blockLegacyCallRooms{display:none!important}
+@media(max-width:700px){.block-direct-wrap{padding:14px}.block-direct-people{grid-template-columns:1fr}.block-direct-stage{min-height:calc(100dvh - 190px)}.block-direct-person-stage{min-height:360px}.block-direct-control{min-width:0;flex:1;padding:12px 5px}.block-direct-controls{gap:8px}.block-direct-control small{font-size:9px}.block-direct-local-preview{width:94px}}
+
+
+.block-projects-section{margin:30px 0 4px}.block-projects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.block-project-card{padding:20px;border:1px solid #ffffff1b;border-radius:22px;background:linear-gradient(145deg,#17243a,#101827);box-shadow:0 16px 40px #0003}
+.block-project-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;font-size:24px;background:#283e60;margin-bottom:13px}
+.block-project-icon.launcher{background:#483d27}.block-project-tag{font-size:9px;letter-spacing:.15em;font-weight:800;color:#8eabd3}
+.block-project-card h3{font-size:18px;margin:6px 0}.block-project-card p{min-height:42px;font-size:12px;line-height:1.5;color:#9aabc5;margin:0 0 15px}
+.block-project-download{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;border:0;border-radius:13px;padding:12px 14px;background:linear-gradient(100deg,#3985ef,#5b69dc);color:#fff;font:700 12px inherit;cursor:pointer}
+.block-project-download span{font-size:17px}.block-project-download.unavailable{background:#283246;color:#8898b2;cursor:not-allowed}
+.block-project-note{font-size:10px;color:#7386a4;margin-top:12px;line-height:1.5}
+@media(max-width:600px){.block-projects-grid{grid-template-columns:1fr}.block-project-card p{min-height:0}}
+
 </style>
 <style id="block-motion-system">
 /* BLOCK motion system — smooth, lightweight and mobile-safe */
@@ -598,7 +656,47 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 <div class="tool-card"><h3>▦ QR-кодер</h3><p>Создай QR-код из ссылки или любого короткого текста.</p><input id="qrInput" placeholder="Вставь ссылку или текст"><div class="tool-actions"><button class="primary-mini" id="qrMake">Создать QR</button><button id="qrClear">Очистить</button></div><div id="qrOutput"></div><div class="tool-actions"><button id="qrDownload">Скачать PNG</button></div><div class="tool-result" id="qrStatus">QR-код ещё не создан</div></div>
 <div class="tool-card"><h3>🔐 Генератор паролей</h3><p>Случайная комбинация символов. Пароль создаётся на устройстве.</p><input id="passwordLength" type="number" min="8" max="64" value="16" aria-label="Длина пароля"><div class="tool-actions"><button class="primary-mini" id="passwordGenerate">Сгенерировать</button><button id="passwordCopy">Копировать</button></div><div class="tool-result" id="passwordResult">Нажми «Сгенерировать»</div></div>
 </div></section>
-<section class="workspace-panel hidden" id="callsScreen"><div class="calls-wrap"><div class="calls-heading"><div><h1 class="panel-heading">🎙️ BLOCK CALLS</h1><p class="panel-subtitle">Голосовые комнаты для друзей. Создай комнату или подключись по её названию.</p></div><span class="calls-live-chip"><i></i> REALTIME</span></div><div id="callLobby" class="call-lobby"><div class="call-lobby-card"><div class="call-card-icon">＋</div><h2>Создать комнату</h2><p>Придумай название и пригласи друзей. Они смогут войти по этому названию.</p><label class="call-field-label" for="callCreateName">Название комнаты</label><input class="call-input" id="callCreateName" maxlength="40" placeholder="Например, Вечерний чат"><button class="call-primary" id="callCreateBtn" type="button">Создать комнату <span>→</span></button></div><div class="call-lobby-card"><div class="call-card-icon join">↗</div><h2>Войти в комнату</h2><p>Введи точное название комнаты, которую создал твой друг.</p><label class="call-field-label" for="callJoinName">Название комнаты</label><input class="call-input" id="callJoinName" maxlength="40" placeholder="Название комнаты друга"><button class="call-secondary" id="callJoinBtn" type="button">Войти в комнату <span>→</span></button></div></div><div class="call-tip">🔒 Микрофон включается только после твоего действия и разрешения браузера. Камера по умолчанию выключена.</div><div class="error" id="callLobbyError" role="status" aria-live="polite"></div></div><div id="callRoomView" class="hidden"><div class="call-room-head"><div><div class="call-room-kicker">ГОЛОСОВАЯ КОМНАТА</div><h2 id="callRoomTitle">Комната</h2><div class="call-room-status" id="callRoomStatus">Подключаемся…</div></div><div class="call-room-head-actions"><button class="call-copy-btn" id="callCopyNameBtn" type="button">⧉ Скопировать название</button><button class="call-close-btn" id="callCloseRoomBtn" type="button" title="Закрыть комнату">×</button></div></div><div class="call-stage" id="callParticipants"></div><div class="call-bottom"><div class="call-bottom-info"><strong id="callMemberCount">1 участник</strong><span>Звук передаётся напрямую между участниками</span></div><div class="call-controls"><button class="call-control" id="callMicBtn" type="button"><span>🎙️</span><small>Выключить микрофон</small></button><button class="call-control" id="callCameraBtn" type="button"><span>📷</span><small>Включить камеру</small></button><button class="call-control call-leave" id="callLeaveBtn" type="button"><span>☎</span><small>Отключиться</small></button></div></div></div></div></section><section class="workspace-panel hidden" id="settingsScreen"><h1 class="panel-heading">Настройки BLOCK</h1><p class="panel-subtitle">Оформление, уведомления и поведение всех разделов BLOCK. Параметры сохраняются на этом устройстве.</p><div class="settings-list">
+
+<section class="workspace-panel hidden" id="callsScreen">
+ <div class="block-direct-wrap">
+  <header class="block-direct-head">
+   <div><div class="block-direct-kicker">BLOCK · ЛИЧНЫЕ ЗВОНКИ</div><h1 class="panel-heading">Звонки</h1><p class="panel-subtitle">Выбери друга и начни аудио- или видеозвонок.</p></div>
+   <button class="block-direct-refresh" id="blockDirectRefresh" type="button" aria-label="Обновить список">↻</button>
+  </header>
+  <div class="block-direct-list-view" id="blockDirectListView">
+   <div class="block-direct-search"><span>⌕</span><input id="blockDirectSearch" type="search" placeholder="Найти друга…" autocomplete="off" aria-label="Поиск друга"></div>
+   <div class="block-direct-list-label"><strong>Контакты BLOCK</strong><span id="blockDirectCount">Загружаем…</span></div>
+   <div class="block-direct-people" id="blockDirectPeople"><div class="block-direct-empty">Подключаем список пользователей…</div></div>
+   <div class="block-direct-footnote">🔒 Соединение между устройствами устанавливается напрямую. Камера включается только по нажатию.</div>
+   <div class="block-direct-error" id="blockDirectError" role="status" aria-live="polite"></div>
+  </div>
+  <div class="block-direct-stage hidden" id="blockDirectStage">
+   <div class="block-direct-stage-top"><button type="button" class="block-direct-back" id="blockDirectBack">← Контакты</button><span class="block-direct-secure">🔒 Личный звонок</span></div>
+   <div class="block-direct-person-stage">
+    <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
+    <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
+    <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
+    <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
+    <div class="block-direct-call-status" id="blockDirectCallStatus">Вызов…</div>
+    <div class="block-direct-call-time" id="blockDirectCallTime">00:00</div>
+   </div>
+   <div class="block-direct-controls">
+    <button type="button" class="block-direct-control" id="blockDirectMic"><span>🎙️</span><small>Выключить микрофон</small></button>
+    <button type="button" class="block-direct-control" id="blockDirectCamera"><span>📷</span><small>Включить камеру</small></button>
+    <button type="button" class="block-direct-control block-direct-hangup" id="blockDirectHangup"><span>☎</span><small>Завершить</small></button>
+   </div>
+  </div>
+  <div class="block-direct-incoming hidden" id="blockDirectIncoming" role="dialog" aria-modal="true" aria-labelledby="blockDirectIncomingTitle">
+   <div class="block-direct-incoming-card">
+    <div class="block-direct-incoming-kicker">ВХОДЯЩИЙ ЗВОНОК</div>
+    <div class="block-direct-incoming-avatar" id="blockDirectIncomingAvatar">B</div>
+    <h2 id="blockDirectIncomingTitle">Тебе звонят</h2><p id="blockDirectIncomingText">Пользователь BLOCK</p>
+    <div class="block-direct-incoming-actions"><button type="button" id="blockDirectReject" class="block-direct-reject">Отклонить</button><button type="button" id="blockDirectAccept" class="block-direct-accept">Принять</button></div>
+   </div>
+  </div>
+ </div>
+ <div id="blockLegacyCallRooms" class="hidden" aria-hidden="true"><div class="calls-wrap"><div class="calls-heading"><div><h1 class="panel-heading">🎙️ BLOCK CALLS</h1><p class="panel-subtitle">Голосовые комнаты для друзей. Создай комнату или подключись по её названию.</p></div><span class="calls-live-chip"><i></i> REALTIME</span></div><div id="callLobby" class="call-lobby"><div class="call-lobby-card"><div class="call-card-icon">＋</div><h2>Создать комнату</h2><p>Придумай название и пригласи друзей. Они смогут войти по этому названию.</p><label class="call-field-label" for="callCreateName">Название комнаты</label><input class="call-input" id="callCreateName" maxlength="40" placeholder="Например, Вечерний чат"><button class="call-primary" id="callCreateBtn" type="button">Создать комнату <span>→</span></button></div><div class="call-lobby-card"><div class="call-card-icon join">↗</div><h2>Войти в комнату</h2><p>Введи точное название комнаты, которую создал твой друг.</p><label class="call-field-label" for="callJoinName">Название комнаты</label><input class="call-input" id="callJoinName" maxlength="40" placeholder="Название комнаты друга"><button class="call-secondary" id="callJoinBtn" type="button">Войти в комнату <span>→</span></button></div></div><div class="call-tip">🔒 Микрофон включается только после твоего действия и разрешения браузера. Камера по умолчанию выключена.</div><div class="error" id="callLobbyError" role="status" aria-live="polite"></div></div><div id="callRoomView" class="hidden"><div class="call-room-head"><div><div class="call-room-kicker">ГОЛОСОВАЯ КОМНАТА</div><h2 id="callRoomTitle">Комната</h2><div class="call-room-status" id="callRoomStatus">Подключаемся…</div></div><div class="call-room-head-actions"><button class="call-copy-btn" id="callCopyNameBtn" type="button">⧉ Скопировать название</button><button class="call-close-btn" id="callCloseRoomBtn" type="button" title="Закрыть комнату">×</button></div></div><div class="call-stage" id="callParticipants"></div><div class="call-bottom"><div class="call-bottom-info"><strong id="callMemberCount">1 участник</strong><span>Звук передаётся напрямую между участниками</span></div><div class="call-controls"><button class="call-control" id="callMicBtn" type="button"><span>🎙️</span><small>Выключить микрофон</small></button><button class="call-control" id="callCameraBtn" type="button"><span>📷</span><small>Включить камеру</small></button><button class="call-control call-leave" id="callLeaveBtn" type="button"><span>☎</span><small>Отключиться</small></button></div></div></div></div></div>
+</section><section class="workspace-panel hidden" id="settingsScreen"><h1 class="panel-heading">Настройки BLOCK</h1><p class="panel-subtitle">Оформление, уведомления и поведение всех разделов BLOCK. Параметры сохраняются на этом устройстве.</p><div class="settings-list">
 <div class="setting-card"><h3>🎨 Внешний вид</h3><div class="setting-row"><div><label for="themeSetting">Тема оформления</label><small>Выбери общий стиль интерфейса</small></div><select id="themeSetting"><option value="default">BLOCK Blue</option><option value="midnight">Midnight</option><option value="light">Светлая</option></select></div><div class="setting-row"><div><label for="fontSetting">Размер текста</label><small>Увеличивает текст интерфейса</small></div><select id="fontSetting"><option value="13">Обычный</option><option value="14">Крупнее</option><option value="15">Большой</option></select></div><div class="setting-row"><div><label for="compactSetting">Компактный чат</label><small>Уменьшает отступы между сообщениями</small></div><input id="compactSetting" type="checkbox"></div><div class="setting-row"><div><label for="motionSetting">Анимации интерфейса</label><small>Можно отключить плавные переходы</small></div><input id="motionSetting" type="checkbox" checked></div></div>
 <div class="setting-card"><h3>🔔 Уведомления и удобство</h3><div class="setting-row"><div><label for="soundSetting">Звук отправки</label><small>Короткий сигнал после отправки сообщения</small></div><input id="soundSetting" type="checkbox"></div><div class="setting-row"><div><label for="enterSetting">Отправка по Enter</label><small>Если выключить, Enter будет переносить строку</small></div><input id="enterSetting" type="checkbox" checked></div><div class="setting-row"><div><div><label>Push-уведомления</label><small>Нажми кнопку, чтобы браузер запросил разрешение. Если раньше выбрано «Запретить», разреши уведомления в настройках сайта.</small></div><button class="secondary" id="pushSettingsBtn" type="button">🔔 Включить уведомления</button></div></div></div>
 <div class="setting-card"><h3>🛠 Дополнительно</h3><div class="setting-row"><div><label>Сохранение настроек</label><small>Настройки хранятся локально в текущем браузере</small></div><button class="secondary" id="resetSettings">Сбросить настройки</button></div><div class="tool-result" id="settingsStatus">Настройки готовы к изменению.</div></div>
@@ -714,7 +812,7 @@ const BLOCK_POST_AUTH_ROUTE='block_post_auth_route';
 function consumeBlockCallsRoute(){const pending=blockCallsRoutePinned||blockPendingOpenCalls||localStorage.getItem(BLOCK_POST_AUTH_ROUTE)==='calls';if(pending){blockCallsRoutePinned=true;localStorage.setItem(BLOCK_POST_AUTH_ROUTE,'calls')}blockPendingOpenCalls=false;return pending;}
 function leaveCallsRoute(){blockCallsRoutePinned=false;blockPendingOpenCalls=false;localStorage.removeItem(BLOCK_POST_AUTH_ROUTE);}
 function openCallsScreen(){blockCallsRoutePinned=true;localStorage.setItem(BLOCK_POST_AUTH_ROUTE,'calls');if(!me){blockPendingOpenCalls=true;show('authScreen');$('authError').textContent='Войди или зарегистрируйся, чтобы создавать и открывать голосовые комнаты.';return false}blockPendingOpenCalls=false;show('callsScreen');return true;}
-function show(which){if(blockCallsRoutePinned&&(which==='chatScreen'||which==='pickScreen'))which='callsScreen';if(which!=='callsScreen'&&blockCallRoom&&!blockCallLeaving)blockCallLeave(true);if(which!=='settingsScreen'&&blockAdminPassword!==null){blockAdminPassword=null;$('adminPanel')?.classList.add('hidden');$('adminLoginCard')?.classList.remove('hidden');$('adminPasswordInput')&&($('adminPasswordInput').value='');$('adminError')&&($('adminError').textContent='');$('adminPanelError')&&($('adminPanelError').textContent='')}currentScreen=which;['authScreen','pickScreen','chatScreen','groupsScreen','gamesScreen','callsScreen','notesScreen','toolsScreen','settingsScreen'].forEach(id=>{const el=$(id);el.classList.toggle('hidden',id!==which);if(id===which){el.classList.remove('view-enter');void el.offsetWidth;el.classList.add('view-enter')}});const logged=which!=='authScreen';$('sidebar').classList.toggle('hidden',!logged);$('logoutBtn').classList.toggle('hidden',!logged);$('profileBtn').classList.toggle('hidden',!logged);$('pushBtn').classList.toggle('hidden',!logged);document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===which));}
+function show(which){if(blockCallsRoutePinned&&(which==='chatScreen'||which==='pickScreen'))which='callsScreen';if(which!=='callsScreen'&&blockCallRoom&&!blockCallLeaving)blockCallLeave(true);if(which!=='settingsScreen'&&blockAdminPassword!==null){blockAdminPassword=null;$('adminPanel')?.classList.add('hidden');$('adminLoginCard')?.classList.remove('hidden');$('adminPasswordInput')&&($('adminPasswordInput').value='');$('adminError')&&($('adminError').textContent='');$('adminPanelError')&&($('adminPanelError').textContent='')}currentScreen=which;['authScreen','pickScreen','chatScreen','groupsScreen','gamesScreen','callsScreen','notesScreen','toolsScreen','settingsScreen'].forEach(id=>{const el=$(id);el.classList.toggle('hidden',id!==which);if(id===which){el.classList.remove('view-enter');void el.offsetWidth;el.classList.add('view-enter')}});const logged=which!=='authScreen';$('sidebar').classList.toggle('hidden',!logged);$('logoutBtn').classList.toggle('hidden',!logged);$('profileBtn').classList.toggle('hidden',!logged);$('pushBtn').classList.toggle('hidden',!logged);document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===which));if(which==='callsScreen')blockDirectOpen();}
 function avatarMarkup(user){const initial=esc((user?.username||'?').slice(0,1).toUpperCase());return user?.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="">':initial}
 function nickStore(){try{return JSON.parse(localStorage.getItem('block_friend_nicks_'+me.id)||'{}')}catch{return {}}}
 function friendDisplayName(user){return nickStore()[String(user.id)]||user.username}
@@ -1535,7 +1633,7 @@ $('deleteAccountBtn').addEventListener('click',async()=>{
   }
 });
 $('logoutBtn').addEventListener('click',async()=>{if(bsChannel){await db.removeChannel(bsChannel);bsChannel=null}if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime)db.removeChannel(groupRealtime);groupRealtime=null;await endVoiceCall(true);if(callChannel)db.removeChannel(callChannel);callChannel=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;try{await window.BlockNativeNotifications?.stopBackgroundMonitoring?.()}catch(e){console.warn('[BLOCK background service stop]',e)}await db.auth.signOut();localStorage.removeItem(KEY);localStorage.removeItem(FRIEND);me=null;friend=null;show('authScreen');setConnection('не подключено')});
-async function boot(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('ВСТАВЬТЕ_')){show('authScreen');$('authError').textContent='Нужно добавить URL и публичный ключ проекта Supabase в настройки сайта.';setConnection('не настроено');return}try{await ensureSupabaseClient();const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){show('authScreen');setConnection('не подключено');return}me=data.session.user;await loadProfile();startPresence();if(consumeBlockCallsRoute()){openCallsScreen();return}await loadUsers()}catch(err){show('authScreen');$('authError').textContent='Не удалось подключиться к Supabase: '+errorText(err);setConnection('ошибка подключения')}}
+async function boot(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('ВСТАВЬТЕ_')){show('authScreen');$('authError').textContent='Нужно добавить URL и публичный ключ проекта Supabase в настройки сайта.';setConnection('не настроено');return}try{await ensureSupabaseClient();const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){show('authScreen');setConnection('не подключено');return}me=data.session.user;await loadProfile();startPresence();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls]',err));if(consumeBlockCallsRoute()){openCallsScreen();return}await loadUsers()}catch(err){show('authScreen');$('authError').textContent='Не удалось подключиться к Supabase: '+errorText(err);setConnection('ошибка подключения')}}
 
 
 let blockNotes=[],activeNoteId=null,noteSaveTimer=null,renderedNoteId=null;
@@ -1842,11 +1940,20 @@ async function blockLiveLoad(){
  }catch(e){target.innerHTML='<div class="block-live-message">Не удалось загрузить ленту: '+esc(e.message||'ошибка')+'<br>Проверь SQL-настройку Block Live в Supabase.</div>'}
  finally{blockLiveLoading=false}
 }
-function blockLiveOpen(){
- const logged=!!(db&&me);$('blockLiveAuthNotice').hidden=logged;$('blockLiveApp').hidden=!logged;
+async function blockLiveOpen(){
+ try{
+  if(!db)await ensureSupabaseClient();
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  if(data.session?.user?.id){if(!me||String(me.id)!==String(data.session.user.id)){me=data.session.user;await loadProfile()}}
+  else{me=null}
+ }catch(err){
+  $('blockLiveAuthNotice').hidden=false;$('blockLiveApp').hidden=true;
+  const hint=$('blockLiveAuthNotice').querySelector('span');if(hint)hint.textContent='Не удалось проверить вход: '+(err.message||'ошибка');
+  return;
+ }
+ const logged=!!(db&&me?.id);$('blockLiveAuthNotice').hidden=logged;$('blockLiveApp').hidden=!logged;
  if(!logged)return;
- $('blockLiveMyAvatar').innerHTML=blockLiveAvatar(me);
- blockLiveLoad();
+ $('blockLiveMyAvatar').innerHTML=blockLiveAvatar(me);blockLiveLoad();
  if(blockLiveRefreshTimer)clearInterval(blockLiveRefreshTimer);
  blockLiveRefreshTimer=setInterval(()=>{if(document.body.dataset.blockSection==='live'&&document.visibilityState==='visible')blockLiveLoad()},60000);
 }
@@ -1862,12 +1969,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  $('blockLiveRemoveImage')?.addEventListener('click',()=>{blockLiveSelectedFile=null;$('blockLiveImage').value='';$('blockLivePreviewImage').removeAttribute('src');$('blockLivePreview').style.display='none'});
  $('blockLiveForm')?.addEventListener('submit',async e=>{
-  e.preventDefault();if(!db||!me){$('blockLiveError').textContent='Сначала войди в BLOCK.';return}
+  e.preventDefault();
   const body=$('blockLiveText').value.trim(),file=blockLiveSelectedFile;
   if(!body&&!file){$('blockLiveError').textContent='Добавь текст или фотографию.';return}
   const button=$('blockLivePublish');button.disabled=true;button.textContent='Публикуем…';$('blockLiveError').textContent='';
   let path=null;
   try{
+   if(!db)await ensureSupabaseClient();
+   const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;
+   if(!sessionData.session?.user?.id)throw new Error('Сначала войди в аккаунт BLOCK через Messenger.');
+   if(!me||String(me.id)!==String(sessionData.session.user.id)){me=sessionData.session.user;await loadProfile()}
    if(file){
     const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
     path=me.id+'/'+crypto.randomUUID()+'.'+ext;
@@ -2033,6 +2144,234 @@ $('callMicBtn').addEventListener('click',blockCallToggleMic);$('callCameraBtn').
 $('callLeaveBtn').addEventListener('click',()=>blockCallLeave(true));$('callCloseRoomBtn').addEventListener('click',()=>blockCallLeave(true));
 $('callCopyNameBtn').addEventListener('click',async()=>{if(!blockCallRoom)return;try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}catch{toast('Название комнаты: '+blockCallRoom.room_name)}});
 window.blockOpenCalls=()=>openCallsScreen();window.blockLeaveCall=()=>{leaveCallsRoute();if(blockCallRoom)blockCallLeave(true)};
+
+
+/* BLOCK direct 1-to-1 calls — private Supabase Realtime signaling + WebRTC */
+let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectPeopleCache=[],blockDirectCallChannel=null;
+let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
+let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
+let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
+let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null;
+function blockDirectAvatarMarkup(user){const name=String(user?.username||'B');return user?.avatar_url?'<img alt="" src="'+esc(user.avatar_url)+'">':esc(name.slice(0,1).toUpperCase())}
+function blockDirectTopic(a,b,id){const ids=[String(a),String(b)].sort();return 'block-direct-call:'+ids[0]+':'+ids[1]+':'+String(id)}
+function blockDirectStatus(message){const el=$('blockDirectCallStatus');if(el)el.textContent=message||''}
+function blockDirectError(message){const el=$('blockDirectError');if(el)el.textContent=message||''}
+function blockDirectSubscribe(channel,label){return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Истекло время подключения '+label+'.'))}},12000);channel.subscribe(status=>{if(status==='SUBSCRIBED'&&!settled){settled=true;clearTimeout(timer);resolve(true)}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&!settled){settled=true;clearTimeout(timer);reject(new Error('Supabase Realtime: '+status))}})})}
+async function blockDirectSetupInbox(){
+ if(!db||!me?.id)return;
+ const uid=String(me.id);
+ if(blockDirectInbox&&blockDirectInboxUser===uid)return;
+ if(blockDirectInboxPromise)return blockDirectInboxPromise;
+ blockDirectInboxPromise=(async()=>{
+  if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null}
+  blockDirectInboxUser=uid;
+  const channel=db.channel('block-direct-inbox:'+uid,{config:{private:true}});
+  channel.on('broadcast',{event:'invite'},({payload})=>blockDirectHandleInvite(payload).catch(err=>console.warn('[BLOCK incoming call]',err)));
+  blockDirectInbox=channel;
+  try{await blockDirectSubscribe(channel,'входящего канала звонков')}
+  catch(err){blockDirectInbox=null;blockDirectInboxUser=null;throw err}
+ })();
+ try{await blockDirectInboxPromise}finally{blockDirectInboxPromise=null}
+}
+async function blockDirectSendInvite(user,callId){
+ const channel=db.channel('block-direct-inbox:'+String(user.id),{config:{private:true}});
+ try{
+  await blockDirectSubscribe(channel,'канала приглашения');
+  const result=await channel.send({type:'broadcast',event:'invite',payload:{from:String(me.id),to:String(user.id),callId:String(callId),caller_name:String(me.username||'Пользователь BLOCK'),avatar_url:me.avatar_url||null}});
+  if(result!=='ok')throw new Error('Не удалось отправить приглашение.');
+ }finally{try{await db.removeChannel(channel)}catch{}}
+}
+async function blockDirectOpenCallChannel(user,callId){
+ if(blockDirectCallChannel){try{await db.removeChannel(blockDirectCallChannel)}catch{}blockDirectCallChannel=null}
+ blockDirectOther=user;blockDirectCallId=String(callId);
+ const channel=db.channel(blockDirectTopic(me.id,user.id,callId),{config:{private:true}});
+ channel.on('broadcast',{event:'signal'},({payload})=>blockDirectHandleSignal(payload).catch(err=>console.warn('[BLOCK call signal]',err)));
+ blockDirectCallChannel=channel;
+ await blockDirectSubscribe(channel,'канала звонка');
+}
+async function blockDirectSignal(type,data){
+ if(!blockDirectCallChannel||!blockDirectOther||!blockDirectCallId)return;
+ const result=await blockDirectCallChannel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(blockDirectOther.id),callId:blockDirectCallId,type:type,data:data||{}}});
+ if(result!=='ok')throw new Error('Не удалось передать сигнал звонка.');
+}
+function blockDirectRenderPeople(){
+ const list=$('blockDirectPeople'),q=String($('blockDirectSearch')?.value||'').trim().toLocaleLowerCase('ru');
+ if(!list)return;
+ const filtered=blockDirectPeopleCache.filter(u=>String(u.username||'').toLocaleLowerCase('ru').includes(q));
+ $('blockDirectCount').textContent=filtered.length+' '+(filtered.length===1?'контакт':filtered.length>=2&&filtered.length<=4?'контакта':'контактов');
+ if(!filtered.length){list.innerHTML='<div class="block-direct-empty">'+(q?'Ничего не найдено.':'Пока нет других аккаунтов BLOCK.')+'</div>';return}
+ list.innerHTML=filtered.map(user=>'<button type="button" class="block-direct-person" data-direct-user="'+esc(user.id)+'"><div class="block-direct-person-avatar">'+blockDirectAvatarMarkup(user)+'</div><div class="block-direct-person-meta"><div class="block-direct-person-name">'+esc(user.username||'Пользователь')+'</div><div class="block-direct-person-sub">Нажми, чтобы позвонить</div></div><span class="block-direct-person-arrow">›</span></button>').join('');
+}
+async function blockDirectLoadPeople(){
+ const list=$('blockDirectPeople');if(list)list.innerHTML='<div class="block-direct-empty">Загружаем контакты…</div>';
+ try{const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username');if(error)throw error;blockDirectPeopleCache=data||[];blockDirectRenderPeople()}
+ catch(err){if(list)list.innerHTML='<div class="block-direct-empty">Не удалось загрузить контакты: '+esc(err.message||'ошибка')+'</div>';blockDirectError('Проверь доступ к таблице profiles в Supabase.')}
+}
+async function blockDirectOpen(){
+ if(!db||!me?.id){blockDirectError('Сначала войди в аккаунт BLOCK.');return}
+ blockDirectError('');
+ try{await blockDirectSetupInbox();await blockDirectLoadPeople()}catch(err){blockDirectError(err.message||'Не удалось подключить звонки.')}
+}
+function blockDirectShowStage(user,status){
+ $('blockDirectListView').classList.add('hidden');$('blockDirectStage').classList.remove('hidden');
+ $('blockDirectAvatar').innerHTML=blockDirectAvatarMarkup(user);$('blockDirectAvatar').style.display='grid';
+ $('blockDirectRemoteVideo').style.display='none';$('blockDirectRemoteVideo').srcObject=null;
+ $('blockDirectPersonName').textContent=user.username||'Пользователь BLOCK';blockDirectStatus(status||'Подключаемся…');
+ $('blockDirectCallTime').textContent='00:00';
+ $('blockDirectMic').classList.toggle('is-off',blockDirectMuted);
+ $('blockDirectMic').querySelector('small').textContent=blockDirectMuted?'Включить микрофон':'Выключить микрофон';
+ $('blockDirectCamera').classList.toggle('is-off',!blockDirectCameraOn);
+ $('blockDirectCamera').querySelector('small').textContent=blockDirectCameraOn?'Выключить камеру':'Включить камеру';
+ $('blockDirectLocalPreview').classList.toggle('hidden',!blockDirectCameraOn);
+}
+function blockDirectStartClock(){if(blockDirectClock)clearInterval(blockDirectClock);blockDirectCallStartedAt=Date.now();blockDirectClock=setInterval(()=>{const secs=Math.floor((Date.now()-blockDirectCallStartedAt)/1000);$('blockDirectCallTime').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')},1000)}
+async function blockDirectGetMicrophone(){if(!navigator.mediaDevices?.getUserMedia)throw new Error('Для звонков нужен HTTPS и современный браузер с доступом к микрофону.');blockDirectLocalStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});blockDirectMuted=false}
+async function blockDirectCreatePeer(){
+ if(blockDirectPC)return blockDirectPC;
+ const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+ blockDirectPC=pc;blockDirectPendingIce=[];blockDirectVideoSender=pc.addTransceiver('video',{direction:'sendrecv'}).sender;
+ if(blockDirectLocalStream)blockDirectLocalStream.getAudioTracks().forEach(track=>pc.addTrack(track,blockDirectLocalStream));
+ pc.onicecandidate=event=>{if(event.candidate&&blockDirectCallChannel)blockDirectSignal('ice',{candidate:event.candidate.toJSON()}).catch(()=>{})};
+ pc.ontrack=event=>{
+  if(!blockDirectRemoteStream)blockDirectRemoteStream=new MediaStream();
+  if(event.streams?.[0])blockDirectRemoteStream=event.streams[0];
+  else if(!blockDirectRemoteStream.getTracks().some(t=>t.id===event.track.id))blockDirectRemoteStream.addTrack(event.track);
+  const remote=$('blockDirectRemoteVideo');
+  if(remote){remote.srcObject=blockDirectRemoteStream;remote.play().catch(()=>{});remote.style.display=blockDirectRemoteCameraOn?'block':'none';$('blockDirectAvatar').style.display=blockDirectRemoteCameraOn?'none':'grid'}
+ };
+ pc.onconnectionstatechange=()=>{
+  if(pc!==blockDirectPC)return;
+  if(pc.connectionState==='connected'){blockDirectStatus('Звонок идёт');if(!blockDirectCallStartedAt)blockDirectStartClock()}
+  else if(pc.connectionState==='disconnected')blockDirectStatus('Восстанавливаем соединение…');
+  else if(pc.connectionState==='failed'){blockDirectStatus('Не удалось установить соединение');blockDirectEndCall(false)}
+ };
+ return pc;
+}
+async function blockDirectHandleInvite(payload){
+ if(!payload||String(payload.to)!==String(me?.id)||String(payload.from)===String(me?.id)||!payload.callId)return;
+ if(blockDirectPC||blockDirectCallBusy||blockDirectIncomingData){await blockDirectRespondBusy(payload).catch(()=>{});return}
+ let user=blockDirectPeopleCache.find(item=>String(item.id)===String(payload.from));
+ if(!user){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',payload.from).maybeSingle();if(error||!data)return;user=data}
+ blockDirectIncomingData={payload,user};show('callsScreen');
+ $('blockDirectIncomingAvatar').innerHTML=blockDirectAvatarMarkup(user);
+ $('blockDirectIncomingText').textContent=(user.username||'Пользователь BLOCK')+' звонит тебе';
+ $('blockDirectIncoming').classList.remove('hidden');
+}
+async function blockDirectRespondBusy(payload){
+ const user={id:String(payload.from)},channel=db.channel(blockDirectTopic(me.id,user.id,payload.callId),{config:{private:true}});
+ try{await blockDirectSubscribe(channel,'канала отклонения звонка');await channel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(user.id),callId:String(payload.callId),type:'busy',data:{}}})}
+ finally{try{await db.removeChannel(channel)}catch{}}
+}
+async function blockDirectAcceptIncoming(){
+ const info=blockDirectIncomingData;if(!info)return;
+ blockDirectIncomingData=null;$('blockDirectIncoming').classList.add('hidden');blockDirectCallBusy=true;
+ try{
+  blockDirectCallRole='callee';blockDirectOther=info.user;blockDirectCallId=String(info.payload.callId);
+  blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;
+  blockDirectShowStage(info.user,'Подключаем микрофон…');
+  await blockDirectGetMicrophone();await blockDirectOpenCallChannel(info.user,blockDirectCallId);
+  await blockDirectCreatePeer();await blockDirectSignal('accept',{});blockDirectStatus('Ожидаем соединение…');
+ }catch(err){toast('Не удалось принять звонок: '+(err.message||err));await blockDirectEndCall(false)}
+ finally{blockDirectCallBusy=false}
+}
+async function blockDirectRejectIncoming(){
+ const info=blockDirectIncomingData;if(!info)return;
+ blockDirectIncomingData=null;$('blockDirectIncoming').classList.add('hidden');
+ const channel=db.channel(blockDirectTopic(me.id,info.user.id,info.payload.callId),{config:{private:true}});
+ try{await blockDirectSubscribe(channel,'канала отклонения звонка');await channel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(info.user.id),callId:String(info.payload.callId),type:'reject',data:{}}})}
+ catch(err){console.warn('[BLOCK reject call]',err)}
+ finally{try{await db.removeChannel(channel)}catch{}}
+}
+async function blockDirectStartCall(user){
+ if(blockDirectCallBusy||blockDirectPC)return;
+ blockDirectCallBusy=true;blockDirectOther=user;blockDirectCallId=crypto.randomUUID();blockDirectCallRole='caller';
+ blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectShowStage(user,'Запрашиваем доступ к микрофону…');
+ try{
+  await blockDirectGetMicrophone();await blockDirectOpenCallChannel(user,blockDirectCallId);await blockDirectCreatePeer();
+  await blockDirectSendInvite(user,blockDirectCallId);
+  await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:blockDirectCallId,caller_name:me.username||'Пользователь BLOCK'}).then(({error})=>{if(error)console.warn('[BLOCK call push]',error.message)});
+  blockDirectStatus('Вызов… ожидаем ответа');
+  blockDirectRingingTimer=setTimeout(()=>{if(blockDirectCallRole==='caller'&&blockDirectPC){toast('Нет ответа');blockDirectEndCall(false)}},45000);
+ }catch(err){toast('Не удалось начать звонок: '+(err.message||err));await blockDirectEndCall(false)}
+ finally{blockDirectCallBusy=false}
+}
+async function blockDirectDrainIce(){if(!blockDirectPC?.remoteDescription)return;const candidates=blockDirectPendingIce.splice(0);for(const item of candidates){try{await blockDirectPC.addIceCandidate(new RTCIceCandidate(item))}catch(err){console.warn('[BLOCK ICE]',err)}}}
+async function blockDirectHandleSignal(payload){
+ if(!payload||String(payload.callId)!==String(blockDirectCallId)||String(payload.from)!==String(blockDirectOther?.id)||String(payload.to)!==String(me?.id))return;
+ const pc=blockDirectPC;
+ switch(payload.type){
+  case 'accept':{
+   if(blockDirectCallRole!=='caller'||!pc)return;
+   if(blockDirectRingingTimer){clearTimeout(blockDirectRingingTimer);blockDirectRingingTimer=null}
+   blockDirectStatus('Друг принял звонок…');const offer=await pc.createOffer();await pc.setLocalDescription(offer);await blockDirectSignal('offer',{sdp:pc.localDescription});break;
+  }
+  case 'offer':{
+   if(blockDirectCallRole!=='callee')return;
+   const peer=await blockDirectCreatePeer();await peer.setRemoteDescription(new RTCSessionDescription(payload.data.sdp));await blockDirectDrainIce();
+   const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await blockDirectSignal('answer',{sdp:peer.localDescription});blockDirectStatus('Соединяемся…');break;
+  }
+  case 'answer':{
+   if(blockDirectCallRole!=='caller'||!pc)return;
+   await pc.setRemoteDescription(new RTCSessionDescription(payload.data.sdp));await blockDirectDrainIce();blockDirectStatus('Соединяемся…');break;
+  }
+  case 'ice':{
+   if(payload.data?.candidate){if(blockDirectPC?.remoteDescription){try{await blockDirectPC.addIceCandidate(new RTCIceCandidate(payload.data.candidate))}catch(err){console.warn('[BLOCK ICE]',err)}}else blockDirectPendingIce.push(payload.data.candidate)}break;
+  }
+  case 'camera':{
+   blockDirectRemoteCameraOn=!!payload.data?.enabled;$('blockDirectRemoteVideo').style.display=blockDirectRemoteCameraOn?'block':'none';$('blockDirectAvatar').style.display=blockDirectRemoteCameraOn?'none':'grid';break;
+  }
+  case 'mic':{
+   if(payload.data?.enabled===false)blockDirectStatus('У собеседника выключен микрофон');else if(blockDirectPC?.connectionState==='connected')blockDirectStatus('Звонок идёт');break;
+  }
+  case 'reject':toast('Собеседник отклонил звонок');await blockDirectEndCall(false);break;
+  case 'busy':toast('Собеседник сейчас занят');await blockDirectEndCall(false);break;
+  case 'hangup':toast('Собеседник завершил звонок');await blockDirectEndCall(false);break;
+ }
+}
+async function blockDirectToggleMic(){
+ if(!blockDirectLocalStream)return;
+ blockDirectMuted=!blockDirectMuted;blockDirectLocalStream.getAudioTracks().forEach(track=>track.enabled=!blockDirectMuted);
+ $('blockDirectMic').classList.toggle('is-off',blockDirectMuted);$('blockDirectMic').querySelector('small').textContent=blockDirectMuted?'Включить микрофон':'Выключить микрофон';
+ await blockDirectSignal('mic',{enabled:!blockDirectMuted}).catch(()=>{});
+}
+async function blockDirectToggleCamera(){
+ if(!blockDirectPC||!blockDirectVideoSender)return;
+ try{
+  if(!blockDirectCameraOn){
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Браузер не поддерживает камеру.');
+   blockDirectCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+   const track=blockDirectCameraStream.getVideoTracks()[0];if(!track)throw new Error('Камера не найдена.');
+   await blockDirectVideoSender.replaceTrack(track);blockDirectCameraOn=true;
+   $('blockDirectLocalVideo').srcObject=blockDirectCameraStream;$('blockDirectLocalPreview').classList.remove('hidden');
+  }else{
+   await blockDirectVideoSender.replaceTrack(null);blockDirectCameraStream?.getTracks().forEach(track=>track.stop());blockDirectCameraStream=null;blockDirectCameraOn=false;
+   $('blockDirectLocalVideo').srcObject=null;$('blockDirectLocalPreview').classList.add('hidden');
+  }
+  $('blockDirectCamera').classList.toggle('is-off',!blockDirectCameraOn);$('blockDirectCamera').querySelector('small').textContent=blockDirectCameraOn?'Выключить камеру':'Включить камеру';
+  await blockDirectSignal('camera',{enabled:blockDirectCameraOn}).catch(()=>{});
+ }catch(err){toast('Не удалось переключить камеру: '+(err.message||err))}
+}
+async function blockDirectEndCall(notify){
+ if(notify&&blockDirectCallChannel&&blockDirectOther&&blockDirectCallId)await blockDirectSignal('hangup',{}).catch(()=>{});
+ if(blockDirectRingingTimer){clearTimeout(blockDirectRingingTimer);blockDirectRingingTimer=null}
+ if(blockDirectClock){clearInterval(blockDirectClock);blockDirectClock=null}
+ if(blockDirectPC){blockDirectPC.ontrack=null;blockDirectPC.close();blockDirectPC=null}
+ blockDirectLocalStream?.getTracks().forEach(track=>track.stop());blockDirectCameraStream?.getTracks().forEach(track=>track.stop());
+ blockDirectLocalStream=null;blockDirectCameraStream=null;blockDirectRemoteStream=null;blockDirectVideoSender=null;blockDirectPendingIce=[];
+ blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectCallRole=null;blockDirectCallStartedAt=0;
+ $('blockDirectLocalVideo').srcObject=null;$('blockDirectRemoteVideo').srcObject=null;$('blockDirectRemoteVideo').style.display='none';$('blockDirectAvatar').style.display='grid';
+ $('blockDirectLocalPreview').classList.add('hidden');
+ if(blockDirectCallChannel){try{await db.removeChannel(blockDirectCallChannel)}catch{}blockDirectCallChannel=null}
+ blockDirectOther=null;blockDirectCallId=null;blockDirectCallBusy=false;$('blockDirectStage').classList.add('hidden');$('blockDirectListView').classList.remove('hidden');
+ if(blockDirectIncomingData){$('blockDirectIncoming').classList.add('hidden');blockDirectIncomingData=null}
+}
+document.addEventListener('click',event=>{const person=event.target.closest('[data-direct-user]');if(person){const user=blockDirectPeopleCache.find(item=>String(item.id)===String(person.dataset.directUser));if(user)blockDirectStartCall(user)}});
+$('blockDirectRefresh')?.addEventListener('click',blockDirectOpen);$('blockDirectSearch')?.addEventListener('input',blockDirectRenderPeople);
+$('blockDirectBack')?.addEventListener('click',()=>{if(blockDirectPC)return;$('blockDirectStage').classList.add('hidden');$('blockDirectListView').classList.remove('hidden')});
+$('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDirectCamera')?.addEventListener('click',blockDirectToggleCamera);
+$('blockDirectHangup')?.addEventListener('click',()=>blockDirectEndCall(true));
+$('blockDirectAccept')?.addEventListener('click',blockDirectAcceptIncoming);$('blockDirectReject')?.addEventListener('click',blockDirectRejectIncoming);
+window.blockDirectDispose=()=>blockDirectEndCall(true);
 
 authMode();boot();
 })();
@@ -2358,8 +2697,17 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Автономный помощник: диалог, базовые знания и история без внешних API.</p></button>
    <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="calls"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎙️</div><h3>BLOCK CALLS</h3><p>Создавай голосовые комнаты и общайся с друзьями, как в Discord.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="calls"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎙️</div><h3>BLOCK CALLS</h3><p>Личные аудио- и видеозвонки с друзьями — прямо в BLOCK.</p></button>
   </div>
+  
+  <section class="block-projects-section" aria-label="Проекты BLOCK">
+   <div class="block-portal-section-title"><h2>Проекты BLOCK</h2><span>Скачать приложения</span></div>
+   <div class="block-projects-grid">
+    <article class="block-project-card"><div class="block-project-icon city">🏙️</div><div class="block-project-tag">ИГРА · HTML</div><h3>City Life</h3><p>Открытый 3D-город. Запускается в браузере после скачивания файла.</p><a class="block-project-download" href="https://github.com/ikutlenkov-lang/BlockLauncer/raw/refs/heads/main/downloads/City-Life.html" download="City-Life.html">Скачать City Life <span>↓</span></a></article>
+    <article class="block-project-card"><div class="block-project-icon launcher">⛏️</div><div class="block-project-tag">WINDOWS · EXE</div><h3>Minecraft Launcher</h3><p>Установщик Block Launcher для Windows. Файл пока не опубликован на сервере скачивания.</p><button class="block-project-download unavailable" type="button" disabled>Ссылка готовится</button></article>
+   </div>
+   <p class="block-project-note">Загружай файлы только из доверенных источников и проверяй их перед запуском.</p>
+  </section>
   <div class="block-portal-foot">BLOCK · Единый стиль. Разные возможности.</div>
  </div>
  <section id="blockPortalDetail" aria-live="polite">
