@@ -376,17 +376,6 @@ button,a,label{ -webkit-user-select:none;user-select:none; }
 .block-project-note{font-size:10px;color:#7386a4;margin-top:12px;line-height:1.5}
 @media(max-width:600px){.block-projects-grid{grid-template-columns:1fr}.block-project-card p{min-height:0}}
 
-
-.block-cloud-coming{max-width:660px;margin:24px auto 8px;padding:clamp(24px,5vw,42px);border:1px solid #344968;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#253d61 0%,#172942 48%,#111d30 100%);box-shadow:0 22px 60px #0004;text-align:center}
-.block-cloud-coming-icon{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 18px;border:1px solid #86b7f64d;border-radius:24px;background:#527fb52b;font-size:38px}
-.block-cloud-coming-badge{display:inline-flex;padding:7px 11px;border:1px solid #6b98d966;border-radius:999px;background:#426da52b;color:#b8d6ff;font-size:10px;font-weight:800;letter-spacing:.12em}
-.block-cloud-coming h3{margin:17px 0 9px;color:#f2f7ff;font-size:clamp(20px,3vw,27px)}
-.block-cloud-coming>p{max-width:490px;margin:0 auto;color:#adbed8;font-size:13px;line-height:1.7}
-.block-cloud-coming-progress{display:grid;gap:7px;margin:25px auto 0;padding:15px;border:1px solid #ffffff18;border-radius:15px;background:#08142655;text-align:left}
-.block-cloud-coming-progress span{color:#8299b9;font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
-.block-cloud-coming-progress strong{color:#e3edfb;font-size:12px;line-height:1.5}
-.block-cloud-coming-note{margin-top:18px;color:#8298b8;font-size:11px;line-height:1.55}
-
 </style>
 <style id="block-motion-system">
 /* BLOCK motion system — smooth, lightweight and mobile-safe */
@@ -2712,7 +2701,7 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="live"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✦</div><h3>BLOCK LIVE</h3><p>Социальная лента, публикации и фотографии.</p></button>
    <button class="block-portal-card" type="button" data-block-app="vita"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🛍️</div><h3>BloVito</h3><p>Встроенный маркетплейс: объявления, BloCoin, покупки и сообщения.</p></button>
    <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Автономный помощник: диалог, базовые знания и история без внешних API.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Скоро появится. Мы работаем над облачным хранилищем BLOCK.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
    <button class="block-portal-card" type="button" data-block-app="calls"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎙️</div><h3>BLOCK CALLS</h3><p>Личные аудио- и видеозвонки с друзьями — прямо в BLOCK.</p></button>
   </div>
@@ -2721,7 +2710,7 @@ authMode();boot();
    <div class="block-portal-section-title"><h2>Проекты BLOCK</h2><span>Скачать приложения</span></div>
    <div class="block-projects-grid">
     <article class="block-project-card"><div class="block-project-icon city">🏙️</div><div class="block-project-tag">ИГРА · HTML</div><h3>City Life</h3><p>Открытый 3D-город. Запускается в браузере после скачивания файла.</p><a class="block-project-download" href="https://github.com/ikutlenkov-lang/BlockLauncer/raw/refs/heads/main/downloads/City-Life.html" download="City-Life.html">Скачать City Life <span>↓</span></a></article>
-    <article class="block-project-card"><div class="block-project-icon launcher">⛏️</div><div class="block-project-tag">WINDOWS · EXE</div><h3>Minecraft Launcher</h3><p>Установщик Block Launcher для Windows. Файл пока не опубликован на сервере скачивания.</p><button class="block-project-download unavailable" type="button" disabled>Ссылка готовится</button></article>
+    <article class="block-project-card"><div class="block-project-icon launcher">⛏️</div><div class="block-project-tag">WINDOWS · EXE</div><h3>Block Launcher</h3><p>Пока скачать нельзя. Мы работаем над этим.</p><button class="block-project-download unavailable" type="button" disabled>Скоро появится</button></article>
    </div>
    <p class="block-project-note">Загружай файлы только из доверенных источников и проверяй их перед запуском.</p>
   </section>
@@ -2745,7 +2734,7 @@ authMode();boot();
  const apps={
   vita:{icon:'🛍️',title:'BloVito',status:'МАРКЕТПЛЕЙС · BLOCOIN'},
   ai:{icon:'🧠',title:'BLOCK AI',status:'ЛОКАЛЬНЫЙ ПОМОЩНИК · БЕЗ API'},
-  cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'СКОРО ПОЯВИТСЯ · МЫ РАБОТАЕМ НАД ЭТИМ'},
+  cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'ЛИЧНОЕ ХРАНИЛИЩЕ ЭТОГО БРАУЗЕРА'},
   arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'МИНИ-ИГРЫ И РЕКОРДЫ'},
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'}
  };
@@ -2812,15 +2801,23 @@ authMode();boot();
   draw();save();input.focus();
  }
  function openCloud(){
-  detailBase('cloud',`
-   <div class="block-cloud-coming">
-    <div class="block-cloud-coming-icon">☁️</div>
-    <div class="block-cloud-coming-badge">СКОРО ПОЯВИТСЯ</div>
-    <h3>Мы работаем над BLOCK CLOUD</h3>
-    <p>Готовим собственное облачное хранилище BLOCK. Здесь можно будет загружать файлы, хранить их и открывать с других устройств.</p>
-    <div class="block-cloud-coming-progress"><span>Что готовим</span><strong>Облачное хранение · Загрузка · Скачивание</strong></div>
-    <div class="block-cloud-coming-note">Раздел пока находится в разработке. Мы сообщим о запуске прямо здесь.</div>
+  const w=detailBase('cloud',`
+   <div class="block-app-two">
+    <div class="block-app-panel"><h3 style="margin:0 0 8px">📁 Мои файлы</h3><p class="block-app-muted">Выбери файлы с устройства. Они останутся в хранилище этого браузера.</p><input id="blockCloudUpload" class="block-app-input" type="file" multiple><div id="blockCloudFiles" class="block-cloud-files"></div></div>
+    <div class="block-app-panel"><h3 style="margin:0 0 8px">📝 Заметки</h3><p class="block-app-muted">Заметки автоматически сохраняются на этом устройстве.</p><textarea id="blockCloudNotes" class="block-app-textarea" placeholder="Запиши идею или важную информацию…"></textarea><div class="block-app-muted" id="blockCloudNoteStatus" style="margin-top:8px">Сохранено локально</div></div>
    </div>`);
+  const dbName='BLOCK_CLOUD_LOCAL',request=indexedDB.open(dbName,1);
+  const files=w.querySelector('#blockCloudFiles'),upload=w.querySelector('#blockCloudUpload');
+  w.querySelector('#blockCloudNotes').value=localStorage.getItem('block_cloud_notes_v1')||'';
+  w.querySelector('#blockCloudNotes').addEventListener('input',e=>{localStorage.setItem('block_cloud_notes_v1',e.target.value);w.querySelector('#blockCloudNoteStatus').textContent='Сохранено ✓'});
+  request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'id'})};
+  request.onerror=()=>{files.textContent='Не удалось открыть локальное хранилище. Проверь настройки браузера.'};
+  request.onsuccess=()=>{const db=request.result;
+   const refresh=()=>{const tx=db.transaction('files','readonly'),get=tx.objectStore('files').getAll();get.onsuccess=()=>{files.innerHTML='';if(!get.result.length){files.innerHTML='<div class="block-app-muted">Пока нет файлов. Добавь первый файл выше.</div>';return}
+    get.result.sort((a,b)=>b.created-a.created).forEach(f=>{const row=document.createElement('div');row.className='block-cloud-file';const name=document.createElement('span');name.textContent='📄 '+f.name+' · '+(f.size/1024).toFixed(1)+' КБ';const down=document.createElement('button');down.textContent='Скачать';down.onclick=()=>{const url=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};const del=document.createElement('button');del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить файл '+f.name+'?')){db.transaction('files','readwrite').objectStore('files').delete(f.id).onsuccess=refresh}};row.append(name,down,del);files.append(row)});
+   }};
+   refresh();upload.addEventListener('change',async()=>{const list=[...upload.files];for(const file of list){await new Promise(resolve=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id:crypto.randomUUID(),name:file.name,size:file.size,created:Date.now(),blob:file});tx.oncomplete=resolve;tx.onerror=resolve})}upload.value='';refresh()});
+  };
  }
  function openArcade(){
   const w=detailBase('arcade',`
