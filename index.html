@@ -1632,7 +1632,7 @@ $('deleteAccountBtn').addEventListener('click',async()=>{
     button.disabled=false;button.textContent='Удалить аккаунт навсегда';
   }
 });
-$('logoutBtn').addEventListener('click',async()=>{if(bsChannel){await db.removeChannel(bsChannel);bsChannel=null}if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime)db.removeChannel(groupRealtime);groupRealtime=null;await endVoiceCall(true);if(callChannel)db.removeChannel(callChannel);callChannel=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;try{await window.BlockNativeNotifications?.stopBackgroundMonitoring?.()}catch(e){console.warn('[BLOCK background service stop]',e)}await db.auth.signOut();localStorage.removeItem(KEY);localStorage.removeItem(FRIEND);me=null;friend=null;show('authScreen');setConnection('не подключено')});
+$('logoutBtn').addEventListener('click',async()=>{if(bsChannel){await db.removeChannel(bsChannel);bsChannel=null}await window.blockDirectLogout?.();if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime)db.removeChannel(groupRealtime);groupRealtime=null;await endVoiceCall(true);if(callChannel)db.removeChannel(callChannel);callChannel=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;try{await window.BlockNativeNotifications?.stopBackgroundMonitoring?.()}catch(e){console.warn('[BLOCK background service stop]',e)}await db.auth.signOut();localStorage.removeItem(KEY);localStorage.removeItem(FRIEND);me=null;friend=null;show('authScreen');setConnection('не подключено')});
 async function boot(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('ВСТАВЬТЕ_')){show('authScreen');$('authError').textContent='Нужно добавить URL и публичный ключ проекта Supabase в настройки сайта.';setConnection('не настроено');return}try{await ensureSupabaseClient();const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){show('authScreen');setConnection('не подключено');return}me=data.session.user;await loadProfile();startPresence();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls]',err));if(consumeBlockCallsRoute()){openCallsScreen();return}await loadUsers()}catch(err){show('authScreen');$('authError').textContent='Не удалось подключиться к Supabase: '+errorText(err);setConnection('ошибка подключения')}}
 
 
@@ -2147,7 +2147,7 @@ window.blockOpenCalls=()=>openCallsScreen();window.blockLeaveCall=()=>{leaveCall
 
 
 /* BLOCK direct 1-to-1 calls — private Supabase Realtime signaling + WebRTC */
-let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectPeopleCache=[],blockDirectCallChannel=null;
+let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectSeenInvites=new Set(),blockDirectPeopleCache=[],blockDirectCallChannel=null;
 let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
 let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
 let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
@@ -2172,14 +2172,6 @@ async function blockDirectSetupInbox(){
   catch(err){blockDirectInbox=null;blockDirectInboxUser=null;throw err}
  })();
  try{await blockDirectInboxPromise}finally{blockDirectInboxPromise=null}
-}
-async function blockDirectSendInvite(user,callId){
- const channel=db.channel('block-direct-inbox:'+String(user.id),{config:{private:true}});
- try{
-  await blockDirectSubscribe(channel,'канала приглашения');
-  const result=await channel.send({type:'broadcast',event:'invite',payload:{from:String(me.id),to:String(user.id),callId:String(callId),caller_name:String(me.username||'Пользователь BLOCK'),avatar_url:me.avatar_url||null}});
-  if(result!=='ok')throw new Error('Не удалось отправить приглашение.');
- }finally{try{await db.removeChannel(channel)}catch{}}
 }
 async function blockDirectOpenCallChannel(user,callId){
  if(blockDirectCallChannel){try{await db.removeChannel(blockDirectCallChannel)}catch{}blockDirectCallChannel=null}
@@ -2250,6 +2242,11 @@ async function blockDirectCreatePeer(){
 async function blockDirectHandleInvite(payload){
  const senderId=payload?.sender_id,receiverId=payload?.receiver_id,callId=payload?.call_id;
  if(!payload||String(receiverId)!==String(me?.id)||String(senderId)===String(me?.id)||!callId)return;
+ if(!String(payload.caller_name||'').endsWith(' [direct]'))return;
+ const created=Date.parse(payload.created_at||'');
+ if(Number.isFinite(created)&&Date.now()-created>45000)return;
+ if(blockDirectSeenInvites.has(String(callId)))return;
+ blockDirectSeenInvites.add(String(callId));if(blockDirectSeenInvites.size>50)blockDirectSeenInvites.delete(blockDirectSeenInvites.values().next().value);
  if(blockDirectPC||blockDirectCallBusy||blockDirectIncomingData){await blockDirectRespondBusy(payload).catch(()=>{});return}
  let user=blockDirectPeopleCache.find(item=>String(item.id)===String(senderId));
  if(!user){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',senderId).maybeSingle();if(error||!data)return;user=data}
@@ -2290,7 +2287,7 @@ async function blockDirectStartCall(user){
  blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectShowStage(user,'Запрашиваем доступ к микрофону…');
  try{
   await blockDirectGetMicrophone();await blockDirectOpenCallChannel(user,blockDirectCallId);await blockDirectCreatePeer();
-  const {error:inviteError}=await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:blockDirectCallId,caller_name:me.username||'Пользователь BLOCK'});
+  const {error:inviteError}=await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:blockDirectCallId,caller_name:(me.username||'Пользователь BLOCK')+' [direct]'});
   if(inviteError)throw inviteError;
   blockDirectStatus('Вызов… ожидаем ответа');
   blockDirectRingingTimer=setTimeout(()=>{if(blockDirectCallRole==='caller'&&blockDirectPC){toast('Нет ответа');blockDirectEndCall(false)}},45000);
@@ -2374,6 +2371,7 @@ $('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDire
 $('blockDirectHangup')?.addEventListener('click',()=>blockDirectEndCall(true));
 $('blockDirectAccept')?.addEventListener('click',blockDirectAcceptIncoming);$('blockDirectReject')?.addEventListener('click',blockDirectRejectIncoming);
 window.blockDirectDispose=()=>blockDirectEndCall(true);
+window.blockDirectLogout=async()=>{if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null;blockDirectInboxUser=null}await blockDirectEndCall(false)};
 
 authMode();boot();
 })();
