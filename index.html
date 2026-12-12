@@ -467,7 +467,7 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 :root{--block-nav-height:68px}
 .shell{min-height:100dvh;padding:22px 22px calc(var(--block-nav-height) + 34px)}
 .window{height:min(820px,calc(100dvh - var(--block-nav-height) - 56px))}
-#blockGlobalNav{position:fixed;z-index:9999;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:min(560px,calc(100vw - 28px));padding:7px;border:1px solid #ffffff20;border-radius:22px;background:rgba(12,19,33,.78);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 12px 42px #0008}
+#blockGlobalNav{position:fixed;z-index:9999;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(660px,calc(100vw - 20px));padding:7px;border:1px solid #ffffff20;border-radius:22px;background:rgba(12,19,33,.78);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 12px 42px #0008}
 .block-global-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:9px 12px;border:1px solid transparent;border-radius:16px;background:transparent;color:#aab7cc;font-family:inherit;font-size:13px;font-weight:600;line-height:1.1;cursor:pointer;transition:background .28s ease,color .28s ease,border-color .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;white-space:nowrap}
 .block-global-tab .block-tab-icon{font-size:18px;line-height:1;transition:transform .28s ease}
 .block-global-tab:hover{background:#ffffff0d;color:#fff;transform:translateY(-1px)}
@@ -1941,24 +1941,37 @@ async function blockLiveLoad(){
  finally{blockLiveLoading=false}
 }
 async function blockLiveOpen(){
+ const notice=$('blockLiveAuthNotice'),app=$('blockLiveApp'),feed=$('blockLivePosts');
+ let authError='';
  try{
   if(!db)await ensureSupabaseClient();
   const {data,error}=await db.auth.getSession();if(error)throw error;
   if(data.session?.user?.id){if(!me||String(me.id)!==String(data.session.user.id)){me=data.session.user;await loadProfile()}}
   else{me=null}
- }catch(err){
-  $('blockLiveAuthNotice').hidden=false;$('blockLiveApp').hidden=true;
-  const hint=$('blockLiveAuthNotice').querySelector('span');if(hint)hint.textContent='Не удалось проверить вход: '+(err.message||'ошибка');
+ }catch(err){me=null;authError=err.message||'ошибка подключения'}
+ const logged=!!(db&&me?.id);
+ notice.hidden=logged;
+ app.hidden=false;
+ if(!logged){
+  const hint=notice.querySelector('span');
+  if(hint)hint.textContent=authError?'Не удалось проверить вход: '+authError:'Публикации можно отправлять после входа в BLOCK.';
+  if(feed)feed.innerHTML='<div class="block-live-empty"><strong>Войди, чтобы публиковать</strong>Форма создания поста уже доступна выше. После входа публикация появится в общей ленте.</div>';
+  $('blockLiveMyAvatar').textContent='B';
   return;
  }
- const logged=!!(db&&me?.id);$('blockLiveAuthNotice').hidden=logged;$('blockLiveApp').hidden=!logged;
- if(!logged)return;
- $('blockLiveMyAvatar').innerHTML=blockLiveAvatar(me);blockLiveLoad();
+ $('blockLiveMyAvatar').innerHTML=blockLiveAvatar(me);
+ blockLiveLoad();
  if(blockLiveRefreshTimer)clearInterval(blockLiveRefreshTimer);
  blockLiveRefreshTimer=setInterval(()=>{if(document.body.dataset.blockSection==='live'&&document.visibilityState==='visible')blockLiveLoad()},60000);
 }
+window.blockLiveOpen=blockLiveOpen;
 document.addEventListener('DOMContentLoaded',()=>{
  $('blockLiveRefresh')?.addEventListener('click',blockLiveLoad);
+ $('blockLiveCreatePost')?.addEventListener('click',()=>{
+  const form=$('blockLiveForm'),input=$('blockLiveText');
+  form?.scrollIntoView({behavior:'smooth',block:'center'});
+  input?.focus({preventScroll:true});
+ });
  $('blockLiveGoMessenger')?.addEventListener('click',()=>$('blockGlobalNav').querySelector('[data-block-tab="messenger"]').click());
  $('blockLiveImage')?.addEventListener('change',e=>{
   const file=e.target.files?.[0]||null;$('blockLiveError').textContent='';blockLiveSelectedFile=null;
@@ -2143,7 +2156,9 @@ $('callCreateName').addEventListener('keydown',e=>{if(e.key==='Enter')blockCallC
 $('callMicBtn').addEventListener('click',blockCallToggleMic);$('callCameraBtn').addEventListener('click',blockCallToggleCamera);
 $('callLeaveBtn').addEventListener('click',()=>blockCallLeave(true));$('callCloseRoomBtn').addEventListener('click',()=>blockCallLeave(true));
 $('callCopyNameBtn').addEventListener('click',async()=>{if(!blockCallRoom)return;try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}catch{toast('Название комнаты: '+blockCallRoom.room_name)}});
-window.blockOpenCalls=()=>openCallsScreen();window.blockLeaveCall=()=>{leaveCallsRoute();if(blockCallRoom)blockCallLeave(true)};
+window.blockOpenCalls=()=>openCallsScreen();
+window.blockOpenMessenger=()=>{leaveCallsRoute();show(me?'chatScreen':'authScreen')};
+window.blockLeaveCall=()=>{leaveCallsRoute();if(blockCallRoom)blockCallLeave(true)};
 
 
 /* BLOCK direct 1-to-1 calls — private Supabase Realtime signaling + WebRTC */
@@ -2400,10 +2415,10 @@ authMode();boot();
   <footer class="bl-footer">BLOCK · Minecraft справочник <span>Информация может отличаться между версиями игры.</span></footer>
  </section>
  <section class="block-live-view" id="blockLiveFeed" aria-label="Лента Block Live">
-  <header class="block-live-top"><div class="block-live-brand"><div class="block-live-logo">B</div><div><div class="block-live-title">Block Live</div><div class="block-live-subtitle">Твоя лента. Твои моменты.</div></div></div><button class="block-live-refresh" id="blockLiveRefresh" type="button">↻ Обновить</button></header>
+  <header class="block-live-top"><div class="block-live-brand"><div class="block-live-logo">B</div><div><div class="block-live-title">Block Live</div><div class="block-live-subtitle">Твоя лента. Твои моменты.</div></div></div><div class="block-live-top-actions"><button class="block-live-create-post" id="blockLiveCreatePost" type="button">＋ Создать пост</button><button class="block-live-refresh" id="blockLiveRefresh" type="button">↻ Обновить</button></div></header>
   <div id="blockLiveAuthNotice" class="block-live-login" hidden><strong>Войди в BLOCK, чтобы пользоваться Block Live</strong><br><span style="color:#9dafc9;font-size:13px">Публикации доступны участникам BLOCK.</span><br><button type="button" id="blockLiveGoMessenger">Открыть Messenger</button></div>
-  <div id="blockLiveApp" hidden>
-   <form class="block-live-composer" id="blockLiveForm"><div class="block-live-compose-row"><div class="block-live-avatar" id="blockLiveMyAvatar">B</div><textarea class="block-live-compose-input" id="blockLiveText" maxlength="1500" placeholder="Что нового? Поделись моментом…" aria-label="Текст публикации"></textarea></div>
+  <div id="blockLiveApp">
+   <form class="block-live-composer" id="blockLiveForm"><div class="block-live-compose-heading"><strong>Создать публикацию</strong><span>Напиши текст, добавь фотографию или сделай и то и другое.</span></div><div class="block-live-compose-row"><div class="block-live-avatar" id="blockLiveMyAvatar">B</div><textarea class="block-live-compose-input" id="blockLiveText" maxlength="1500" placeholder="Что нового? Поделись моментом…" aria-label="Текст публикации"></textarea></div>
     <div class="block-live-preview" id="blockLivePreview"><img id="blockLivePreviewImage" alt="Предпросмотр фотографии"><button type="button" id="blockLiveRemoveImage" aria-label="Убрать фотографию">×</button></div>
     <div class="block-live-compose-bottom"><label class="block-live-attach">＋ Фото<input id="blockLiveImage" type="file" accept="image/*" hidden></label><button class="block-live-publish" id="blockLivePublish" type="submit">Опубликовать</button></div><div class="block-live-error" id="blockLiveError" role="status" aria-live="polite"></div>
    </form>
@@ -2411,9 +2426,28 @@ authMode();boot();
   </div>
  </section>
 </div>
+<style id="block-calls-live-layout-fix">
+@media(max-width:600px){
+ #blockGlobalNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:calc(100vw - 16px);padding:5px}
+ #blockGlobalNav .block-global-tab{min-width:0;min-height:54px;flex-direction:column;gap:3px;padding:5px 2px;font-size:10px;white-space:normal}
+ #blockGlobalNav .block-tab-icon{font-size:16px;line-height:1}
+ .block-live-top-actions{gap:6px}
+ .block-live-create-post,.block-live-refresh{padding:9px 9px;font-size:11px}
+ .block-live-top{align-items:flex-start}
+}
+.block-live-top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.block-live-create-post{border:1px solid #6ca4ff65;border-radius:12px;background:linear-gradient(145deg,#397bdb,#2856ae);color:#fff;padding:10px 13px;font:750 12px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px #1b56a044}
+.block-live-create-post:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.block-live-compose-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.block-live-compose-heading strong{font-size:14px;color:#edf4ff}
+.block-live-compose-heading span{font-size:11px;color:#91a6c6}
+body[data-block-section="calls"] #sidebar{display:none!important}
+body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
+</style>
 <nav id="blockGlobalNav" aria-label="Разделы BLOCK">
-  <button class="block-global-tab" type="button" data-block-tab="live" aria-pressed="false"><span class="block-tab-icon">✦</span><span>Block Live</span></button>
-  <button class="block-global-tab" type="button" data-block-tab="messenger" aria-pressed="true"><span class="block-tab-icon">💬</span><span>Block Messenger</span></button>
+  <button class="block-global-tab" type="button" data-block-tab="live" aria-pressed="false"><span class="block-tab-icon">✦</span><span>Live</span></button>
+  <button class="block-global-tab" type="button" data-block-tab="messenger" aria-pressed="true"><span class="block-tab-icon">💬</span><span>Messenger</span></button>
+  <button class="block-global-tab" type="button" data-block-tab="calls" aria-pressed="false"><span class="block-tab-icon">🎙️</span><span>Звонки</span></button>
   <button class="block-global-tab" type="button" data-block-tab="settings" aria-pressed="false"><span class="block-tab-icon">⚙️</span><span>Настройки</span></button>
 </nav>
 <script id="block-global-navigation">
@@ -2425,31 +2459,55 @@ authMode();boot();
  const settingsHost=document.getElementById('blockSettingsView');
  const settingsPanel=document.getElementById('settingsScreen');
  if(settingsHost&&settingsPanel)settingsHost.appendChild(settingsPanel);
- function activate(tab){
+ const sidebar=document.getElementById('sidebar');
+ function markActive(tab){
   nav.querySelectorAll('[data-block-tab]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blockTab===tab)));
+ }
+ function showCallsFallback(){
+  const calls=document.getElementById('callsScreen');
+  if(!calls)return;
+  document.querySelectorAll('.workspace-panel').forEach(panel=>panel.classList.toggle('hidden',panel!==calls));
+  calls.classList.remove('hidden');
+  if(typeof window.blockDirectOpen==='function')window.blockDirectOpen();
+ }
+ function activate(tab){
+  markActive(tab);
   const settings=document.getElementById('settingsScreen');
-  // The settings panel is moved into #blockGlobalPages, so explicitly hide it
-  // whenever another global section is selected.
   if(settings)settings.classList.toggle('hidden',tab!=='settings');
   if(tab==='messenger'){
-   pages.classList.remove('active');
-   shell.style.display='';
+   pages.classList.remove('active');pages.style.display='none';
+   shell.style.display='';nav.style.display='';
    document.body.dataset.blockSection='messenger';
+   if(sidebar)sidebar.classList.remove('hidden');
+   if(typeof window.blockOpenMessenger==='function')window.blockOpenMessenger();
+   else {
+    document.querySelectorAll('.workspace-panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!=='chatScreen'));
+   }
+   return;
+  }
+  if(tab==='calls'){
+   pages.classList.remove('active');pages.style.display='none';
+   shell.style.display='';nav.style.display='';
+   document.body.dataset.blockSection='calls';
+   if(settings)settings.classList.add('hidden');
+   if(typeof window.blockOpenCalls==='function')window.blockOpenCalls();
+   else showCallsFallback();
+   if(sidebar)sidebar.classList.add('hidden');
    return;
   }
   shell.style.display='none';
+  pages.style.display='';
   pages.dataset.section=tab;
   pages.classList.add('active');
   document.body.dataset.blockSection=tab;
   if(tab==='live'){
    if(settings)settings.classList.add('hidden');
-   window.dispatchEvent(new Event('block-live-open'));
+   if(typeof window.blockLiveOpen==='function')window.blockLiveOpen();
+   else window.dispatchEvent(new Event('block-live-open'));
   }
-  if(tab==='settings'){
-   if(settings){
-    settings.classList.remove('hidden');
-    document.querySelectorAll('.workspace-panel').forEach(panel=>{if(panel!==settings)panel.classList.add('hidden')});
-   }
+  if(tab==='settings'&&settings){
+   settings.classList.remove('hidden');
+   document.querySelectorAll('.workspace-panel').forEach(panel=>{if(panel!==settings)panel.classList.add('hidden')});
   }
  }
  nav.addEventListener('click',event=>{
@@ -2461,7 +2519,7 @@ authMode();boot();
  });
  window.addEventListener('block-navigate',event=>{
   const tab=event.detail?.tab;
-  if(['messenger','live','settings'].includes(tab))activate(tab);
+  if(['messenger','live','calls','settings'].includes(tab))activate(tab);
  });
 })();
 </script>
@@ -2858,12 +2916,21 @@ authMode();boot();
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=detail.querySelector('[data-block-home]');if(back){back.innerHTML='← <span>Назад</span>';back.setAttribute('aria-label','Назад в BLOCK')}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
   if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}
-  if(key==='calls'){portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';if(window.blockOpenCalls)window.blockOpenCalls();return}
+  if(key==='calls'){
+   portal.style.display='none';shell.style.display='';nav.style.display='';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='block';
+   const callsTab=nav.querySelector('[data-block-tab="calls"]');
+   if(callsTab)callsTab.click();else if(window.blockOpenCalls)window.blockOpenCalls();
+   return;
+  }
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
  portal.addEventListener('click',event=>{const card=event.target.closest('[data-block-app]');if(card)openApp(card.dataset.blockApp);if(event.target.closest('[data-block-home]'))showHome()});
- homeButton.addEventListener('click',()=>{if(window.blockLeaveCall)window.blockLeaveCall();showHome()});
+ homeButton.addEventListener('click',()=>{
+  if(window.blockLeaveCall)window.blockLeaveCall();
+  if(window.blockDirectDispose)Promise.resolve(window.blockDirectDispose()).finally(showHome);
+  else showHome();
+ });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&portal.style.display!=='none'&&detail.style.display==='block'){home.style.display='block';detail.style.display='none'}});
  hideApps();portal.style.display='grid';
 })();
