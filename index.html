@@ -2248,7 +2248,7 @@ async function blockDirectCreatePeer(){
 async function blockDirectHandleInvite(payload){
  const senderId=payload?.sender_id,receiverId=payload?.receiver_id,callId=payload?.call_id;
  if(!payload||String(receiverId)!==String(me?.id)||String(senderId)===String(me?.id)||!callId)return;
- if(!String(payload.caller_name||'').endsWith(' [direct]'))return;
+ if(!String(callId).startsWith('direct-'))return;
  const created=Date.parse(payload.created_at||'');
  if(Number.isFinite(created)&&Date.now()-created>45000)return;
  if(blockDirectSeenInvites.has(String(callId)))return;
@@ -2289,11 +2289,11 @@ async function blockDirectRejectIncoming(){
 }
 async function blockDirectStartCall(user){
  if(blockDirectCallBusy||blockDirectPC)return;
- blockDirectCallBusy=true;blockDirectOther=user;blockDirectCallId=crypto.randomUUID();blockDirectCallRole='caller';
+ blockDirectCallBusy=true;blockDirectOther=user;blockDirectCallId='direct-'+crypto.randomUUID();blockDirectCallRole='caller';
  blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectShowStage(user,'Запрашиваем доступ к микрофону…');
  try{
   await blockDirectGetMicrophone();await blockDirectOpenCallChannel(user,blockDirectCallId);await blockDirectCreatePeer();
-  const {error:inviteError}=await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:blockDirectCallId,caller_name:(me.username||'Пользователь BLOCK')+' [direct]'});
+  const {error:inviteError}=await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:blockDirectCallId,caller_name:(me.username||'Пользователь BLOCK')});
   if(inviteError)throw inviteError;
   blockDirectStatus('Вызов… ожидаем ответа');
   blockDirectRingingTimer=setTimeout(()=>{if(blockDirectCallRole==='caller'&&blockDirectPC){toast('Нет ответа');blockDirectEndCall(false)}},45000);
