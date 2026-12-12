@@ -997,7 +997,8 @@
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(0, 0, 0, 0.2);
 }
-.shop-hint {  font-size: 11.5px;
+.shop-hint {
+  font-size: 11.5px;
   color: #94a3b8;
 }
 .shop-close-btn {
@@ -1996,7 +1997,8 @@ body.fast-ui .glass-pill {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 15px 18px;
   background: linear-gradient(135deg, #0284c7, #0d9488);
-  border-bottom: 2px solid rgba(186, 230, 253, 0.45);}
+  border-bottom: 2px solid rgba(186, 230, 253, 0.45);
+}
 .bus-modal-brand { font-size: 16.5px; font-weight: 900; letter-spacing: 0.04em; color: #ffffff; }
 .bus-modal-badge {
   font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
@@ -2995,7 +2997,8 @@ body.fast-ui .glass-pill {
   border: 1px solid rgba(56, 189, 248, 0.6);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 19px;
-  font-weight: 900;  color: #38bdf8;
+  font-weight: 900;
+  color: #38bdf8;
   text-align: center;
 }
 .elev-hud-text {
@@ -3994,7 +3997,8 @@ body.fast-ui .glass-pill {
   text-align: center;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px dashed rgba(148, 163, 184, 0.32);  color: #94a3b8;
+  border: 1px dashed rgba(148, 163, 184, 0.32);
+  color: #94a3b8;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -4993,7 +4997,8 @@ body.fast-ui .glass-pill {
   background: rgba(255, 255, 255, 0.10);
   border-color: rgba(251, 191, 36, 0.65);
 }
-.cafe-item-icon {  width: 46px;
+.cafe-item-icon {
+  width: 46px;
   height: 46px;
   border-radius: 14px;
   background: linear-gradient(135deg, rgba(217, 119, 6, 0.28), rgba(15, 23, 42, 0.72));
@@ -5992,7 +5997,8 @@ body.fast-ui .glass-pill {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;  margin-bottom: 6px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 .qn-badge {
   font-size: 10px;
@@ -6991,7 +6997,8 @@ body.fast-ui .glass-pill {
   flex-direction: column;
   gap: 20px;
   overflow-y: auto;
-  background:    radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.18), transparent 40%),
+  background:
+    radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.18), transparent 40%),
     radial-gradient(circle at 18% 82%, rgba(168, 85, 247, 0.16), transparent 44%),
     linear-gradient(150deg, #0b162c 0%, #070e1d 60%, #0c1224 100%);
 }
@@ -7990,7 +7997,8 @@ body.fast-ui .glass-pill {
   100% { background-position: 0% 50%; }
 }
 .intro-phase-badge {
-  display: inline-flex;  align-items: center;
+  display: inline-flex;
+  align-items: center;
   gap: 7px;
   margin-top: 8px;
   padding: 4px 12px;
@@ -8989,7 +8997,8 @@ body.fast-ui .glass-pill {
 
             // Subtle stone bevel
             diff.ctx.strokeStyle = 'rgba(255,248,236,0.34)';
-            diff.ctx.lineWidth = 1.5;            diff.ctx.strokeRect(x + 3, y + 3, tile - 6, tile - 6);
+            diff.ctx.lineWidth = 1.5;
+            diff.ctx.strokeRect(x + 3, y + 3, tile - 6, tile - 6);
 
             bump.ctx.fillStyle = '#d4d4d4';
             bump.ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
@@ -9988,7 +9997,8 @@ body.fast-ui .glass-pill {
           hip.add(thigh);
 
           const knee = new THREE.Group();
-          knee.position.y = -0.41;          hip.add(knee);
+          knee.position.y = -0.41;
+          hip.add(knee);
 
           const kj = new THREE.Mesh(g.kneeJoint, thighMat);
           knee.add(kj);
@@ -10987,7 +10997,8 @@ body.fast-ui .glass-pill {
           opacity: 0.88
         });
         const water = new THREE.Mesh(new THREE.CylinderGeometry(5.05, 5.05, 0.78, 28), waterMat);
-        water.position.set(cx, y + 0.68, cz);        cityGroup.add(water);
+        water.position.set(cx, y + 0.68, cz);
+        cityGroup.add(water);
 
         // Tier 1 & Tier 2 carved bowls
         const ped1 = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.15, 2.3, 14), stoneMat);
@@ -11986,7 +11997,8 @@ body.fast-ui .glass-pill {
         for(const b of this.colliders){const x=THREE.MathUtils.clamp(p.x,b.minX,b.maxX),z=THREE.MathUtils.clamp(p.z,b.minZ,b.maxZ),dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d<radius){hit=true;if(d>1e-5){p.x+=dx/d*(radius-d);p.z+=dz/d*(radius-d);}else{p.z=b.minZ-radius;}}}
         for(const t of this.trees){const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz),min=.38+radius;if(d<min&&d>1e-5){hit=true;p.x+=dx/d*(min-d);p.z+=dz/d*(min-d);}}
         if(hit){const w=this._localToWorld(p.x,p.z);pos.x=w.x;pos.z=w.z;}return hit;
-      }      checkVehicleCollision(x,z,r=1){if(!this.group)return false;const p=this._worldToLocal(x,z);if(p.x>-11-r&&p.x<-1+r&&p.z>-1-r&&p.z<7+r)return true;return this.trees.some(t=>(p.x-t.x)**2+(p.z-t.z)**2<(.45+r)**2);}
+      }
+      checkVehicleCollision(x,z,r=1){if(!this.group)return false;const p=this._worldToLocal(x,z);if(p.x>-11-r&&p.x<-1+r&&p.z>-1-r&&p.z<7+r)return true;return this.trees.some(t=>(p.x-t.x)**2+(p.z-t.z)**2<(.45+r)**2);}
       _setAxe(show){if(this.axe&&this.axe.parent)this.axe.parent.remove(this.axe);this.axe=null;if(show&&this.playerRef){const a=new THREE.Group();const h=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.72,6),new THREE.MeshStandardMaterial({color:0x8d5b34}));const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.2,.24),new THREE.MeshStandardMaterial({color:0xd1d5db,metalness:.85,roughness:.25}));b.position.set(0,.28,.09);a.add(h,b);a.position.set(.36,1,.25);a.rotation.x=.45;this.playerRef.add(a);this.axe=a;}}
       _startShift(){this.onShift=true;this.treesChopped=0;this.shiftEarned=0;this._setAxe(true);this._updateHUD();this._renderUI();this.close();}
       _endShift(){this.onShift=false;this._setAxe(false);this._updateHUD();this._renderUI();this.close();}
@@ -12985,7 +12997,8 @@ body.fast-ui .glass-pill {
         const dist = refPos ? Math.hypot(apt.entranceX - refPos.x, apt.entranceZ - refPos.z) : 75;
         // Комфортный таймер с запасом на дорогу + подъём по лестнице на нужный этаж и вход в квартиру
         const timeLimit = Math.max(62, Math.round(dist / 3.7 + 44));
-        const basePay = Math.round(78 + dist * 0.68);        const customerName = this.customerNames[Math.floor(Math.random() * this.customerNames.length)];
+        const basePay = Math.round(78 + dist * 0.68);
+        const customerName = this.customerNames[Math.floor(Math.random() * this.customerNames.length)];
         const isFemale = ['Алина', 'Дарья', 'Ксения', 'Полина', 'Екатерина', 'Софья'].includes(customerName);
 
         // Разблокируем дверь целевой квартиры для курьера Яндекс Лавки (открывается по E)
@@ -13984,7 +13997,8 @@ body.fast-ui .glass-pill {
         archHeader.position.set(0, 4.85, -4.2);
         const stockSignTex = this._createBrandSignTexture('СКЛАД ЗАКАЗОВ', 'ЯЧЕЙКИ A • B • C', 1024, 256);
         const stockSign = new THREE.Mesh(
-          new THREE.PlaneGeometry(5.6, 1.35),          new THREE.MeshStandardMaterial({ map: stockSignTex, emissive: 0xffffff, emissiveMap: stockSignTex, emissiveIntensity: 0.45 })
+          new THREE.PlaneGeometry(5.6, 1.35),
+          new THREE.MeshStandardMaterial({ map: stockSignTex, emissive: 0xffffff, emissiveMap: stockSignTex, emissiveIntensity: 0.45 })
         );
         stockSign.position.set(0, 4.85, -3.99);
         g.add(archHeader, stockSign);
@@ -14984,6 +14998,7 @@ body.fast-ui .glass-pill {
         const emissiveMap = wrapRepeat(new THREE.CanvasTexture(ec), 1, 1, true);
         return { map, emissiveMap };
       }
+
       // Создаёт реалистичную входную дверь соседа; для жилых квартир с NPC (withVestibule=true)
       // дверь на петлях плавно открывается внутрь уютной освещённой прихожей соседа!
       _addNeighborDoor(parent, x, floorY, z, rotY, aptNum, mats, withVestibule = false, floorNum = 2, roomOpts = {}) {
@@ -15982,7 +15997,8 @@ body.fast-ui .glass-pill {
           return lf;
         };
         this.lobbyLeftDoor = makeLobbyLeaf();
-        this.lobbyLeftDoor.position.set(-0.80, 1.50, 5.8);        this.lobbyRightDoor = makeLobbyLeaf();
+        this.lobbyLeftDoor.position.set(-0.80, 1.50, 5.8);
+        this.lobbyRightDoor = makeLobbyLeaf();
         this.lobbyRightDoor.position.set(0.80, 1.50, 5.8);
         g.add(this.lobbyLeftDoor, this.lobbyRightDoor);
 
@@ -16981,7 +16997,8 @@ body.fast-ui .glass-pill {
             }
           } else if (r.state === 'entering') {
             door.targetOpen = 1;
-            const p = r.root.position;            const tz = door.wallZ + 1.35;
+            const p = r.root.position;
+            const tz = door.wallZ + 1.35;
             const dx = door.x - p.x;
             const dz = tz - p.z;
             const dist = Math.hypot(dx, dz);
@@ -17980,7 +17997,8 @@ body.fast-ui .glass-pill {
       }
 
       _bindUI() {
-        if (this.hintBtn) this.hintBtn.addEventListener('click', () => this.toggleShift());        if (this.modalShiftBtn) {
+        if (this.hintBtn) this.hintBtn.addEventListener('click', () => this.toggleShift());
+        if (this.modalShiftBtn) {
           this.modalShiftBtn.addEventListener('click', () => {
             if (this.onShift) this.stopShift();
             else this.startShift(true);
@@ -18979,7 +18997,8 @@ body.fast-ui .glass-pill {
               if (!inZone) {
                 this.stopState = 'driving';
               } else if (drivenBus) {
-                promptHtml = '<kbd>H</kbd> Открыть двери автобуса (посадка и высадка)';              }
+                promptHtml = '<kbd>H</kbd> Открыть двери автобуса (посадка и высадка)';
+              }
             } else if (this.stopState === 'boarding') {
               if (!inZone || !bus.doorsOpen) {
                 this.stopState = inZone ? 'arrived_closed' : 'driving';
@@ -19979,6 +19998,7 @@ body.fast-ui .glass-pill {
             }
           }
         }
+
         // Если игрок сейчас едет пассажиром — NPC-водитель ведёт транспорт по маршруту!
         if (this.riding && this.activeVehicle && GAME.state === 'playing') {
           if (this.callBtn) this.callBtn.classList.remove('visible');
@@ -20977,7 +20997,8 @@ body.fast-ui .glass-pill {
           ctx.fillStyle = color;
           ctx.beginPath();
           ctx.arc(tx, ty, 5.5, 0, Math.PI * 2);
-          ctx.fill();          if (text) {
+          ctx.fill();
+          if (text) {
             ctx.font = '800 10px Inter, sans-serif';
             const tw = ctx.measureText(text).width;
             ctx.fillStyle = 'rgba(10, 15, 28, 0.92)';
@@ -21976,7 +21997,8 @@ body.fast-ui .glass-pill {
               e.preventDefault();
               this.sendFreeText();
             }
-          });        }
+          });
+        }
         if (this.btnCreateFriend) {
           this.btnCreateFriend.addEventListener('click', () => this._createCustomFriend());
         }
@@ -22975,7 +22997,8 @@ body.fast-ui .glass-pill {
 
       _pickFreeSeat() {
         const free = [];
-        for (let i = 0; i < this.seats.length; i++) {          if (!this.seats[i].occupiedBy) free.push(i);
+        for (let i = 0; i < this.seats.length; i++) {
+          if (!this.seats[i].occupiedBy) free.push(i);
         }
         if (!free.length) return -1;
         return free[Math.floor(Math.random() * free.length)];
@@ -23974,7 +23997,8 @@ body.fast-ui .glass-pill {
           if (typeof triggerPlayerDrinkAnim === 'function') triggerPlayerDrinkAnim(id);
           this._playTone(460, 0.07, 'triangle', 0.06);
           setTimeout(() => this._playTone(640, 0.09, 'triangle', 0.06), 90);
-          if (typeof worldAnimSystem !== 'undefined' && worldAnimSystem) {            worldAnimSystem.spawnParticles(Player.pos.x, Player.pos.y + 1.55, Player.pos.z, meta.color || 0xf59e0b, 12, 2.2);
+          if (typeof worldAnimSystem !== 'undefined' && worldAnimSystem) {
+            worldAnimSystem.spawnParticles(Player.pos.x, Player.pos.y + 1.55, Player.pos.z, meta.color || 0xf59e0b, 12, 2.2);
           }
           if (typeof updatePlayerHealthHUD === 'function') updatePlayerHealthHUD();
           if (typeof updatePlayerHungerHUD === 'function') updatePlayerHungerHUD();
@@ -24973,7 +24997,8 @@ body.fast-ui .glass-pill {
           if (this._audioCtx.state === 'suspended') this._audioCtx.resume();
           const t = this._audioCtx.currentTime;
           [380, 475].forEach((freq) => {
-            const osc = this._audioCtx.createOscillator();            const gain = this._audioCtx.createGain();
+            const osc = this._audioCtx.createOscillator();
+            const gain = this._audioCtx.createGain();
             osc.type = 'sawtooth';
             osc.frequency.value = freq;
             gain.gain.setValueAtTime(0.055, t);
@@ -25972,7 +25997,8 @@ body.fast-ui .glass-pill {
           for (let i = 0; i < list.length; i++) {
             const npc = list[i];
             if (!npc || !npc.root || !npc.root.visible || npc.state !== 'walking') continue;
-            if (Math.abs(npc.root.position.y - py) > 1.3) continue;            const dx = npc.root.position.x - px;
+            if (Math.abs(npc.root.position.y - py) > 1.3) continue;
+            const dx = npc.root.position.x - px;
             const dz = npc.root.position.z - pz;
             const dist = Math.hypot(dx, dz);
             if (dist > 2.45) continue;
@@ -26971,7 +26997,8 @@ body.fast-ui .glass-pill {
         connectSnap(START_ID, startSnap);
         connectSnap(END_ID, endSnap);
 
-        const dist = new Float32Array(totalNodes).fill(1e18);        const prev = new Int16Array(totalNodes).fill(-1);
+        const dist = new Float32Array(totalNodes).fill(1e18);
+        const prev = new Int16Array(totalNodes).fill(-1);
         const used = new Uint8Array(totalNodes);
         dist[START_ID] = 0;
 
@@ -27970,7 +27997,8 @@ body.fast-ui .glass-pill {
         this.hungerEl = document.getElementById('market-hunger-val');
         this.payStolenBar = document.getElementById('market-pay-stolen-bar');
         this.payStolenText = document.getElementById('market-pay-stolen-text');
-        this.payStolenBtn = document.getElementById('market-pay-stolen-btn');        this.listEl = document.getElementById('market-items-list');
+        this.payStolenBtn = document.getElementById('market-pay-stolen-btn');
+        this.listEl = document.getElementById('market-items-list');
         this.closeBtn = document.getElementById('market-close-btn');
         this.toastEl = document.getElementById('market-toast');
 
@@ -28969,7 +28997,8 @@ body.fast-ui .glass-pill {
             }
           });
           this.phoneBodyEl.appendChild(card);
-        }      }
+        }
+      }
 
       update(dt) {
         if (GAME.state !== 'playing') return;
@@ -29968,7 +29997,8 @@ body.fast-ui .glass-pill {
             if (friendsPhone) friendsPhone.close();
             showToast('🧭 Синий GPS-маршрут к цели включён!');
           });
-          card.querySelector('#pq-cancel-btn').addEventListener('click', () => this.cancelActiveQuest());          this.phoneBodyEl.appendChild(card);
+          card.querySelector('#pq-cancel-btn').addEventListener('click', () => this.cancelActiveQuest());
+          this.phoneBodyEl.appendChild(card);
           return;
         }
 
@@ -30967,7 +30997,8 @@ body.fast-ui .glass-pill {
         const url = this._normalizeUrl(rawUrl);
         if (!url) return;
         this.currentUrl = url;
-        if (pushHistory) {          if (this.histIdx < this.history.length - 1) {
+        if (pushHistory) {
+          if (this.histIdx < this.history.length - 1) {
             this.history = this.history.slice(0, this.histIdx + 1);
           }
           if (this.history[this.history.length - 1] !== url) {
@@ -31966,7 +31997,8 @@ body.fast-ui .glass-pill {
           active.lean += (targetLean - active.lean) * Math.min(1, safeDt * 10);
 
           const nextX = active.x + Math.sin(active.yaw) * active.speed * safeDt;
-          const nextZ = active.z + Math.cos(active.yaw) * active.speed * safeDt;          if (!this._isBlocked(nextX, nextZ, 0.42)) {
+          const nextZ = active.z + Math.cos(active.yaw) * active.speed * safeDt;
+          if (!this._isBlocked(nextX, nextZ, 0.42)) {
             active.x = nextX;
             active.z = nextZ;
           } else {
@@ -32965,7 +32997,8 @@ body.fast-ui .glass-pill {
             clothingShop.money = v;
             clothingShop._saveState();
             clothingShop._renderBalance();
-          }        }
+          }
+        }
       });
       busJob.spawnBusDepotAndStops(center.x, center.z, lot.rot);
     }
@@ -33964,7 +33997,8 @@ body.fast-ui .glass-pill {
           if (CityLifeOnline && CityLifeOnline.active && !(carSystem && carSystem.activeCar)) {
             if (CityLifeOnline.passengerVehicleId) { CityLifeOnline.exitRemoteVehicle(false); return; }
             CityLifeOnline.handleVehicleInteract().then(joined=>{ if (!joined) toggleCar(); }).catch(err=>{ console.warn(err); toggleCar(); });
-          } else toggleCar();        }
+          } else toggleCar();
+        }
         if (code === 'Escape' && speakerMusic && speakerMusic.isOpen) { speakerMusic.close(); return; }
         if (code === 'Escape' && backpackSystem && backpackSystem.isOpen) { backpackSystem.close(); return; }
         if (code === 'Escape' && backpackSystem && backpackSystem.isBinocularViewActive()) { backpackSystem.unequip(); return; }
@@ -34963,7 +34997,8 @@ body.fast-ui .glass-pill {
       const worldToMap = (wx, wz) => {
         const dx = (wx - _mmSmooth.x) * scale;
         const dz = (wz - _mmSmooth.z) * scale;
-        return {          x: cx + dx * cosR - dz * sinR,
+        return {
+          x: cx + dx * cosR - dz * sinR,
           y: cy + dx * sinR + dz * cosR
         };
       };
@@ -35962,7 +35997,8 @@ class CarSpeedometerUI {
       this.el.classList.remove('visible');
       this.el.setAttribute('aria-hidden', 'true');
       this.displaySpeed = 0;
-      if (this.arcEl) this.arcEl.style.strokeDashoffset = String(this.arcLength);      return;
+      if (this.arcEl) this.arcEl.style.strokeDashoffset = String(this.arcLength);
+      return;
     }
     this.el.classList.add('visible');
     this.el.setAttribute('aria-hidden', 'false');
@@ -36961,7 +36997,8 @@ class ClothingShopSystem {
     this.leftDoor=makeLeaf();this.leftDoor.position.set(-.7,1.72,4.8);this.rightDoor=makeLeaf();this.rightDoor.position.set(.7,1.72,4.8);group.add(this.leftDoor,this.rightDoor);
     const signTex=this._createSignTexture('URBAN STYLE');
     const sign=new THREE.Mesh(new THREE.BoxGeometry(5.6,1.25,.22),new THREE.MeshStandardMaterial({map:signTex,emissive:0x38bdf8,emissiveMap:signTex,emissiveIntensity:.6}));sign.position.set(0,4.55,5.12);group.add(sign);
-    const light=new THREE.PointLight(0xfff4e0,1.5,16,1.5);light.position.set(0,4.6,0);group.add(light);    [-2.5,2.5].forEach(lx=>{const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.2,.08,.7),new THREE.MeshBasicMaterial({color:0xfffbeb}));lamp.position.set(lx,5.38,0);group.add(lamp)});
+    const light=new THREE.PointLight(0xfff4e0,1.5,16,1.5);light.position.set(0,4.6,0);group.add(light);
+    [-2.5,2.5].forEach(lx=>{const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.2,.08,.7),new THREE.MeshBasicMaterial({color:0xfffbeb}));lamp.position.set(lx,5.38,0);group.add(lamp)});
     const entryMat=new THREE.Mesh(new THREE.BoxGeometry(2.6,.02,1.3),new THREE.MeshStandardMaterial({color:0x1e293b,roughness:.95}));entryMat.position.set(0,.05,3.8);group.add(entryMat);
     this._buildClothingRack(group,-4.5,1.2,Math.PI/2,[0xdc2626,0x1e293b,0xf1f5f9,0x2563eb,0x10b981,0xd97706]);this._addLocalCollider(-4.5,1.2,.8,2.8);
     this._buildClothingRack(group,-4.5,-2.2,Math.PI/2,[0x1d4ed8,0x18181b,0xd6b88c,0x3f6212,0x475569,0x0ea5e9]);this._addLocalCollider(-4.5,-2.2,.8,2.8);
@@ -37960,7 +37997,8 @@ class CarDealershipSystem {
           rotZ: 0,
           respawnTimer: 0,
           nudgeCooldown: 0
-        };        this.poles.push(entry);
+        };
+        this.poles.push(entry);
         return entry;
       }
 
@@ -38959,7 +38997,8 @@ class CarDealershipSystem {
                   npc.vx = (dx / len) * Math.min(10, speed * 0.45 + 1.5);
                   npc.vz = (dz / len) * Math.min(10, speed * 0.45 + 1.5);
                   npc.vy = Math.min(4.0, 1.4 + speed * 0.12);
-                  npc.rxVel = (Math.random() - 0.5) * 4;                  npc.rzVel = (Math.random() - 0.5) * 4;
+                  npc.rxVel = (Math.random() - 0.5) * 4;
+                  npc.rzVel = (Math.random() - 0.5) * 4;
                   npc.nudgeCooldown = 0.55;
                   this._burstParticles(pos.x, pos.y, pos.z, dx / len, dz / len, speed * 0.5);
                   break;
@@ -39958,7 +39997,8 @@ class YandexDeliverySystem {
           const bx = -1.32 + k * 0.66;
           const bh = 0.36 + ((k + lvl) % 3) * 0.09;
           const bw = 0.44 + ((k + lvl) % 2) * 0.08;
-          const box = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.48), (k + lvl) % 2 === 0 ? kraftMat : kraftDark);          box.position.set(bx, py + 0.03 + bh * 0.5, 0);
+          const box = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.48), (k + lvl) % 2 === 0 ? kraftMat : kraftDark);
+          box.position.set(bx, py + 0.03 + bh * 0.5, 0);
           rack.add(box);
           const tape = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.02, 0.06, 0.1), tapeMat);
           tape.position.set(bx, py + 0.03 + bh - 0.03, 0);
@@ -40957,7 +40997,8 @@ let deliveryJob = null;
         this.idleTimer = 99;
         if (Math.abs(this.camera.fov - this.baseFov) > 0.1) {
           this.camera.fov = this.baseFov;
-          this.camera.updateProjectionMatrix();        }
+          this.camera.updateProjectionMatrix();
+        }
       }
 
       // Вызывать СТРОГО ПОСЛЕ carSystem.update(...) / passengerTransit.update(...)
@@ -41956,7 +41997,8 @@ let deliveryJob = null;
 
 <button type="button" id="bus-toggle-hint"><kbd>B</kbd> Начать смену водителя автобуса</button>
 <div id="bus-prompt"><kbd>H</kbd> Открыть двери автобуса</div>
-<div id="bus-ui" aria-hidden="true">  <div class="bus-modal-header">
+<div id="bus-ui" aria-hidden="true">
+  <div class="bus-modal-header">
     <div class="bus-modal-brand">🚌 АВТОБУСНЫЙ ПАРК • №12</div>
     <div class="bus-modal-badge" id="bus-modal-badge">Не на смене</div>
   </div>
