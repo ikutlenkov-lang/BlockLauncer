@@ -2366,13 +2366,17 @@ async function blockDirectHandleSignal(payload){
  }
 }
 async function blockDirectToggleMic(){
- if(!blockDirectLocalStream)return;
- blockDirectMuted=!blockDirectMuted;blockDirectLocalStream.getAudioTracks().forEach(track=>track.enabled=!blockDirectMuted);
- $('blockDirectMic').classList.toggle('is-off',blockDirectMuted);$('blockDirectMic').querySelector('small').textContent=blockDirectMuted?'Включить микрофон':'Выключить микрофон';
- await blockDirectSignal('mic',{enabled:!blockDirectMuted}).catch(()=>{});
+ if(!blockDirectLocalStream){toast('Микрофон ещё подключается. Подожди пару секунд.');return}
+ const tracks=blockDirectLocalStream.getAudioTracks();
+ if(!tracks.length){toast('Аудиодорожка микрофона не найдена.');return}
+ blockDirectMuted=!blockDirectMuted;
+ tracks.forEach(track=>{track.enabled=!blockDirectMuted});
+ const button=$('blockDirectMic');
+ if(button){button.classList.toggle('is-off',blockDirectMuted);const label=button.querySelector('small');if(label)label.textContent=blockDirectMuted?'Включить микрофон':'Выключить микрофон';const icon=button.querySelector('span');if(icon)icon.textContent=blockDirectMuted?'🔇':'🎙️'}
+ blockDirectSignal('mic',{enabled:!blockDirectMuted}).catch(err=>console.warn('[BLOCK mic signal]',err));
 }
 async function blockDirectToggleCamera(){
- if(!blockDirectPC||!blockDirectVideoSender)return;
+ if(!blockDirectPC||!blockDirectVideoSender){toast('Подожди, пока звонок подключится.');return}
  try{
   if(!blockDirectCameraOn){
    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Браузер не поддерживает камеру.');
@@ -2389,7 +2393,10 @@ async function blockDirectToggleCamera(){
  }catch(err){toast('Не удалось переключить камеру: '+(err.message||err))}
 }
 async function blockDirectEndCall(notify){
- if(notify&&blockDirectCallChannel&&blockDirectOther&&blockDirectCallId)await blockDirectSignal('hangup',{}).catch(()=>{});
+ // Never wait for network signaling before releasing local media and closing the UI.
+ if(notify&&blockDirectCallChannel&&blockDirectOther&&blockDirectCallId){
+  blockDirectSignal('hangup',{}).catch(err=>console.warn('[BLOCK hangup signal]',err));
+ }
  if(blockDirectRingingTimer){clearTimeout(blockDirectRingingTimer);blockDirectRingingTimer=null}
  if(blockDirectClock){clearInterval(blockDirectClock);blockDirectClock=null}
  if(blockDirectPC){blockDirectPC.ontrack=null;blockDirectPC.close();blockDirectPC=null}
@@ -2489,7 +2496,6 @@ authMode();boot();
 
 /* BLOCK compact phone layout: denser screens, smaller cards and call controls */
 @media(max-width:600px){
- html,body{overflow:hidden}
  .topbar{height:54px!important;padding:0 11px!important}
  .brand-mark{width:32px!important;height:32px!important}
  .content{padding:10px!important}
