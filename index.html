@@ -2462,29 +2462,6 @@ authMode();boot();
    return;
   }
   shell.style.display='none';nav.style.display='';
-   pages.style.display='';pages.dataset.section='calls';pages.classList.add('active');
-   document.body.dataset.blockSection='calls';
-   resetPageSections();
-   pages.querySelectorAll(':scope > section').forEach(section=>{section.style.display=section===callsPanel?'block':'none'});
-   if(settings)settings.classList.add('hidden');
-   if(sidebar)sidebar.classList.add('hidden');
-   if(callsPanel)callsPanel.classList.remove('hidden');
-   // Prefer the direct contacts loader; fall back to the established Calls entry point.
-   const callsEntry=typeof window.blockDirectOpen==='function'?window.blockDirectOpen:
-    (typeof window.blockOpenCalls==='function'?window.blockOpenCalls:null);
-   if(callsEntry){
-    Promise.resolve().then(()=>callsEntry()).catch(err=>{
-     console.error('[BLOCK Calls route]',err);
-     const list=document.getElementById('blockDirectPeople');
-     if(list)list.innerHTML='<div class="block-direct-empty">Ошибка запуска Calls: '+String(err?.message||err)+'</div>';
-    });
-   }else{
-    const list=document.getElementById('blockDirectPeople');
-    if(list)list.innerHTML='<div class="block-direct-empty">Модуль Calls не инициализировался. Проверь загрузку основного скрипта BLOCK.</div>';
-   }
-   return;
-  }
-  shell.style.display='none';nav.style.display='';
   pages.style.display='';pages.dataset.section=tab;pages.classList.add('active');
   document.body.dataset.blockSection=tab;
   resetPageSections();
