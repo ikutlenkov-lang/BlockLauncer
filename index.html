@@ -2128,6 +2128,9 @@ let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockD
 let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
 let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
 let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null;
+ // Export the direct-call entry point immediately after its state is initialized.
+ // The global navigation script runs later and can call it without waiting for legacy room code.
+ window.blockDirectOpen=blockDirectOpen;
 function blockDirectAvatarMarkup(user){const name=String(user?.username||'B');return user?.avatar_url?'<img alt="" src="'+esc(user.avatar_url)+'">':esc(name.slice(0,1).toUpperCase())}
 function blockDirectTopic(a,b,id){const ids=[String(a),String(b)].sort();return 'block-direct-call:'+ids[0]+':'+ids[1]+':'+String(id)}
 function blockDirectStatus(message){const el=$('blockDirectCallStatus');if(el)el.textContent=message||''}
@@ -2404,7 +2407,6 @@ $('blockDirectBack')?.addEventListener('click',()=>{if(blockDirectPC)return;$('b
 $('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDirectCamera')?.addEventListener('click',blockDirectToggleCamera);
 $('blockDirectHangup')?.addEventListener('click',()=>blockDirectEndCall(true));
 $('blockDirectAccept')?.addEventListener('click',blockDirectAcceptIncoming);$('blockDirectReject')?.addEventListener('click',blockDirectRejectIncoming);
-window.blockDirectOpen=blockDirectOpen;
 window.blockDirectDispose=()=>blockDirectEndCall(true);
 window.blockDirectLogout=async()=>{if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null;blockDirectInboxUser=null}await blockDirectEndCall(false)};
 
@@ -2569,11 +2571,18 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
    if(settings)settings.classList.add('hidden');
    if(sidebar)sidebar.classList.add('hidden');
    if(callsPanel)callsPanel.classList.remove('hidden');
-   // Open Calls directly. Do not route through Messenger's show()/auth-screen switch.
-   if(typeof window.blockDirectOpen==='function')window.blockDirectOpen().catch(err=>console.error('[BLOCK Calls route]',err));
-   else if(callsPanel){
+   // Prefer the direct contacts loader; fall back to the established Calls entry point.
+   const callsEntry=typeof window.blockDirectOpen==='function'?window.blockDirectOpen:
+    (typeof window.blockOpenCalls==='function'?window.blockOpenCalls:null);
+   if(callsEntry){
+    Promise.resolve().then(()=>callsEntry()).catch(err=>{
+     console.error('[BLOCK Calls route]',err);
+     const list=document.getElementById('blockDirectPeople');
+     if(list)list.innerHTML='<div class="block-direct-empty">Ошибка запуска Calls: '+String(err?.message||err)+'</div>';
+    });
+   }else{
     const list=document.getElementById('blockDirectPeople');
-    if(list)list.innerHTML='<div class="block-direct-empty">Не удалось запустить модуль Calls. Обнови страницу.</div>';
+    if(list)list.innerHTML='<div class="block-direct-empty">Модуль Calls не инициализировался. Проверь загрузку основного скрипта BLOCK.</div>';
    }
    return;
   }
