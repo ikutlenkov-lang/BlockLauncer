@@ -2422,51 +2422,43 @@ window.blockDirectLogout=async()=>{if(blockDirectInbox){try{await db.removeChann
 
 
 
-/* BLOCK CALL CONTROLS: bind directly when the call UI is inserted.
-   The call markup is below the main script, so a MutationObserver is required. */
-function blockBindCallControls(root=document){
- const handlers={
-  blockDirectMic:()=>blockDirectToggleMic(),
-  blockDirectCamera:()=>blockDirectToggleCamera(),
-  blockDirectHangup:()=>blockDirectEndCall(true),
-  blockDirectAccept:()=>blockDirectAcceptIncoming(),
-  blockDirectReject:()=>blockDirectRejectIncoming(),
-  blockDirectRefresh:()=>blockDirectOpen(),
-  callCreateBtn:()=>blockCallCreateRoom(),
-  callJoinBtn:()=>blockCallJoinRoom(),
-  callMicBtn:()=>blockCallToggleMic(),
-  callCameraBtn:()=>blockCallToggleCamera(),
-  callLeaveBtn:()=>blockCallLeave(true),
-  callCloseRoomBtn:()=>blockCallLeave(true),
-  callCopyNameBtn:async()=>{
-   if(!blockCallRoom)return;
-   try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}
-   catch{toast('Название комнаты: '+blockCallRoom.room_name)}
-  }
- };
- const nodes=[];
- if(root.nodeType===1&&root.matches?.('button[id]'))nodes.push(root);
- root.querySelectorAll?.('button[id]').forEach(node=>nodes.push(node));
- for(const button of nodes){
-  const action=handlers[button.id];
-  if(!action||button.dataset.blockCallBound==='1')continue;
-  button.dataset.blockCallBound='1';
-  button.addEventListener('click',event=>{
-   event.preventDefault();
-   if(button.dataset.blockCallBusy==='1')return;
-   button.dataset.blockCallBusy='1';
-   Promise.resolve().then(action).catch(error=>{
-    console.error('[BLOCK call control]',error);
-    toast(error?.message||'Не удалось выполнить действие.');
-   }).finally(()=>{button.dataset.blockCallBusy='0'});
-  });
+/* BLOCK CALL CONTROLS
+   Use capture-phase delegation because this markup is parsed after this script.
+   This works for controls added later and does not rely on MutationObserver. */
+const blockCallControlActions={
+ blockDirectMic:()=>blockDirectToggleMic(),
+ blockDirectCamera:()=>blockDirectToggleCamera(),
+ blockDirectHangup:()=>blockDirectEndCall(true),
+ blockDirectAccept:()=>blockDirectAcceptIncoming(),
+ blockDirectReject:()=>blockDirectRejectIncoming(),
+ blockDirectRefresh:()=>blockDirectOpen(),
+ callCreateBtn:()=>blockCallCreateRoom(),
+ callJoinBtn:()=>blockCallJoinRoom(),
+ callMicBtn:()=>blockCallToggleMic(),
+ callCameraBtn:()=>blockCallToggleCamera(),
+ callLeaveBtn:()=>blockCallLeave(true),
+ callCloseRoomBtn:()=>blockCallLeave(true),
+ callCopyNameBtn:async()=>{
+  if(!blockCallRoom)return;
+  try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}
+  catch{toast('Название комнаты: '+blockCallRoom.room_name)}
  }
-}
-blockBindCallControls();
-const blockCallControlsObserver=new MutationObserver(records=>{
- for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)blockBindCallControls(node);
-});
-blockCallControlsObserver.observe(document.documentElement,{childList:true,subtree:true});
+};
+window.addEventListener('click',event=>{
+ const target=event.target instanceof Element?event.target:event.target?.parentElement;
+ const button=target?.closest('button[id]');
+ if(!button)return;
+ const action=blockCallControlActions[button.id];
+ if(!action)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if(button.disabled||button.dataset.blockCallBusy==='1')return;
+ button.dataset.blockCallBusy='1';
+ Promise.resolve().then(action).catch(error=>{
+  console.error('[BLOCK call control]',error);
+  toast(error?.message||'Не удалось выполнить действие.');
+ }).finally(()=>{button.dataset.blockCallBusy='0'});
+},true);
 
 authMode();boot();
 })();
