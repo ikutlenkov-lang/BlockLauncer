@@ -2192,8 +2192,16 @@ async function blockDirectLoadPeople(){
  const count=$('blockDirectCount');if(count)count.textContent='Загружаем…';
  try{
   if(!db||!me?.id)throw new Error('Сеанс входа истёк. Выйди и войди в BLOCK заново.');
-  const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username').limit(100);
-  if(error)throw error;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  let result;
+  try{
+   result=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username').limit(100).abortSignal(controller.signal);
+  }catch(fetchError){
+   if(controller.signal.aborted)throw new Error('Supabase не ответил за 12 секунд. Проверь соединение и нажми ↻.');
+   throw fetchError;
+  }finally{clearTimeout(timeout)}
+  const {data,error}=result;if(error)throw error;
   blockDirectPeopleCache=Array.isArray(data)?data:[];
   blockDirectRenderPeople();
   return blockDirectPeopleCache.length;
