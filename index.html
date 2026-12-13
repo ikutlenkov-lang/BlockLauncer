@@ -2119,11 +2119,11 @@ async function blockCallLeave(closeRoom=true){
  $('callMicBtn').classList.remove('is-off');$('callMicBtn').querySelector('span').textContent='🎙️';$('callMicBtn').querySelector('small').textContent='Выключить микрофон';
  $('callCameraBtn').classList.remove('is-off');$('callCameraBtn').querySelector('small').textContent='Включить камеру';blockCallLeaving=false;
 }
-$('callCreateBtn').addEventListener('click',blockCallCreateRoom);$('callJoinBtn').addEventListener('click',blockCallJoinRoom);
-$('callCreateName').addEventListener('keydown',e=>{if(e.key==='Enter')blockCallCreateRoom()});$('callJoinName').addEventListener('keydown',e=>{if(e.key==='Enter')blockCallJoinRoom()});
-$('callMicBtn').addEventListener('click',blockCallToggleMic);$('callCameraBtn').addEventListener('click',blockCallToggleCamera);
-$('callLeaveBtn').addEventListener('click',()=>blockCallLeave(true));$('callCloseRoomBtn').addEventListener('click',()=>blockCallLeave(true));
-$('callCopyNameBtn').addEventListener('click',async()=>{if(!blockCallRoom)return;try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}catch{toast('Название комнаты: '+blockCallRoom.room_name)}});
+$('callCreateBtn')?.addEventListener('click',blockCallCreateRoom);$('callJoinBtn')?.addEventListener('click',blockCallJoinRoom);
+$('callCreateName')?.addEventListener('keydown',e=>{if(e.key==='Enter')blockCallCreateRoom()});$('callJoinName')?.addEventListener('keydown',e=>{if(e.key==='Enter')blockCallJoinRoom()});
+$('callMicBtn')?.addEventListener('click',blockCallToggleMic);$('callCameraBtn')?.addEventListener('click',blockCallToggleCamera);
+$('callLeaveBtn')?.addEventListener('click',()=>blockCallLeave(true));$('callCloseRoomBtn')?.addEventListener('click',()=>blockCallLeave(true));
+$('callCopyNameBtn')?.addEventListener('click',async()=>{if(!blockCallRoom)return;try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}catch{toast('Название комнаты: '+blockCallRoom.room_name)}});
 window.blockOpenCalls=()=>openCallsScreen();
 window.blockOpenMessenger=()=>{leaveCallsRoute();show(me?'chatScreen':'authScreen')};
 window.blockLeaveCall=()=>{leaveCallsRoute();if(blockCallRoom)blockCallLeave(true)};
