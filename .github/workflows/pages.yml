@@ -24,17 +24,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build website and Android bridge
+        run: npm run build:web
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
-
-      # The Pages artifact can take a moment to become visible to deploy-pages.
-      - name: Wait for artifact metadata
-        run: sleep 8
+          path: www
 
       - name: Deploy
         id: deployment
