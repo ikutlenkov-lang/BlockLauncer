@@ -2470,6 +2470,7 @@ const blockCallControlActions={
 };
 // Export the real closures; final DOM-ready binder attaches handlers directly to the actual buttons.
 window.__blockCallControlActions=blockCallControlActions;
+window.__blockDirectRenderPeople=()=>blockDirectRenderPeople();
 
 authMode();boot();
 })();
@@ -3473,7 +3474,7 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
  const search=document.getElementById('blockDirectSearch');
  if(search&&search.dataset.blockCallDirectBound!=='1'){
   search.dataset.blockCallDirectBound='1';
-  search.addEventListener('input',()=>{if(typeof window.blockDirectRenderPeople==='function')window.blockDirectRenderPeople()});
+  search.addEventListener('input',()=>{if(typeof window.__blockDirectRenderPeople==='function')window.__blockDirectRenderPeople()});
  }
 })();
 </script>
