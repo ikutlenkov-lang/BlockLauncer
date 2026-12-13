@@ -3205,6 +3205,30 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
 })();
 </script>
 
+<div class="block-direct-stage hidden" id="blockDirectStage">
+   <div class="block-direct-stage-top"><span class="block-direct-secure">🔒 BLOCK · ЛИЧНЫЙ ЗВОНОК</span></div>
+   <div class="block-direct-person-stage">
+    <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
+    <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
+    <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
+    <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
+    <div class="block-direct-call-status" id="blockDirectCallStatus">Вызов…</div>
+    <div class="block-direct-call-time" id="blockDirectCallTime">00:00</div>
+   </div>
+   <div class="block-direct-controls">
+    <button type="button" class="block-direct-control" id="blockDirectMic"><span>🎙️</span><small>Выключить микрофон</small></button>
+    <button type="button" class="block-direct-control" id="blockDirectCamera"><span>📷</span><small>Включить камеру</small></button>
+    <button type="button" class="block-direct-control block-direct-hangup" id="blockDirectHangup"><span>☎</span><small>Завершить</small></button>
+   </div>
+  </div>
+<div class="block-direct-incoming hidden" id="blockDirectIncoming" role="dialog" aria-modal="true" aria-labelledby="blockDirectIncomingTitle">
+   <div class="block-direct-incoming-card">
+    <div class="block-direct-incoming-kicker">ВХОДЯЩИЙ ЗВОНОК</div>
+    <div class="block-direct-incoming-avatar" id="blockDirectIncomingAvatar">B</div>
+    <h2 id="blockDirectIncomingTitle">Тебе звонят</h2><p id="blockDirectIncomingText">Пользователь BLOCK</p>
+    <div class="block-direct-incoming-actions"><button type="button" id="blockDirectReject" class="block-direct-reject">Отклонить</button><button type="button" id="blockDirectAccept" class="block-direct-accept">Принять</button></div>
+   </div>
+  </div>
 <script id="block-calls-direct-button-binding">
 (function(){
  const handlers=window.__blockCallControlActions||{};
@@ -3245,30 +3269,8 @@ body.block-calls-in-call .block-direct-controls{position:relative!important;z-in
 body.block-calls-in-call .block-direct-control,
 body.block-calls-in-call .block-direct-back{position:relative!important;z-index:10021!important;pointer-events:auto!important;touch-action:manipulation!important}
 </style>
-<div class="block-direct-stage hidden" id="blockDirectStage">
-   <div class="block-direct-stage-top"><span class="block-direct-secure">🔒 BLOCK · ЛИЧНЫЙ ЗВОНОК</span></div>
-   <div class="block-direct-person-stage">
-    <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
-    <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
-    <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
-    <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
-    <div class="block-direct-call-status" id="blockDirectCallStatus">Вызов…</div>
-    <div class="block-direct-call-time" id="blockDirectCallTime">00:00</div>
-   </div>
-   <div class="block-direct-controls">
-    <button type="button" class="block-direct-control" id="blockDirectMic"><span>🎙️</span><small>Выключить микрофон</small></button>
-    <button type="button" class="block-direct-control" id="blockDirectCamera"><span>📷</span><small>Включить камеру</small></button>
-    <button type="button" class="block-direct-control block-direct-hangup" id="blockDirectHangup"><span>☎</span><small>Завершить</small></button>
-   </div>
-  </div>
-<div class="block-direct-incoming hidden" id="blockDirectIncoming" role="dialog" aria-modal="true" aria-labelledby="blockDirectIncomingTitle">
-   <div class="block-direct-incoming-card">
-    <div class="block-direct-incoming-kicker">ВХОДЯЩИЙ ЗВОНОК</div>
-    <div class="block-direct-incoming-avatar" id="blockDirectIncomingAvatar">B</div>
-    <h2 id="blockDirectIncomingTitle">Тебе звонят</h2><p id="blockDirectIncomingText">Пользователь BLOCK</p>
-    <div class="block-direct-incoming-actions"><button type="button" id="blockDirectReject" class="block-direct-reject">Отклонить</button><button type="button" id="blockDirectAccept" class="block-direct-accept">Принять</button></div>
-   </div>
-  </div>
+
+
 <style id="block-messenger-call-overlay-style">
 /* BLOCK in-chat one-to-one calling overlay */
 .block-direct-stage{position:fixed!important;inset:0!important;z-index:2000!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important}
