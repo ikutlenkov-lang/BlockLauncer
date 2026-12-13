@@ -2405,8 +2405,11 @@ async function blockDirectEndCall(notify){
  blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectCallRole=null;blockDirectCallStartedAt=0;
  $('blockDirectLocalVideo').srcObject=null;$('blockDirectRemoteVideo').srcObject=null;$('blockDirectRemoteVideo').style.display='none';$('blockDirectAvatar').style.display='grid';
  $('blockDirectLocalPreview').classList.add('hidden');
- if(blockDirectCallChannel){try{await db.removeChannel(blockDirectCallChannel)}catch{}blockDirectCallChannel=null}
- blockDirectOther=null;blockDirectCallId=null;blockDirectCallBusy=false;$('blockDirectStage').classList.add('hidden');$('blockDirectListView').classList.remove('hidden');
+ const channelToRemove=blockDirectCallChannel;blockDirectCallChannel=null;
+ if(channelToRemove&&db){Promise.resolve().then(()=>db.removeChannel(channelToRemove)).catch(err=>console.warn('[BLOCK call channel cleanup]',err))}
+ blockDirectOther=null;blockDirectCallId=null;blockDirectCallBusy=false;
+ const stage=$('blockDirectStage'),listView=$('blockDirectListView');
+ if(stage)stage.classList.add('hidden');if(listView)listView.classList.remove('hidden');
  if(blockDirectIncomingData){$('blockDirectIncoming').classList.add('hidden');blockDirectIncomingData=null}
 }
 $('blockDirectRefresh')?.addEventListener('click',blockDirectOpen);$('blockDirectSearch')?.addEventListener('input',blockDirectRenderPeople);
