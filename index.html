@@ -757,6 +757,26 @@ const SUPABASE_URL='https://bohnivogyrohzbawyxpe.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
 const $=id=>document.getElementById(id), KEY='block_supabase_session_v1', FRIEND='block_friend_v1', ACTIVE_CHAT='block_active_chat_v1';
 let db=null,me=null,friend=null,channel=null,presenceChannel=null,callChannel=null,registerMode=false,historyIds=new Set(),lastHistoryAt=null,sending=false,pollTimer=null,scheduledTimer=null,typingStopTimer=null,typingHideTimer=null,lastTypingSent=0,pc=null,localStream=null,activeCallId=null,incomingCallId=null,pendingIce=[],callBusy=false,callChannelReady=Promise.resolve(),voiceRecorder=null,voiceChunks=[],voiceBlob=null,voicePreviewUrl=null,voiceTimer=null,voiceStartedAt=0,voiceDuration=0,discardVoiceRecording=false;
+/* Publish the call controls immediately after the call-state variables are initialized.
+   Do not wait for the rest of the Messenger boot code: a later UI initialization error
+   must not leave the phone button without its call handler. */
+const blockCallControlActions={
+ friendCallBtn:async()=>{
+  if(!me||!db)throw new Error('Сначала войди в BLOCK, чтобы звонить.');
+  if(!friend||isFavoritesChat())throw new Error('Открой личный чат с другом, чтобы позвонить.');
+  if(blockDirectCallBusy||blockDirectPC)throw new Error('Сначала заверши текущий звонок.');
+  return blockDirectStartCall(friend);
+ },
+ blockDirectMic:()=>blockDirectToggleMic(),
+ blockDirectCamera:()=>blockDirectToggleCamera(),
+ blockDirectHangup:()=>blockDirectEndCall(true),
+ blockDirectAccept:()=>blockDirectAcceptIncoming(),
+ blockDirectReject:()=>blockDirectRejectIncoming()
+};
+window.__blockCallControlActions=blockCallControlActions;
+window.blockDirectCallFriend=blockCallControlActions.friendCallBtn;
+window.__blockCallsHandlersReady=true;
+
 async function ensureSupabaseClient(){
  if(db)return db;
  let sdk=window.supabase;
@@ -2392,20 +2412,6 @@ window.blockDirectLogout=async()=>{if(blockDirectInboxPollTimer){clearInterval(b
 
 
 
-/* BLOCK CALL CONTROLS
-   Use capture-phase delegation because this markup is parsed after this script.
-   This works for controls added later and does not rely on MutationObserver. */
-const blockCallControlActions={
- blockDirectMic:()=>blockDirectToggleMic(),
- blockDirectCamera:()=>blockDirectToggleCamera(),
- blockDirectHangup:()=>blockDirectEndCall(true),
- blockDirectAccept:()=>blockDirectAcceptIncoming(),
- blockDirectReject:()=>blockDirectRejectIncoming()
-};
-// Export the real closures; final DOM-ready binder attaches handlers directly to the actual buttons.
-window.blockDirectCallFriend=async()=>{if(!me||!db){toast('Сначала войди в BLOCK, чтобы звонить.');return}if(!friend||isFavoritesChat()){toast('Открой личный чат с другом, чтобы позвонить.');return}if(blockDirectCallBusy||blockDirectPC){toast('Сначала заверши текущий звонок.');return}return blockDirectStartCall(friend)};
-blockCallControlActions.friendCallBtn=()=>window.blockDirectCallFriend?.();
-window.__blockCallControlActions=blockCallControlActions;
 authMode();boot();
 })();
 </script>
