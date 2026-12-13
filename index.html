@@ -747,7 +747,8 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <div class="attachment-sheet hidden" id="attachmentSheet" aria-label="Что отправить"><div class="attachment-sheet-head"><strong>Что отправить?</strong><button type="button" id="closeAttachmentSheet" aria-label="Закрыть">×</button></div><div class="attachment-actions"><button type="button" data-attach-kind="poll" id="groupPollMenuItem" class="hidden"><span>📊</span><b>Опрос</b></button><button type="button" data-attach-kind="photo"><span>▧</span><b>Фото</b></button><button type="button" data-attach-kind="video"><span>▶</span><b>Видео</b></button><button type="button" data-attach-kind="file"><span>📎</span><b>Файл</b></button></div></div><div class="attachment-preview hidden" id="attachmentPreview"><div class="attachment-preview-head"><strong id="attachmentPreviewTitle">Вложения</strong><button type="button" id="clearAttachmentSelection">Очистить</button></div><div class="attachment-preview-list" id="attachmentPreviewList"></div><div class="attachment-preview-footer"><span id="attachmentPreviewInfo">0 файлов</span><button type="button" id="sendAttachmentsBtn">Отправить</button></div></div><script>
 (()=>{'use strict';
-let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectSeenInvites=new Set(),blockDirectInboxPollTimer=null,blockDirectInboxPollBusy=false,blockDirectCallChannel=null;
+let blockDirectInboxUser=null,blockDirectSeenInvites=new Set(),blockDirectInboxPollTimer=null,blockDirectInboxPollBusy=false;
+let blockDirectSignalPollTimer=null,blockDirectSignalPollBusy=false,blockDirectSeenSignals=new Set();
 let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
 let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
 let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
@@ -2150,7 +2151,7 @@ async function blockDirectPollInbox(){
  if(!db||!me?.id||blockDirectInboxPollBusy)return;
  const uid=String(me.id);blockDirectInboxPollBusy=true;
  try{
-  const cutoff=new Date(Date.now()-50000).toISOString();
+  const cutoff=new Date(Date.now()-60000).toISOString();
   const {data,error}=await db.from('call_push_events')
    .select('id,sender_id,receiver_id,call_id,caller_name,created_at')
    .eq('receiver_id',uid).gte('created_at',cutoff)
@@ -2167,44 +2168,79 @@ function blockDirectStartInboxPolling(){
  void blockDirectPollInbox();
  blockDirectInboxPollTimer=setInterval(()=>{
   if(document.visibilityState==='visible'&&!document.hidden)void blockDirectPollInbox();
- },2000);
+ },1500);
 }
 async function blockDirectSetupInbox(){
  if(!db||!me?.id)return;
  const uid=String(me.id);
- if(blockDirectInbox&&blockDirectInboxUser===uid){blockDirectStartInboxPolling();return}
- if(blockDirectInboxPromise)return blockDirectInboxPromise;
- blockDirectInboxPromise=(async()=>{
-  if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null}
-  blockDirectInboxUser=uid;
-  const channel=db.channel('block-direct-inbox-'+uid);
-  channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'call_push_events',filter:'receiver_id=eq.'+uid},({new:row})=>blockDirectHandleInvite(row).catch(err=>console.warn('[BLOCK incoming call]',err)));
-  blockDirectInbox=channel;
-  try{await blockDirectSubscribe(channel,'входящего канала звонков')}
-  catch(err){
-   blockDirectInbox=null;blockDirectInboxUser=null;
-   try{await db.removeChannel(channel)}catch(cleanupError){console.warn('[BLOCK inbox cleanup]',cleanupError)}
-   console.warn('[BLOCK inbox realtime unavailable; polling fallback enabled]',err?.message||err);
+ if(blockDirectInboxUser!==uid){blockDirectSeenInvites.clear();blockDirectInboxUser=uid}
+ // Incoming invitations are fetched through PostgREST; direct calls no longer depend on Realtime.
+ blockDirectStartInboxPolling();
+ await blockDirectPollInbox();
+}
+async function blockDirectSendSignalTo(user,callId,type,data){
+ if(!db||!me?.id||!user?.id||!callId)throw new Error('Не удалось подготовить сигнал звонка: нет данных собеседника.');
+ const {error}=await db.from('call_signals').insert({
+  call_id:String(callId),
+  sender_id:String(me.id),
+  receiver_id:String(user.id),
+  signal_type:String(type),
+  payload:data||{}
+ });
+ if(error)throw error;
+}
+function blockDirectStartSignalPolling(){
+ if(blockDirectSignalPollTimer)return;
+ void blockDirectPollSignals();
+ blockDirectSignalPollTimer=setInterval(()=>{
+  if(document.visibilityState==='visible'&&!document.hidden)void blockDirectPollSignals();
+ },800);
+}
+async function blockDirectPollSignals(){
+ if(!db||!me?.id||!blockDirectOther||!blockDirectCallId||blockDirectSignalPollBusy)return;
+ const uid=String(me.id),callId=String(blockDirectCallId),peerId=String(blockDirectOther.id);
+ blockDirectSignalPollBusy=true;
+ try{
+  const {data,error}=await db.from('call_signals')
+   .select('id,sender_id,receiver_id,call_id,signal_type,payload,created_at')
+   .eq('receiver_id',uid).eq('call_id',callId)
+   .order('created_at',{ascending:true}).limit(100);
+  if(error)throw error;
+  for(const row of (data||[])){
+   const signalId=String(row.id);
+   if(blockDirectSeenSignals.has(signalId))continue;
+   if(String(row.sender_id)!==peerId||String(row.receiver_id)!==uid||String(row.call_id)!==callId)continue;
+   const packet={
+    from:String(row.sender_id),
+    to:String(row.receiver_id),
+    callId:String(row.call_id),
+    type:String(row.signal_type),
+    data:row.payload||{}
+   };
+   await blockDirectHandleSignal(packet);
+   blockDirectSeenSignals.add(signalId);
+   if(blockDirectSeenSignals.size>250)blockDirectSeenSignals.delete(blockDirectSeenSignals.values().next().value);
+   // The recipient alone may delete a signal after processing it.
+   const {error:deleteError}=await db.from('call_signals').delete().eq('id',row.id);
+   if(deleteError)console.warn('[BLOCK call signal cleanup]',deleteError);
   }
-  blockDirectStartInboxPolling();
-  await blockDirectPollInbox();
- })();
- try{await blockDirectInboxPromise}finally{blockDirectInboxPromise=null}
+ }catch(err){
+  console.warn('[BLOCK call signal polling]',err);
+  if(blockDirectCallId===callId)blockDirectStatus('Проблема получения сигнала: '+String(err?.message||err).slice(0,120));
+ }finally{blockDirectSignalPollBusy=false}
 }
 async function blockDirectOpenCallChannel(user,callId){
- if(blockDirectCallChannel){try{await db.removeChannel(blockDirectCallChannel)}catch{}blockDirectCallChannel=null}
- blockDirectOther=user;blockDirectCallId=String(callId);
- const channel=db.channel(blockDirectTopic(me.id,user.id,callId),{config:{private:true}});
- channel.on('broadcast',{event:'signal'},({payload})=>blockDirectHandleSignal(payload).catch(err=>console.warn('[BLOCK call signal]',err)));
- blockDirectCallChannel=channel;
- await blockDirectSubscribe(channel,'канала звонка');
+ blockDirectOther=user;
+ blockDirectCallId=String(callId);
+ blockDirectSeenSignals.clear();
+ blockDirectStartSignalPolling();
+ await blockDirectPollSignals();
 }
 async function blockDirectSignal(type,data){
- if(!blockDirectCallChannel||!blockDirectOther||!blockDirectCallId)return;
- const result=await blockDirectCallChannel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(blockDirectOther.id),callId:blockDirectCallId,type:type,data:data||{}}});
- if(result!=='ok')throw new Error('Не удалось передать сигнал звонка.');
+ if(!blockDirectOther||!blockDirectCallId)return;
+ return blockDirectSendSignalTo(blockDirectOther,blockDirectCallId,type,data);
 }
-function blockDirectShowStage(user,status){
+function blockDirectShowStagefunction blockDirectShowStage(user,status){
  document.body.classList.add('block-calls-in-call');
  $('blockDirectStage').classList.remove('hidden');
  $('blockDirectAvatar').innerHTML=blockDirectAvatarMarkup(user);$('blockDirectAvatar').style.display='grid';
@@ -2237,7 +2273,7 @@ async function blockDirectCreatePeer(){
  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  blockDirectPC=pc;blockDirectPendingIce=[];blockDirectVideoSender=pc.addTransceiver('video',{direction:'sendrecv'}).sender;
  if(blockDirectLocalStream)blockDirectLocalStream.getAudioTracks().forEach(track=>pc.addTrack(track,blockDirectLocalStream));
- pc.onicecandidate=event=>{if(event.candidate&&blockDirectCallChannel)blockDirectSignal('ice',{candidate:event.candidate.toJSON()}).catch(()=>{})};
+ pc.onicecandidate=event=>{if(event.candidate&&blockDirectOther&&blockDirectCallId)blockDirectSignal('ice',{candidate:event.candidate.toJSON()}).catch(err=>console.warn('[BLOCK ICE send]',err))};
  pc.ontrack=event=>{
   if(!blockDirectRemoteStream)blockDirectRemoteStream=new MediaStream();
   if(event.streams?.[0])blockDirectRemoteStream=event.streams[0];
@@ -2270,9 +2306,7 @@ async function blockDirectHandleInvite(payload){
 }
 async function blockDirectRespondBusy(invite){
  const user={id:String(invite.sender_id)},callId=String(invite.call_id);
- const channel=db.channel(blockDirectTopic(me.id,user.id,callId),{config:{private:true}});
- try{await blockDirectSubscribe(channel,'канала отклонения звонка');await channel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(user.id),callId:callId,type:'busy',data:{}}})}
- finally{try{await db.removeChannel(channel)}catch{}}
+ await blockDirectSendSignalTo(user,callId,'busy',{});
 }
 async function blockDirectAcceptIncoming(){
  const info=blockDirectIncomingData;if(!info)return;
@@ -2295,10 +2329,8 @@ async function blockDirectAcceptIncoming(){
 async function blockDirectRejectIncoming(){
  const info=blockDirectIncomingData;if(!info)return;
  blockDirectIncomingData=null;$('blockDirectIncoming').classList.add('hidden');
- const channel=db.channel(blockDirectTopic(me.id,info.user.id,info.payload.callId),{config:{private:true}});
- try{await blockDirectSubscribe(channel,'канала отклонения звонка');await channel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(info.user.id),callId:String(info.payload.callId),type:'reject',data:{}}})}
- catch(err){console.warn('[BLOCK reject call]',err)}
- finally{try{await db.removeChannel(channel)}catch{}}
+ try{await blockDirectSendSignalTo(info.user,info.payload.callId,'reject',{})}
+ catch(err){console.warn('[BLOCK reject call]',err);toast('Не удалось отправить отклонение: '+(err?.message||err))}
 }
 async function blockDirectStartCall(user){
  if(blockDirectCallBusy||blockDirectPC)return;
@@ -2382,13 +2414,14 @@ async function blockDirectToggleCamera(){
  }catch(err){toast('Не удалось переключить камеру: '+(err.message||err))}
 }
 async function blockDirectEndCall(notify){
- // Invalidate any still-running permission/channel setup before releasing local media.
- blockDirectAttempt++;
- document.body.classList.remove('block-calls-in-call');
- // Never wait for network signaling before releasing local media and closing the UI.
- if(notify&&blockDirectCallChannel&&blockDirectOther&&blockDirectCallId){
+ // Send hangup before clearing the active call identifiers.
+ if(notify&&blockDirectOther&&blockDirectCallId){
   blockDirectSignal('hangup',{}).catch(err=>console.warn('[BLOCK hangup signal]',err));
  }
+ blockDirectAttempt++;
+ document.body.classList.remove('block-calls-in-call');
+ if(blockDirectSignalPollTimer){clearInterval(blockDirectSignalPollTimer);blockDirectSignalPollTimer=null}
+ blockDirectSignalPollBusy=false;blockDirectSeenSignals.clear();
  if(blockDirectRingingTimer){clearTimeout(blockDirectRingingTimer);blockDirectRingingTimer=null}
  if(blockDirectClock){clearInterval(blockDirectClock);blockDirectClock=null}
  if(blockDirectPC){blockDirectPC.ontrack=null;blockDirectPC.close();blockDirectPC=null}
@@ -2397,8 +2430,6 @@ async function blockDirectEndCall(notify){
  blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectCallRole=null;blockDirectCallStartedAt=0;
  $('blockDirectLocalVideo').srcObject=null;$('blockDirectRemoteVideo').srcObject=null;$('blockDirectRemoteVideo').style.display='none';$('blockDirectAvatar').style.display='grid';
  $('blockDirectLocalPreview').classList.add('hidden');
- const channelToRemove=blockDirectCallChannel;blockDirectCallChannel=null;
- if(channelToRemove&&db){Promise.resolve().then(()=>db.removeChannel(channelToRemove)).catch(err=>console.warn('[BLOCK call channel cleanup]',err))}
  blockDirectOther=null;blockDirectCallId=null;blockDirectCallBusy=false;
  const stage=$('blockDirectStage');
  if(stage)stage.classList.add('hidden');
@@ -2408,7 +2439,7 @@ $('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDire
 $('blockDirectHangup')?.addEventListener('click',()=>blockDirectEndCall(true));
 $('blockDirectAccept')?.addEventListener('click',blockDirectAcceptIncoming);$('blockDirectReject')?.addEventListener('click',blockDirectRejectIncoming);
 window.blockDirectDispose=()=>blockDirectEndCall(true);
-window.blockDirectLogout=async()=>{if(blockDirectInboxPollTimer){clearInterval(blockDirectInboxPollTimer);blockDirectInboxPollTimer=null}blockDirectInboxPollBusy=false;blockDirectSeenInvites.clear();if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null;blockDirectInboxUser=null}await blockDirectEndCall(false)};
+window.blockDirectLogout=async()=>{if(blockDirectInboxPollTimer){clearInterval(blockDirectInboxPollTimer);blockDirectInboxPollTimer=null}blockDirectInboxPollBusy=false;blockDirectInboxUser=null;blockDirectSeenInvites.clear();await blockDirectEndCall(false)};
 
 
 
