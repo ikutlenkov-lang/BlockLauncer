@@ -2432,6 +2432,11 @@ const blockCallControlActions={
  blockDirectAccept:()=>blockDirectAcceptIncoming(),
  blockDirectReject:()=>blockDirectRejectIncoming(),
  blockDirectRefresh:()=>blockDirectOpen(),
+ blockDirectBack:()=>{
+  if(blockDirectPC)return;
+  $('blockDirectStage')?.classList.add('hidden');
+  $('blockDirectListView')?.classList.remove('hidden');
+ },
  callCreateBtn:()=>blockCallCreateRoom(),
  callJoinBtn:()=>blockCallJoinRoom(),
  callMicBtn:()=>blockCallToggleMic(),
@@ -2465,6 +2470,9 @@ window.addEventListener('click',event=>{
   console.error('[BLOCK call control]',error);
   toast(error?.message||'Не удалось выполнить действие.');
  }).finally(()=>{button.dataset.blockCallBusy='0'});
+},true);
+window.addEventListener('input',event=>{
+ if(event.target?.id==='blockDirectSearch')blockDirectRenderPeople();
 },true);
 
 authMode();boot();
