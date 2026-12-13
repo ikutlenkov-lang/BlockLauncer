@@ -2410,6 +2410,42 @@ $('blockDirectAccept')?.addEventListener('click',blockDirectAcceptIncoming);$('b
 window.blockDirectDispose=()=>blockDirectEndCall(true);
 window.blockDirectLogout=async()=>{if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null;blockDirectInboxUser=null}await blockDirectEndCall(false)};
 
+
+/* BLOCK CALLS: delegated controls.
+   The call UI markup is rendered after this script, so direct addEventListener
+   bindings above can run before the buttons exist. Delegation fixes late DOM. */
+document.addEventListener('click', async event => {
+ const button=event.target.closest('button');
+ if(!button)return;
+ const id=button.id;
+ try{
+  switch(id){
+   case 'blockDirectMic': event.preventDefault();await blockDirectToggleMic();break;
+   case 'blockDirectCamera': event.preventDefault();await blockDirectToggleCamera();break;
+   case 'blockDirectHangup': event.preventDefault();await blockDirectEndCall(true);break;
+   case 'blockDirectAccept': event.preventDefault();await blockDirectAcceptIncoming();break;
+   case 'blockDirectReject': event.preventDefault();await blockDirectRejectIncoming();break;
+   case 'blockDirectRefresh': event.preventDefault();await blockDirectOpen();break;
+   case 'callCreateBtn': event.preventDefault();await blockCallCreateRoom();break;
+   case 'callJoinBtn': event.preventDefault();await blockCallJoinRoom();break;
+   case 'callMicBtn': event.preventDefault();await blockCallToggleMic();break;
+   case 'callCameraBtn': event.preventDefault();await blockCallToggleCamera();break;
+   case 'callLeaveBtn':
+   case 'callCloseRoomBtn': event.preventDefault();await blockCallLeave(true);break;
+   case 'callCopyNameBtn':
+    event.preventDefault();
+    if(blockCallRoom){
+     try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}
+     catch{toast('Название комнаты: '+blockCallRoom.room_name)}
+    }
+    break;
+  }
+ }catch(error){
+  console.error('[BLOCK call control]',error);
+  toast(error?.message||'Не удалось выполнить действие.');
+ }
+},true);
+
 authMode();boot();
 })();
 </script>
