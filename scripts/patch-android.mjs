@@ -9,6 +9,9 @@ await copyFile('android-native/BlockBackgroundService.java', join(root, 'BlockBa
 const manifestPath = 'android/app/src/main/AndroidManifest.xml';
 let manifest = await readFile(manifestPath, 'utf8');
 const permissions = [
+  'android.permission.CAMERA',
+  'android.permission.RECORD_AUDIO',
+  'android.permission.MODIFY_AUDIO_SETTINGS',
   'android.permission.POST_NOTIFICATIONS',
   'android.permission.FOREGROUND_SERVICE',
   'android.permission.FOREGROUND_SERVICE_DATA_SYNC'
@@ -17,6 +20,12 @@ for (const permission of permissions) {
   if (!manifest.includes(permission)) {
     manifest = manifest.replace('<application', `<uses-permission android:name="${permission}" />\n    <application`);
   }
+}
+if (!manifest.includes('android.hardware.camera.any')) {
+  manifest = manifest.replace(
+    '<application',
+    '<uses-feature android:name="android.hardware.camera.any" android:required="false" />\n    <application'
+  );
 }
 const service = '<service android:name="com.block.messenger.BlockBackgroundService" android:exported="false" android:foregroundServiceType="dataSync" />';
 if (!manifest.includes('com.block.messenger.BlockBackgroundService')) {
