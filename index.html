@@ -2178,6 +2178,8 @@ function blockDirectRenderPeople(){
  const list=$('blockDirectPeople'),q=String($('blockDirectSearch')?.value||'').trim().toLocaleLowerCase('ru');
  const listView=$('blockDirectListView'),screen=$('callsScreen');
  if(!list)return;
+ // Bind contact taps directly to the Calls list. This avoids missed bubbling when the global navigation shell handles clicks.
+ list.onclick=event=>{const button=event.target.closest('button[data-direct-user]');if(!button||!list.contains(button))return;event.preventDefault();event.stopPropagation();const user=blockDirectPeopleCache.find(item=>String(item.id)===String(button.dataset.directUser));if(!user){blockDirectError('Контакт не найден. Обнови список.');return;}if(blockDirectCallBusy||blockDirectPC){blockDirectError('Сначала заверши текущий звонок.');return;}button.disabled=true;blockDirectStartCall(user).catch(error=>{console.error('[BLOCK call start]',error);blockDirectError(error.message||'Не удалось начать звонок')}).finally(()=>{button.disabled=false})};
  if(screen)screen.classList.remove('hidden');
  if(listView){listView.classList.remove('hidden');listView.style.display='block'}
  list.style.display='grid';list.style.visibility='visible';list.style.opacity='1';
@@ -2400,7 +2402,6 @@ async function blockDirectEndCall(notify){
  blockDirectOther=null;blockDirectCallId=null;blockDirectCallBusy=false;$('blockDirectStage').classList.add('hidden');$('blockDirectListView').classList.remove('hidden');
  if(blockDirectIncomingData){$('blockDirectIncoming').classList.add('hidden');blockDirectIncomingData=null}
 }
-document.addEventListener('click',event=>{const person=event.target.closest('[data-direct-user]');if(person){const user=blockDirectPeopleCache.find(item=>String(item.id)===String(person.dataset.directUser));if(user)blockDirectStartCall(user)}});
 $('blockDirectRefresh')?.addEventListener('click',blockDirectOpen);$('blockDirectSearch')?.addEventListener('input',blockDirectRenderPeople);
 $('blockDirectBack')?.addEventListener('click',()=>{if(blockDirectPC)return;$('blockDirectStage').classList.add('hidden');$('blockDirectListView').classList.remove('hidden')});
 $('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDirectCamera')?.addEventListener('click',blockDirectToggleCamera);
