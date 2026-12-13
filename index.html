@@ -345,7 +345,13 @@ button,a,label{ -webkit-user-select:none;user-select:none; }
 .block-direct-secure{font-size:11px;color:#a5c5f5}
 .block-direct-person-stage{position:relative;flex:1;min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px 15px 35px;overflow:hidden}
 .block-direct-avatar{width:142px;height:142px;border:4px solid #ffffff24;box-shadow:0 14px 60px #0006;font-size:48px;margin-bottom:18px;z-index:1}
-.block-direct-remote-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0d1525;display:none}
+.block-direct-remote-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0d1525;display:none;z-index:0}
+.block-direct-remote-wait{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 36px);padding:11px 15px;border:1px solid #ffffff30;border-radius:14px;background:#07101dcc;color:#eaf2ff;font-size:12px;text-align:center;backdrop-filter:blur(10px)}
+.block-direct-remote-wait.hidden{display:none}
+.block-direct-person-stage.has-remote-video .block-direct-avatar{display:none!important}
+.block-direct-person-stage.has-remote-video .block-direct-person-name{position:absolute;left:14px;right:14px;bottom:77px;z-index:5;margin:0;padding:7px 12px;border-radius:12px;background:#07101cb8;text-align:center}
+.block-direct-person-stage.has-remote-video .block-direct-call-status{position:absolute;left:14px;right:14px;bottom:50px;z-index:5;margin:0;padding:5px 10px;border-radius:10px;background:#07101c9c;text-align:center}
+.block-direct-person-stage.has-remote-video .block-direct-call-time{position:absolute;left:14px;right:14px;bottom:24px;z-index:5;margin:0;text-align:center}
 .block-direct-person-name,.block-direct-call-status,.block-direct-call-time{position:relative;z-index:2;text-shadow:0 2px 12px #0009}
 .block-direct-person-name{font-size:22px;font-weight:800}.block-direct-call-status{margin-top:8px;font-size:13px;color:#c2d2eb}
 .block-direct-call-time{margin-top:5px;font-size:12px;color:#8fa6c8;font-variant-numeric:tabular-nums}
@@ -751,7 +757,7 @@ let blockDirectInboxUser=null,blockDirectSeenInvites=new Set(),blockDirectInboxP
 let blockDirectSignalPollTimer=null,blockDirectSignalPollBusy=false,blockDirectSeenSignals=new Set();
 let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
 let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
-let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
+let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectCameraBusy=false,blockDirectIncomingData=null;
 let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null,blockDirectAttempt=0;
 // Export Calls before the rest of the application initializes.
 const SUPABASE_URL='https://bohnivogyrohzbawyxpe.supabase.co';
@@ -1434,7 +1440,18 @@ $('c4ExitBtn').addEventListener('click',async()=>{
 });
 $('c4BackToGames').addEventListener('click',()=>{$('c4GameArea').classList.add('hidden');$('gameCatalog').classList.remove('hidden')});
 
-let miniGame=null,miniGameRole=null;
+let miniGame=null,miniGameRole=null,miniGameReturnScreen='gamesScreen';
+function closeMiniGameView(){
+ const returnTo=miniGameReturnScreen;
+ miniGame=null;miniGameRole=null;
+ $('tttGameArea').classList.add('hidden');
+ if(returnTo==='chatScreen'){
+  show('chatScreen');
+ }else{
+  show('gamesScreen');
+  $('gameCatalog').classList.remove('hidden');
+ }
+}
 function gameWinner(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}return board.every(Boolean)?'draw':null}
 function drawMiniGame(){
   const board=miniGame?.board||Array(9).fill('');
@@ -1453,11 +1470,11 @@ async function handleMiniGameEvent(payload){
   if(payload.type==='move'&&miniGame?.id===payload.gameId){miniGame.board=payload.board;miniGame.turn=String(payload.turn);drawMiniGame()}
   if(payload.type==='end'&&miniGame?.id===payload.gameId){miniGame.status='ended';drawMiniGame()}
 }
-$('miniGameBtn').addEventListener('click',()=>{if(!friend){toast('Сначала выбери собеседника');return}show('gamesScreen');$('gameCatalog').classList.add('hidden');$('bsGameArea').classList.add('hidden');$('tttGameArea').classList.remove('hidden');miniGame=null;miniGameRole=null;$('tttOpponentHint').textContent='Играешь с '+(friend.username||'собеседником')+'. Нажми «Пригласить друга».';$('miniGameInvite').hidden=false;$('miniGameAccept').hidden=true;$('miniGameReject').hidden=true;drawMiniGame()});
+$('miniGameBtn').addEventListener('click',()=>{if(!friend){toast('Сначала выбери собеседника');return}miniGameReturnScreen='chatScreen';show('gamesScreen');$('gameCatalog').classList.add('hidden');$('bsGameArea').classList.add('hidden');$('rpsGameArea').classList.add('hidden');$('c4GameArea').classList.add('hidden');$('tttGameArea').classList.remove('hidden');miniGame=null;miniGameRole=null;$('tttOpponentHint').textContent='Играешь с '+(friend.username||'собеседником')+'. Нажми «Пригласить друга».';$('miniGameInvite').hidden=false;$('miniGameAccept').hidden=true;$('miniGameReject').hidden=true;drawMiniGame()});
 $('miniGameInvite').addEventListener('click',async()=>{if(!friend)return;miniGame={id:crypto.randomUUID(),x:String(me.id),o:String(friend.id),board:Array(9).fill(''),turn:String(me.id),status:'waiting'};miniGameRole='host';try{await sendMiniGameEvent('invite');$('tttOpponentHint').textContent='Приглашение отправлено. Ты играешь за X.';$('miniGameInvite').hidden=true;drawMiniGame()}catch(err){toast(errorText(err))}});
 $('miniGameAccept').addEventListener('click',async()=>{if(!miniGame)return;miniGame.status='playing';miniGameRole='guest';try{await sendMiniGameEvent('accept');$('miniGameAccept').hidden=true;$('miniGameReject').hidden=true;$('tttOpponentHint').textContent='Ты играешь за O.';drawMiniGame()}catch(err){toast(errorText(err))}});
-$('miniGameReject').addEventListener('click',async()=>{if(!miniGame)return;try{await sendMiniGameEvent('reject')}catch{}miniGame=null;$('tttGameArea').classList.add('hidden');$('gameCatalog').classList.remove('hidden')});
-$('miniGameClose').addEventListener('click',()=>{$('tttGameArea').classList.add('hidden');$('gameCatalog').classList.remove('hidden')});
+$('miniGameReject').addEventListener('click',async()=>{if(!miniGame)return;try{await sendMiniGameEvent('reject')}catch{}closeMiniGameView()});
+$('miniGameClose').addEventListener('click',closeMiniGameView);
 $('tttBackToGames').addEventListener('click',()=>{$('tttGameArea').classList.add('hidden');$('gameCatalog').classList.remove('hidden')});
 $('gameBoard').addEventListener('click',async e=>{
   const b=e.target.closest('[data-cell]');if(!b||!miniGame||miniGame.status!=='playing'||miniGame.turn!==String(me.id))return;
@@ -1865,7 +1882,7 @@ $('resetSettings').addEventListener('click',()=>{localStorage.removeItem('block_
 
 loadLauncherSettings();$('settingsStatus').textContent='Настройки сброшены.'});
 document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.view);if(b.dataset.view==='groupsScreen')loadGroups();if(b.dataset.view==='gamesScreen'){ $('gameCatalog').classList.remove('hidden');$('bsGameArea').classList.add('hidden');$('tttGameArea').classList.add('hidden');$('rpsGameArea').classList.add('hidden');$('c4GameArea').classList.add('hidden');loadBattleshipUsers()}}));
-document.querySelectorAll('[data-game-select]').forEach(b=>b.addEventListener('click',()=>{const game=b.dataset.gameSelect;$('gameCatalog').classList.add('hidden');$('bsGameArea').classList.add('hidden');$('tttGameArea').classList.add('hidden');$('rpsGameArea').classList.add('hidden');$('c4GameArea').classList.add('hidden');if(game==='connect4'){$('c4GameArea').classList.remove('hidden');loadBattleshipUsers();renderC4()}else if(game==='battleship'){$('bsGameArea').classList.remove('hidden');loadBattleshipUsers()}else if(game==='rps'){$('rpsGameArea').classList.remove('hidden');loadBattleshipUsers();renderRps()}else if(game==='tictactoe'){if(!friend){toast('Сначала выбери собеседника в чате BLOCK.');$('gameCatalog').classList.remove('hidden');return}$('tttGameArea').classList.remove('hidden');$('tttOpponentHint').textContent='Играешь с '+(friend.username||'собеседником')+'. Нажми «Пригласить друга».';miniGame=null;miniGameRole=null;$('miniGameInvite').hidden=false;$('miniGameAccept').hidden=true;$('miniGameReject').hidden=true;drawMiniGame()}}));
+document.querySelectorAll('[data-game-select]').forEach(b=>b.addEventListener('click',()=>{const game=b.dataset.gameSelect;$('gameCatalog').classList.add('hidden');$('bsGameArea').classList.add('hidden');$('tttGameArea').classList.add('hidden');$('rpsGameArea').classList.add('hidden');$('c4GameArea').classList.add('hidden');if(game==='connect4'){$('c4GameArea').classList.remove('hidden');loadBattleshipUsers();renderC4()}else if(game==='battleship'){$('bsGameArea').classList.remove('hidden');loadBattleshipUsers()}else if(game==='rps'){$('rpsGameArea').classList.remove('hidden');loadBattleshipUsers();renderRps()}else if(game==='tictactoe'){if(!friend){toast('Сначала выбери собеседника в чате BLOCK.');$('gameCatalog').classList.remove('hidden');return}miniGameReturnScreen='gamesScreen';$('tttGameArea').classList.remove('hidden');$('tttOpponentHint').textContent='Играешь с '+(friend.username||'собеседником')+'. Нажми «Пригласить друга».';miniGame=null;miniGameRole=null;$('miniGameInvite').hidden=false;$('miniGameAccept').hidden=true;$('miniGameReject').hidden=true;drawMiniGame()}}));
 $('bsBackToGames').addEventListener('click',()=>{$('bsGameArea').classList.add('hidden');$('gameCatalog').classList.remove('hidden')});
 $('sideProfileBtn').addEventListener('click',openProfile);
 let timerRemaining=300,timerInterval=null;
@@ -2243,6 +2260,8 @@ function blockDirectShowStage(user,status){
  $('blockDirectStage').classList.remove('hidden');
  $('blockDirectAvatar').innerHTML=blockDirectAvatarMarkup(user);$('blockDirectAvatar').style.display='grid';
  $('blockDirectRemoteVideo').style.display='none';$('blockDirectRemoteVideo').srcObject=null;
+ $('blockDirectStage').querySelector('.block-direct-person-stage')?.classList.remove('has-remote-video');
+ $('blockDirectRemoteWait')?.classList.add('hidden');
  $('blockDirectPersonName').textContent=user.username||'Пользователь BLOCK';blockDirectStatus(status||'Подключаемся…');
  $('blockDirectCallTime').textContent='00:00';
  $('blockDirectMic').classList.toggle('is-off',blockDirectMuted);
@@ -2266,6 +2285,20 @@ async function blockDirectShowCallError(user,title,err){
 }
 function blockDirectStartClock(){if(blockDirectClock)clearInterval(blockDirectClock);blockDirectCallStartedAt=Date.now();blockDirectClock=setInterval(()=>{const secs=Math.floor((Date.now()-blockDirectCallStartedAt)/1000);$('blockDirectCallTime').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')},1000)}
 async function blockDirectGetMicrophone(){if(!navigator.mediaDevices?.getUserMedia)throw new Error('Для звонков нужен HTTPS и современный браузер с доступом к микрофону.');const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});blockDirectLocalStream=stream;blockDirectMuted=false;return stream}
+function blockDirectRenderRemoteVideo(){
+ const video=$('blockDirectRemoteVideo');
+ const stage=$('blockDirectStage')?.querySelector('.block-direct-person-stage');
+ const wait=$('blockDirectRemoteWait');
+ const tracks=blockDirectRemoteStream?.getVideoTracks?.()||[];
+ const live=tracks.some(track=>track.readyState==='live'&&!track.muted&&track.enabled!==false);
+ const visible=!!blockDirectRemoteCameraOn&&live;
+ if(video){
+  video.style.display=visible?'block':'none';
+  if(visible&&video.srcObject&&video.paused)video.play().catch(err=>console.warn('[BLOCK remote video playback]',err));
+ }
+ if(stage)stage.classList.toggle('has-remote-video',visible);
+ if(wait)wait.classList.toggle('hidden',!blockDirectRemoteCameraOn||visible);
+}
 async function blockDirectCreatePeer(){
  if(blockDirectPC)return blockDirectPC;
  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
@@ -2274,10 +2307,28 @@ async function blockDirectCreatePeer(){
  pc.onicecandidate=event=>{if(event.candidate&&blockDirectOther&&blockDirectCallId)blockDirectSignal('ice',{candidate:event.candidate.toJSON()}).catch(err=>console.warn('[BLOCK ICE send]',err))};
  pc.ontrack=event=>{
   if(!blockDirectRemoteStream)blockDirectRemoteStream=new MediaStream();
-  if(event.streams?.[0])blockDirectRemoteStream=event.streams[0];
-  else if(!blockDirectRemoteStream.getTracks().some(t=>t.id===event.track.id))blockDirectRemoteStream.addTrack(event.track);
+  // Keep audio and video tracks together. Replacing the stream on each ontrack
+  // event could discard the video track when the audio track arrives later.
+  if(!blockDirectRemoteStream.getTracks().some(track=>track.id===event.track.id)){
+   blockDirectRemoteStream.addTrack(event.track);
+  }
   const remote=$('blockDirectRemoteVideo');
-  if(remote){remote.srcObject=blockDirectRemoteStream;remote.play().catch(()=>{});remote.style.display=blockDirectRemoteCameraOn?'block':'none';$('blockDirectAvatar').style.display=blockDirectRemoteCameraOn?'none':'grid'}
+  if(remote){
+   remote.autoplay=true;remote.playsInline=true;
+   if(remote.srcObject!==blockDirectRemoteStream)remote.srcObject=blockDirectRemoteStream;
+   remote.play().catch(err=>console.warn('[BLOCK remote media playback]',err));
+  }
+  if(event.track.kind==='video'){
+   event.track.addEventListener('unmute',()=>{
+    if(blockDirectPC===pc){
+     blockDirectRemoteCameraOn=true;
+     blockDirectRenderRemoteVideo();
+    }
+   });
+   event.track.addEventListener('mute',blockDirectRenderRemoteVideo);
+   event.track.addEventListener('ended',blockDirectRenderRemoteVideo);
+  }
+  blockDirectRenderRemoteVideo();
  };
  pc.onconnectionstatechange=()=>{
   if(pc!==blockDirectPC)return;
@@ -2374,7 +2425,9 @@ async function blockDirectHandleSignal(payload){
    if(payload.data?.candidate){if(blockDirectPC?.remoteDescription){try{await blockDirectPC.addIceCandidate(new RTCIceCandidate(payload.data.candidate))}catch(err){console.warn('[BLOCK ICE]',err)}}else blockDirectPendingIce.push(payload.data.candidate)}break;
   }
   case 'camera':{
-   blockDirectRemoteCameraOn=!!payload.data?.enabled;$('blockDirectRemoteVideo').style.display=blockDirectRemoteCameraOn?'block':'none';$('blockDirectAvatar').style.display=blockDirectRemoteCameraOn?'none':'grid';break;
+   blockDirectRemoteCameraOn=!!payload.data?.enabled;
+   blockDirectRenderRemoteVideo();
+   break;
   }
   case 'mic':{
    if(payload.data?.enabled===false)blockDirectStatus('У собеседника выключен микрофон');else if(blockDirectPC?.connectionState==='connected')blockDirectStatus('Звонок идёт');break;
@@ -2395,21 +2448,88 @@ async function blockDirectToggleMic(){
  blockDirectSignal('mic',{enabled:!blockDirectMuted}).catch(err=>console.warn('[BLOCK mic signal]',err));
 }
 async function blockDirectToggleCamera(){
+ if(blockDirectCameraBusy)return;
  if(!blockDirectPC||!blockDirectVideoSender){toast('Подожди, пока звонок подключится.');return}
+ blockDirectCameraBusy=true;
+ const attempt=blockDirectAttempt;
+ const button=$('blockDirectCamera');
+ if(button)button.disabled=true;
  try{
   if(!blockDirectCameraOn){
-   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Браузер не поддерживает камеру.');
-   blockDirectCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
-   const track=blockDirectCameraStream.getVideoTracks()[0];if(!track)throw new Error('Камера не найдена.');
-   await blockDirectVideoSender.replaceTrack(track);blockDirectCameraOn=true;
-   $('blockDirectLocalVideo').srcObject=blockDirectCameraStream;$('blockDirectLocalPreview').classList.remove('hidden');
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Камера недоступна: открой BLOCK через HTTPS или обнови приложение.');
+   const nativeApi=window.BlockNativeNotifications;
+   if(nativeApi?.isNative?.()){
+    if(typeof nativeApi.requestCameraPermission!=='function'){
+     throw new Error('Нужна новая версия APK BLOCK с поддержкой разрешения камеры. Установи свежую сборку.');
+    }
+    const permission=await nativeApi.requestCameraPermission();
+    if(attempt!==blockDirectAttempt||!blockDirectPC)return;
+    if(permission!=='granted'){
+     throw new Error('Android не разрешил камеру. Открой настройки приложения BLOCK → Разрешения → Камера и включи доступ.');
+    }
+   }
+   let stream;
+   try{
+    stream=await navigator.mediaDevices.getUserMedia({
+     video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480}},
+     audio:false
+    });
+   }catch(cameraError){
+    if(cameraError?.name==='OverconstrainedError'){
+     stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+    }else throw cameraError;
+   }
+   if(attempt!==blockDirectAttempt||!blockDirectPC){
+    stream.getTracks().forEach(track=>track.stop());
+    return;
+   }
+   const track=stream.getVideoTracks()[0];
+   if(!track){stream.getTracks().forEach(item=>item.stop());throw new Error('Камера не найдена на устройстве.')}
+   await blockDirectVideoSender.replaceTrack(track);
+   if(attempt!==blockDirectAttempt||!blockDirectPC){
+    stream.getTracks().forEach(item=>item.stop());
+    return;
+   }
+   blockDirectCameraStream=stream;
+   blockDirectCameraOn=true;
+   const localVideo=$('blockDirectLocalVideo');
+   localVideo.srcObject=stream;
+   localVideo.play().catch(()=>{});
+   $('blockDirectLocalPreview').classList.remove('hidden');
   }else{
-   await blockDirectVideoSender.replaceTrack(null);blockDirectCameraStream?.getTracks().forEach(track=>track.stop());blockDirectCameraStream=null;blockDirectCameraOn=false;
-   $('blockDirectLocalVideo').srcObject=null;$('blockDirectLocalPreview').classList.add('hidden');
+   await blockDirectVideoSender.replaceTrack(null);
+   blockDirectCameraStream?.getTracks().forEach(track=>track.stop());
+   blockDirectCameraStream=null;
+   blockDirectCameraOn=false;
+   $('blockDirectLocalVideo').srcObject=null;
+   $('blockDirectLocalPreview').classList.add('hidden');
   }
-  $('blockDirectCamera').classList.toggle('is-off',!blockDirectCameraOn);$('blockDirectCamera').querySelector('small').textContent=blockDirectCameraOn?'Выключить камеру':'Включить камеру';
-  await blockDirectSignal('camera',{enabled:blockDirectCameraOn}).catch(()=>{});
- }catch(err){toast('Не удалось переключить камеру: '+(err.message||err))}
+  const label=button?.querySelector('small');
+  if(button)button.classList.toggle('is-off',!blockDirectCameraOn);
+  if(label)label.textContent=blockDirectCameraOn?'Выключить камеру':'Включить камеру';
+  await blockDirectSignal('camera',{enabled:blockDirectCameraOn}).catch(err=>console.warn('[BLOCK camera signal]',err));
+ }catch(err){
+  if(blockDirectCameraStream&&!blockDirectCameraOn){
+   blockDirectCameraStream.getTracks().forEach(track=>track.stop());
+   blockDirectCameraStream=null;
+  }
+  const name=err?.name||'';
+  let message=String(err?.message||err||'Неизвестная ошибка');
+  if(name==='NotAllowedError'||name==='PermissionDeniedError'){
+   message=window.BlockNativeNotifications?.isNative?.()
+    ?'Доступ к камере запрещён Android. Разреши Камеру в настройках приложения BLOCK.'
+    :'Доступ к камере запрещён браузером. Разреши камеру для сайта BLOCK в настройках сайта.';
+  }else if(name==='NotFoundError'){
+   message='Камера не найдена. Проверь, что камера есть и не занята другим приложением.';
+  }
+  if(attempt===blockDirectAttempt){
+   blockDirectStatus(message);
+   toast('Не удалось включить камеру: '+message);
+  }
+ }finally{
+  blockDirectCameraBusy=false;
+  if(button)button.disabled=false;
+ }
 }
 async function blockDirectEndCall(notify){
  // Send hangup before clearing the active call identifiers.
@@ -2425,7 +2545,7 @@ async function blockDirectEndCall(notify){
  if(blockDirectPC){blockDirectPC.ontrack=null;blockDirectPC.close();blockDirectPC=null}
  blockDirectLocalStream?.getTracks().forEach(track=>track.stop());blockDirectCameraStream?.getTracks().forEach(track=>track.stop());
  blockDirectLocalStream=null;blockDirectCameraStream=null;blockDirectRemoteStream=null;blockDirectVideoSender=null;blockDirectPendingIce=[];
- blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectCallRole=null;blockDirectCallStartedAt=0;
+ blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectCameraBusy=false;blockDirectCallRole=null;blockDirectCallStartedAt=0;
  $('blockDirectLocalVideo').srcObject=null;$('blockDirectRemoteVideo').srcObject=null;$('blockDirectRemoteVideo').style.display='none';$('blockDirectAvatar').style.display='grid';
  $('blockDirectLocalPreview').classList.add('hidden');
  blockDirectOther=null;blockDirectCallId=null;blockDirectCallBusy=false;
@@ -3276,6 +3396,7 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
    <div class="block-direct-person-stage">
     <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
     <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
+    <div class="block-direct-remote-wait hidden" id="blockDirectRemoteWait">Подключаем видео собеседника…</div>
     <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
     <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
     <div class="block-direct-call-status" id="blockDirectCallStatus">Вызов…</div>
