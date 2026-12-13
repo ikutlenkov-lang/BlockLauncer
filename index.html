@@ -747,13 +747,12 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <div class="attachment-sheet hidden" id="attachmentSheet" aria-label="Что отправить"><div class="attachment-sheet-head"><strong>Что отправить?</strong><button type="button" id="closeAttachmentSheet" aria-label="Закрыть">×</button></div><div class="attachment-actions"><button type="button" data-attach-kind="poll" id="groupPollMenuItem" class="hidden"><span>📊</span><b>Опрос</b></button><button type="button" data-attach-kind="photo"><span>▧</span><b>Фото</b></button><button type="button" data-attach-kind="video"><span>▶</span><b>Видео</b></button><button type="button" data-attach-kind="file"><span>📎</span><b>Файл</b></button></div></div><div class="attachment-preview hidden" id="attachmentPreview"><div class="attachment-preview-head"><strong id="attachmentPreviewTitle">Вложения</strong><button type="button" id="clearAttachmentSelection">Очистить</button></div><div class="attachment-preview-list" id="attachmentPreviewList"></div><div class="attachment-preview-footer"><span id="attachmentPreviewInfo">0 файлов</span><button type="button" id="sendAttachmentsBtn">Отправить</button></div></div><script>
 (()=>{'use strict';
-let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectSeenInvites=new Set(),blockDirectPeopleCache=[],blockDirectCallChannel=null;
+let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectSeenInvites=new Set(),blockDirectCallChannel=null;
 let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
 let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
 let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
 let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null,blockDirectAttempt=0;
 // Export Calls before the rest of the application initializes.
-window.blockDirectOpen=()=>blockDirectOpen();
 const SUPABASE_URL='https://bohnivogyrohzbawyxpe.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
 const $=id=>document.getElementById(id), KEY='block_supabase_session_v1', FRIEND='block_friend_v1', ACTIVE_CHAT='block_active_chat_v1';
@@ -2126,7 +2125,6 @@ window.blockLeaveCall=()=>{if(blockCallRoom)blockCallLeave(true)};
 function blockDirectAvatarMarkup(user){const name=String(user?.username||'B');return user?.avatar_url?'<img alt="" src="'+esc(user.avatar_url)+'">':esc(name.slice(0,1).toUpperCase())}
 function blockDirectTopic(a,b,id){const ids=[String(a),String(b)].sort();return 'block-direct-call:'+ids[0]+':'+ids[1]+':'+String(id)}
 function blockDirectStatus(message){const el=$('blockDirectCallStatus');if(el)el.textContent=message||''}
-function blockDirectError(message){const el=$('blockDirectError');if(el)el.textContent=message||''}
 function blockDirectSubscribe(channel,label){return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Истекло время подключения '+label+'.'))}},12000);channel.subscribe(status=>{if(status==='SUBSCRIBED'&&!settled){settled=true;clearTimeout(timer);resolve(true)}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&!settled){settled=true;clearTimeout(timer);reject(new Error('Supabase Realtime: '+status))}})})}
 async function blockDirectSetupInbox(){
  if(!db||!me?.id)return;
@@ -2166,74 +2164,6 @@ async function blockDirectSignal(type,data){
  if(!blockDirectCallChannel||!blockDirectOther||!blockDirectCallId)return;
  const result=await blockDirectCallChannel.send({type:'broadcast',event:'signal',payload:{from:String(me.id),to:String(blockDirectOther.id),callId:blockDirectCallId,type:type,data:data||{}}});
  if(result!=='ok')throw new Error('Не удалось передать сигнал звонка.');
-}
-function blockDirectRenderPeople(){
- const list=$('blockDirectPeople'),q=String($('blockDirectSearch')?.value||'').trim().toLocaleLowerCase('ru');
- const listView=$('blockDirectListView'),screen=$('callsScreen');
- if(!list)return;
- // Bind contact taps directly to the Calls list. This avoids missed bubbling when the global navigation shell handles clicks.
- list.onclick=event=>{const button=event.target.closest('button[data-direct-user]');if(!button||!list.contains(button))return;event.preventDefault();event.stopPropagation();const user=blockDirectPeopleCache.find(item=>String(item.id)===String(button.dataset.directUser));if(!user){blockDirectError('Контакт не найден. Обнови список.');return;}if(blockDirectCallBusy||blockDirectPC){blockDirectError('Сначала заверши текущий звонок.');return;}button.disabled=true;blockDirectStartCall(user).catch(error=>{console.error('[BLOCK call start]',error);blockDirectError(error.message||'Не удалось начать звонок')}).finally(()=>{button.disabled=false})};
- if(screen)screen.classList.remove('hidden');
- if(listView){listView.classList.remove('hidden');listView.style.display='block'}
- list.style.display='grid';list.style.visibility='visible';list.style.opacity='1';
- const filtered=blockDirectPeopleCache.filter(u=>String(u.username||'').toLocaleLowerCase('ru').includes(q));
- $('blockDirectCount').textContent=filtered.length+' '+(filtered.length===1?'контакт':filtered.length>=2&&filtered.length<=4?'контакта':'контактов');
- if(!filtered.length){list.innerHTML='<div class="block-direct-empty">'+(q?'Ничего не найдено.':'Пока нет других аккаунтов BLOCK.')+'</div>';return}
- list.innerHTML=filtered.map(user=>'<button type="button" class="block-direct-person" data-direct-user="'+esc(user.id)+'"><div class="block-direct-person-avatar">'+blockDirectAvatarMarkup(user)+'</div><div class="block-direct-person-meta"><div class="block-direct-person-name">'+esc(user.username||'Пользователь')+'</div><div class="block-direct-person-sub">Нажми, чтобы позвонить</div></div><span class="block-direct-person-arrow">›</span></button>').join('');
-}
-async function blockDirectLoadPeople(){
- const list=$('blockDirectPeople');if(list){list.style.display='grid';list.style.visibility='visible';list.innerHTML='<div class="block-direct-empty">Загружаем контакты…</div>'}
- const listView=$('blockDirectListView'),screen=$('callsScreen');
- if(screen)screen.classList.remove('hidden');
- if(listView){listView.classList.remove('hidden');listView.style.display='block'}
- const count=$('blockDirectCount');if(count)count.textContent='Загружаем…';
- try{
-  if(!db||!me?.id)throw new Error('Сеанс входа истёк. Выйди и войди в BLOCK заново.');
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
-  let result;
-  try{
-   result=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username').limit(100).abortSignal(controller.signal);
-  }catch(fetchError){
-   if(controller.signal.aborted)throw new Error('Supabase не ответил за 12 секунд. Проверь соединение и нажми ↻.');
-   throw fetchError;
-  }finally{clearTimeout(timeout)}
-  const {data,error}=result;if(error)throw error;
-  blockDirectPeopleCache=Array.isArray(data)?data:[];
-  blockDirectRenderPeople();
-  return blockDirectPeopleCache.length;
- }catch(err){
-  console.error('[BLOCK contacts load]',err);
-  if(list)list.innerHTML='<div class="block-direct-empty">Не удалось загрузить контакты: '+esc(err.message||'ошибка')+'. Нажми ↻, чтобы попробовать ещё раз.</div>';
-  if(count)count.textContent='Ошибка загрузки';
-  blockDirectError(err.message||'Не удалось загрузить список пользователей.');
-  return 0;
- }
-}
-async function blockDirectOpen(){
- const list=$('blockDirectPeople'),listView=$('blockDirectListView'),screen=$('callsScreen');
- if(screen)screen.classList.remove('hidden');
- if(listView){listView.classList.remove('hidden');listView.style.display='block'}
- if(list){list.style.display='grid';list.style.visibility='visible';list.innerHTML='<div class="block-direct-empty">Проверяем вход в BLOCK…</div>'}
- blockDirectError('');
- try{
-  if(!db)await ensureSupabaseClient();
-  const {data,error}=await db.auth.getSession();if(error)throw error;
-  const sessionUser=data.session?.user;
-  if(!sessionUser?.id)throw new Error('Сначала войди в BLOCK через вкладку Messenger, затем открой Звонки.');
-  if(!me||String(me.id)!==String(sessionUser.id)){me=sessionUser;await loadProfile()}
-  // A Calls view must not depend on the Messenger screen's in-memory navigation state.
-  await blockDirectLoadPeople();
-  blockDirectSetupInbox().catch(err=>{
-   console.warn('[BLOCK incoming call inbox]',err);
-   blockDirectError('Контакты доступны. Входящие уведомления временно не подключены.');
-  });
- }catch(err){
-  console.error('[BLOCK Calls open]',err);
-  if(list)list.innerHTML='<div class="block-direct-empty">'+esc(err.message||'Не удалось открыть звонки.')+'</div>';
-  const count=$('blockDirectCount');if(count)count.textContent='Не подключено';
-  blockDirectError(err.message||'Не удалось подключиться к BLOCK.');
- }
 }
 function blockDirectShowStage(user,status){
  document.body.classList.add('block-calls-in-call');
@@ -2280,8 +2210,7 @@ async function blockDirectHandleInvite(payload){
  if(blockDirectSeenInvites.has(String(callId)))return;
  blockDirectSeenInvites.add(String(callId));if(blockDirectSeenInvites.size>50)blockDirectSeenInvites.delete(blockDirectSeenInvites.values().next().value);
  if(blockDirectPC||blockDirectCallBusy||blockDirectIncomingData){await blockDirectRespondBusy(payload).catch(()=>{});return}
- let user=blockDirectPeopleCache.find(item=>String(item.id)===String(senderId));
- if(!user){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',senderId).maybeSingle();if(error||!data)return;user=data}
+ const {data:user,error:userError}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',senderId).maybeSingle();if(userError||!user)return;
  blockDirectIncomingData={payload:{callId:String(callId)},user};window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'messenger'}}));show(friend?'chatScreen':'pickScreen');
  $('blockDirectIncomingAvatar').innerHTML=blockDirectAvatarMarkup(user);
  $('blockDirectIncomingText').textContent=(user.username||payload.caller_name||'Пользователь BLOCK')+' звонит тебе';
@@ -2423,8 +2352,6 @@ async function blockDirectEndCall(notify){
  if(stage)stage.classList.add('hidden');
  if(blockDirectIncomingData){$('blockDirectIncoming').classList.add('hidden');blockDirectIncomingData=null}
 }
-$('blockDirectRefresh')?.addEventListener('click',blockDirectOpen);$('blockDirectSearch')?.addEventListener('input',blockDirectRenderPeople);
-$('blockDirectBack')?.addEventListener('click',()=>{if(blockDirectPC)return;$('blockDirectStage').classList.add('hidden');$('blockDirectListView').classList.remove('hidden')});
 $('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDirectCamera')?.addEventListener('click',blockDirectToggleCamera);
 $('blockDirectHangup')?.addEventListener('click',()=>blockDirectEndCall(true));
 $('blockDirectAccept')?.addEventListener('click',blockDirectAcceptIncoming);$('blockDirectReject')?.addEventListener('click',blockDirectRejectIncoming);
@@ -2441,31 +2368,12 @@ const blockCallControlActions={
  blockDirectCamera:()=>blockDirectToggleCamera(),
  blockDirectHangup:()=>blockDirectEndCall(true),
  blockDirectAccept:()=>blockDirectAcceptIncoming(),
- blockDirectReject:()=>blockDirectRejectIncoming(),
- blockDirectRefresh:()=>blockDirectOpen(),
- blockDirectBack:()=>{
-  if(blockDirectPC||blockDirectCallBusy)return blockDirectEndCall(true);
-  document.body.classList.remove('block-calls-in-call');
-  $('blockDirectStage')?.classList.add('hidden');
-  $('blockDirectListView')?.classList.remove('hidden');
- },
- callCreateBtn:()=>blockCallCreateRoom(),
- callJoinBtn:()=>blockCallJoinRoom(),
- callMicBtn:()=>blockCallToggleMic(),
- callCameraBtn:()=>blockCallToggleCamera(),
- callLeaveBtn:()=>blockCallLeave(true),
- callCloseRoomBtn:()=>blockCallLeave(true),
- callCopyNameBtn:async()=>{
-  if(!blockCallRoom)return;
-  try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}
-  catch{toast('Название комнаты: '+blockCallRoom.room_name)}
- }
+ blockDirectReject:()=>blockDirectRejectIncoming()
 };
 // Export the real closures; final DOM-ready binder attaches handlers directly to the actual buttons.
 window.blockDirectCallFriend=()=>{if(!friend||isFavoritesChat()){toast('Открой чат с другом, чтобы позвонить.');return}if(blockDirectCallBusy||blockDirectPC){toast('Сначала заверши текущий звонок.');return}blockDirectStartCall(friend).catch(err=>{console.error('[BLOCK in-chat call]',err);toast(err.message||'Не удалось начать звонок')})};
 blockCallControlActions.friendCallBtn=()=>window.blockDirectCallFriend?.();
 window.__blockCallControlActions=blockCallControlActions;
-window.__blockDirectRenderPeople=()=>blockDirectRenderPeople();
 
 authMode();boot();
 })();
@@ -2517,8 +2425,6 @@ authMode();boot();
 .block-live-compose-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
 .block-live-compose-heading strong{font-size:14px;color:#edf4ff}
 .block-live-compose-heading span{font-size:11px;color:#91a6c6}
-body[data-block-section="calls"] #sidebar{display:none!important}
-body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
 </style>
 <nav id="blockGlobalNav" aria-label="Разделы BLOCK">
   <button class="block-global-tab" type="button" data-block-tab="live" aria-pressed="false"><span class="block-tab-icon">✦</span><span>Live</span></button>
@@ -3351,11 +3257,6 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
    }).finally(()=>{button.dataset.blockCallBusy='0'});
   },{passive:false});
  }
- const search=document.getElementById('blockDirectSearch');
- if(search&&search.dataset.blockCallDirectBound!=='1'){
-  search.dataset.blockCallDirectBound='1';
-  search.addEventListener('input',()=>{if(typeof window.__blockDirectRenderPeople==='function')window.__blockDirectRenderPeople()});
- }
 })();
 </script>
 <style id="block-calls-live-hit-target-fix">
@@ -3368,7 +3269,7 @@ body.block-calls-in-call .block-direct-control,
 body.block-calls-in-call .block-direct-back{position:relative!important;z-index:10021!important;pointer-events:auto!important;touch-action:manipulation!important}
 </style>
 <div class="block-direct-stage hidden" id="blockDirectStage">
-   <div class="block-direct-stage-top"><span class="block-direct-secure">BLOCK · ЛИЧНЫЙ ЗВОНОК</span><span class="block-direct-secure">🔒 Личный звонок</span></div>
+   <div class="block-direct-stage-top"><span class="block-direct-secure">🔒 BLOCK · ЛИЧНЫЙ ЗВОНОК</span></div>
    <div class="block-direct-person-stage">
     <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
     <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
@@ -3398,6 +3299,7 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 .block-direct-person-stage{min-height:0!important;flex:1 1 auto!important}
 .block-direct-incoming{z-index:2100!important}
 .call-icon-btn{width:40px;min-width:40px;height:40px;padding:0!important;display:grid;place-items:center;font-size:21px!important;border-radius:13px!important}
+.chat-head>div:last-child .call-icon-btn{flex:0 0 40px!important;min-width:40px!important;width:40px!important;padding:0!important}
 @media(max-width:600px){.call-icon-btn{width:36px;min-width:36px;height:36px}.block-direct-stage-top{padding-top:max(12px,env(safe-area-inset-top))!important}}
 </style>
 </body>
