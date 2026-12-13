@@ -645,10 +645,10 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 
 <div class="shell"><main class="window">
 <header class="topbar"><div class="logo">B</div><div><div class="brand">BLO<span>CK</span></div><div class="tagline">единая платформа BLOCK</div></div><div class="top-actions"><button class="ghost hidden" id="pushBtn" type="button" title="Включить push-уведомления">🔔 Включить уведомления</button><div class="status"><span class="dot"></span><span id="connectionText">подключение</span></div><button class="ghost hidden" id="profileBtn">Профиль</button><button class="ghost hidden" id="logoutBtn">Выйти</button></div></header>
-<div class="content"><aside class="sidebar hidden" id="sidebar"><div class="side-label">Навигация</div><button class="nav-btn active" data-view="chatScreen"><span class="nav-icon">💬</span><span class="nav-text">Мессенджер</span></button><button class="nav-btn" data-view="groupsScreen"><span class="nav-icon">👥</span><span class="nav-text">Группы</span></button><button class="nav-btn" data-view="gamesScreen"><span class="nav-icon">🎮</span><span class="nav-text">Игры</span></button><button class="nav-btn" data-view="callsScreen"><span class="nav-icon">🎙️</span><span class="nav-text">Звонки</span></button><button class="nav-btn" data-view="notesScreen"><span class="nav-icon">📝</span><span class="nav-text">Заметки</span></button><button class="nav-btn" data-view="toolsScreen"><span class="nav-icon">🧰</span><span class="nav-text">Инструменты</span></button><div class="sidebar-spacer"></div><div class="side-label">BLOCK</div><div class="launcher-credit" title="Создатель: Иван Кутленков">Создатель:<strong>Иван Кутленков</strong></div><button class="nav-btn" id="sideProfileBtn"><span class="nav-icon">👤</span><span class="nav-text">Мой профиль</span></button></aside>
+<div class="content"><aside class="sidebar hidden" id="sidebar"><div class="side-label">Навигация</div><button class="nav-btn active" data-view="chatScreen"><span class="nav-icon">💬</span><span class="nav-text">Мессенджер</span></button><button class="nav-btn" data-view="groupsScreen"><span class="nav-icon">👥</span><span class="nav-text">Группы</span></button><button class="nav-btn" data-view="gamesScreen"><span class="nav-icon">🎮</span><span class="nav-text">Игры</span></button><button class="nav-btn" data-view="notesScreen"><span class="nav-icon">📝</span><span class="nav-text">Заметки</span></button><button class="nav-btn" data-view="toolsScreen"><span class="nav-icon">🧰</span><span class="nav-text">Инструменты</span></button><div class="sidebar-spacer"></div><div class="side-label">BLOCK</div><div class="launcher-credit" title="Создатель: Иван Кутленков">Создатель:<strong>Иван Кутленков</strong></div><button class="nav-btn" id="sideProfileBtn"><span class="nav-icon">👤</span><span class="nav-text">Мой профиль</span></button></aside>
 <section class="auth-wrap" id="authScreen"><div class="auth-card"><div class="auth-mark">B</div><h1 id="authTitle">Войти в BLOCK</h1><p>Единый аккаунт BLOCK для Messenger, Live и других сервисов. Вход по имени пользователя и паролю — личная почта не нужна.</p><form id="authForm"><label class="field" id="usernameField"><span>Имя пользователя</span><input id="username" autocomplete="username" minlength="3" maxlength="40" required placeholder="Например, player_01"></label><label class="field"><span>Пароль</span><input id="password" type="password" autocomplete="current-password" minlength="8" maxlength="100" required placeholder="Не менее 8 символов"></label><button class="primary" id="authSubmit" type="submit">Войти</button></form><div class="error" id="authError"></div><div class="switch"><span id="switchText">Нет аккаунта?</span><button id="switchMode" type="button">Создать</button></div></div></section>
 <section class="pick-wrap hidden" id="pickScreen"><div class="pick-card"><h2>Выбери друга</h2><p>В BLOCK будет один личный чат. Выбери человека, с которым хочешь общаться.</p><button class="user-row favorites-picker" id="openFavoritesPicker" type="button"><div class="group-icon">⭐</div><div><div class="user-name">Избранное</div><div class="user-hint">Личный чат с собой · заметки и файлы</div></div></button><div class="users" id="usersList"><div class="empty">Загружаем пользователей…</div></div><div class="error" id="usersError"></div></div></section>
-<section class="chat hidden" id="chatScreen"><header class="chat-head"><button class="avatar friend-profile-trigger" id="friendAvatar" type="button" aria-label="Открыть профиль друга">F</button><div style="min-width:0"><div class="chat-title-row"><button class="friend-name friend-profile-trigger" id="friendName" type="button" style="background:none;padding:0;text-align:left">Друг</button><button class="nick-edit" id="editFriendNick">✎ Ник</button></div><div class="friend-state" id="friendState">Личный чат BLOCK</div><div class="typing-indicator hidden" id="typingIndicator">Печатает…</div></div><div style="margin-left:auto;display:flex;gap:7px;align-items:center"><button class="ghost favorite-open" id="favoriteChatBtn" type="button" title="Открыть Избранное">☆ Избранное</button><button class="ghost" id="searchMessagesBtn">⌕ Поиск</button><button class="ghost" id="miniGameBtn" title="Мини-игры">🎮 Играть</button><button class="ghost" id="changeFriend" type="button" aria-label="Вернуться к списку чатов">← Чаты</button></div></header><div class="pinned-bar hidden" id="pinnedBar" role="button" tabindex="0"><span class="pinned-mark">📌</span><div class="pinned-copy"><strong>Закреплённое сообщение</strong><span id="pinnedText"></span></div><button class="pinned-clear" id="unpinMessage" type="button">Открепить</button></div><div class="message-search hidden" id="messageSearchPanel"><input id="messageSearchInput" type="search" placeholder="Найти сообщение…"><div id="messageSearchResults" class="message-search-results"></div></div><div class="messages" id="messages"><div class="date-pill">Сообщения</div></div><div class="composer-area"><div class="composer"><input id="fileInput" type="file" class="hidden" multiple><input id="photoInput" type="file" accept="image/*" class="hidden" multiple><input id="videoInput" type="file" accept="video/*" class="hidden" multiple><button class="tool" id="attachBtn" type="button" title="Фото, видео и файлы" aria-label="Прикрепить">＋</button><button class="tool" id="recordVoiceBtn" title="Записать голосовое сообщение" aria-label="Записать голосовое сообщение">🎙</button><button class="tool" id="scheduleMessageBtn" title="Отложенная отправка">🕒</button><span class="recording-indicator hidden" id="recordingIndicator">00:00</span><textarea id="messageInput" rows="1" placeholder="Написать сообщение…"></textarea><button class="send" id="sendBtn" title="Отправить">➤</button></div><div class="voice-preview hidden" id="voicePreview"><audio id="voicePreviewAudio" controls></audio><button id="cancelVoiceBtn" type="button">Отмена</button><button class="voice-send" id="sendVoiceBtn" type="button">Отправить</button></div><div class="long-message-offer hidden" id="longMessageOffer"><span>Сообщение большое — отправить его отдельным файлом?</span><button id="makeTextFileBtn" type="button">Создать message.txt</button></div><div class="composer-note">Enter — отправить · Shift + Enter — новая строка</div></div></section><div class="schedule-modal hidden" id="scheduleModal"><div class="schedule-card"><h2>Отложенная отправка</h2><p>Сообщение отправится в выбранное время, если BLOCK открыт. Если приложение закрыто, оно будет отправлено при следующем запуске.</p><label class="schedule-label">Текст сообщения<textarea id="scheduledText" rows="3" placeholder="Текст сообщения"></textarea></label><label class="schedule-label">Дата и время<input id="scheduledAt" type="datetime-local"></label><div class="schedule-actions"><button class="secondary" id="closeScheduleBtn" type="button">Закрыть</button><button class="primary" id="saveScheduledBtn" type="button">Запланировать</button></div><div class="scheduled-list-wrap"><strong>Запланированные сообщения</strong><div id="scheduledList" class="scheduled-list"></div></div></div></div>
+<section class="chat hidden" id="chatScreen"><header class="chat-head"><button class="avatar friend-profile-trigger" id="friendAvatar" type="button" aria-label="Открыть профиль друга">F</button><div style="min-width:0"><div class="chat-title-row"><button class="friend-name friend-profile-trigger" id="friendName" type="button" style="background:none;padding:0;text-align:left">Друг</button><button class="nick-edit" id="editFriendNick">✎ Ник</button></div><div class="friend-state" id="friendState">Личный чат BLOCK</div><div class="typing-indicator hidden" id="typingIndicator">Печатает…</div></div><div style="margin-left:auto;display:flex;gap:7px;align-items:center"><button class="ghost call-icon-btn" id="friendCallBtn" type="button" title="Позвонить" aria-label="Позвонить другу">☎</button><button class="ghost favorite-open" id="favoriteChatBtn" type="button" title="Открыть Избранное">☆ Избранное</button><button class="ghost" id="searchMessagesBtn">⌕ Поиск</button><button class="ghost" id="miniGameBtn" title="Мини-игры">🎮 Играть</button><button class="ghost" id="changeFriend" type="button" aria-label="Вернуться к списку чатов">← Чаты</button></div></header><div class="pinned-bar hidden" id="pinnedBar" role="button" tabindex="0"><span class="pinned-mark">📌</span><div class="pinned-copy"><strong>Закреплённое сообщение</strong><span id="pinnedText"></span></div><button class="pinned-clear" id="unpinMessage" type="button">Открепить</button></div><div class="message-search hidden" id="messageSearchPanel"><input id="messageSearchInput" type="search" placeholder="Найти сообщение…"><div id="messageSearchResults" class="message-search-results"></div></div><div class="messages" id="messages"><div class="date-pill">Сообщения</div></div><div class="composer-area"><div class="composer"><input id="fileInput" type="file" class="hidden" multiple><input id="photoInput" type="file" accept="image/*" class="hidden" multiple><input id="videoInput" type="file" accept="video/*" class="hidden" multiple><button class="tool" id="attachBtn" type="button" title="Фото, видео и файлы" aria-label="Прикрепить">＋</button><button class="tool" id="recordVoiceBtn" title="Записать голосовое сообщение" aria-label="Записать голосовое сообщение">🎙</button><button class="tool" id="scheduleMessageBtn" title="Отложенная отправка">🕒</button><span class="recording-indicator hidden" id="recordingIndicator">00:00</span><textarea id="messageInput" rows="1" placeholder="Написать сообщение…"></textarea><button class="send" id="sendBtn" title="Отправить">➤</button></div><div class="voice-preview hidden" id="voicePreview"><audio id="voicePreviewAudio" controls></audio><button id="cancelVoiceBtn" type="button">Отмена</button><button class="voice-send" id="sendVoiceBtn" type="button">Отправить</button></div><div class="long-message-offer hidden" id="longMessageOffer"><span>Сообщение большое — отправить его отдельным файлом?</span><button id="makeTextFileBtn" type="button">Создать message.txt</button></div><div class="composer-note">Enter — отправить · Shift + Enter — новая строка</div></div></section><div class="schedule-modal hidden" id="scheduleModal"><div class="schedule-card"><h2>Отложенная отправка</h2><p>Сообщение отправится в выбранное время, если BLOCK открыт. Если приложение закрыто, оно будет отправлено при следующем запуске.</p><label class="schedule-label">Текст сообщения<textarea id="scheduledText" rows="3" placeholder="Текст сообщения"></textarea></label><label class="schedule-label">Дата и время<input id="scheduledAt" type="datetime-local"></label><div class="schedule-actions"><button class="secondary" id="closeScheduleBtn" type="button">Закрыть</button><button class="primary" id="saveScheduledBtn" type="button">Запланировать</button></div><div class="scheduled-list-wrap"><strong>Запланированные сообщения</strong><div id="scheduledList" class="scheduled-list"></div></div></div></div>
 
 <section class="workspace-panel hidden" id="groupsScreen"><h1 class="panel-heading">Групповые чаты</h1><p class="panel-subtitle">Создавай общие комнаты и переписывайся сразу с несколькими участниками.</p><div class="groups-layout"><div class="groups-list-panel"><div class="groups-top"><strong>Мои группы</strong><button class="notes-new" id="createGroupBtn" type="button">＋ Создать</button></div><div class="groups-items" id="groupsList"><div class="group-empty">Загружаем группы…</div></div><div class="error" id="groupsError"></div></div><div class="group-chat-panel"><div class="group-chat-head"><strong id="groupChatTitle">Выбери группу</strong><div id="groupChatSubtitle" style="font-size:11px;color:var(--muted);margin-top:4px">Или создай новую</div></div><div class="group-chat-messages" id="groupMessages"><div class="group-empty">Групповые сообщения появятся здесь.</div></div><div class="group-send"><button class="tool" id="groupAttachBtn" type="button" title="Вложения" disabled>＋</button><input id="groupMessageInput" maxlength="3000" placeholder="Сообщение в группу…" disabled><button class="send" id="groupSendBtn" disabled>➤</button></div></div></div><div class="group-poll-modal hidden" id="groupPollModal"><div class="group-poll-card"><div class="attachment-sheet-head"><strong>Новый опрос</strong><button type="button" id="closeGroupPoll">×</button></div><label>Вопрос<input id="groupPollQuestion" maxlength="180" placeholder="О чём спросим группу?"></label><div id="groupPollOptions"><input maxlength="100" placeholder="Вариант 1"><input maxlength="100" placeholder="Вариант 2"></div><button type="button" id="addGroupPollOption" class="secondary">＋ Добавить вариант</button><div class="group-poll-actions"><button type="button" class="secondary" id="cancelGroupPoll">Отмена</button><button type="button" class="primary-mini" id="sendGroupPoll">Отправить опрос</button></div></div></div></section><section class="workspace-panel hidden" id="notesScreen"><h1 class="panel-heading">Заметки</h1><p class="panel-subtitle">Создавай личные заметки, редактируй их и находи нужное через поиск по заголовку и тексту.</p><div class="notes-layout"><div class="notes-list-panel"><div class="notes-list-top"><input class="notes-search" id="notesSearch" type="search" placeholder="Поиск заметок…"><button class="notes-new" id="noteNew" type="button">＋</button></div><div class="notes-items" id="notesList"><div class="notes-empty">Пока нет заметок.<br>Нажми «＋», чтобы создать первую.</div></div></div><div class="notes-editor-panel" id="notesEditor"><input class="notes-title-input" id="noteTitle" maxlength="100" placeholder="Название заметки"><textarea class="notes-body-input" id="noteBody" placeholder="Напиши здесь всё, что нужно сохранить…"></textarea><div class="notes-editor-footer"><span id="noteSaveStatus">Изменения сохраняются автоматически</span><button class="notes-delete" id="noteDelete" type="button">Удалить заметку</button></div></div></div></section><section class="workspace-panel hidden" id="toolsScreen"><h1 class="panel-heading">Инструменты</h1><p class="panel-subtitle">Небольшие полезные инструменты прямо внутри BLOCK.</p><div class="tool-grid">
 <div class="tool-card"><h3>⏳ Таймер</h3><p>Обратный отсчёт. Секундомер сюда не добавлял.</p><input id="timerMinutes" type="number" min="0" max="999" value="5" placeholder="Минуты"><input id="timerSeconds" type="number" min="0" max="59" value="0" placeholder="Секунды" style="margin-top:8px"><div class="timer-display" id="timerDisplay">05:00</div><div class="tool-actions"><button class="primary-mini" id="timerStart">Старт</button><button id="timerPause">Пауза</button><button id="timerReset">Сброс</button></div><div class="tool-result" id="timerStatus">Готов к запуску</div></div>
@@ -774,18 +774,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)};
 let currentScreen='authScreen',blockAdminPassword=null;
 let blockCallRoom=null,blockCallChannel=null,blockCallLocalStream=null,blockCallCameraTrack=null,blockCallMuted=false,blockCallPeers=new Map(),blockCallLeaving=false;
-let blockPendingOpenCalls=false;
-let blockCallsRoutePinned=localStorage.getItem('block_post_auth_route')==='calls';
-const BLOCK_POST_AUTH_ROUTE='block_post_auth_route';
-function consumeBlockCallsRoute(){const pending=blockCallsRoutePinned||blockPendingOpenCalls||localStorage.getItem(BLOCK_POST_AUTH_ROUTE)==='calls';if(pending){blockCallsRoutePinned=true;localStorage.setItem(BLOCK_POST_AUTH_ROUTE,'calls')}blockPendingOpenCalls=false;return pending;}
-function leaveCallsRoute(){blockCallsRoutePinned=false;blockPendingOpenCalls=false;localStorage.removeItem(BLOCK_POST_AUTH_ROUTE);}
-function openCallsScreen(){blockCallsRoutePinned=true;localStorage.setItem(BLOCK_POST_AUTH_ROUTE,'calls');if(!me){blockPendingOpenCalls=true;show('authScreen');$('authError').textContent='Войди или зарегистрируйся, чтобы создавать и открывать голосовые комнаты.';return false}blockPendingOpenCalls=false;show('callsScreen');return true;}
-function show(which){if(blockCallsRoutePinned&&(which==='chatScreen'||which==='pickScreen'))which='callsScreen';if(which!=='callsScreen'&&blockCallRoom&&!blockCallLeaving)blockCallLeave(true);if(which!=='settingsScreen'&&blockAdminPassword!==null){blockAdminPassword=null;$('adminPanel')?.classList.add('hidden');$('adminLoginCard')?.classList.remove('hidden');$('adminPasswordInput')&&($('adminPasswordInput').value='');$('adminError')&&($('adminError').textContent='');$('adminPanelError')&&($('adminPanelError').textContent='')}currentScreen=which;['authScreen','pickScreen','chatScreen','groupsScreen','gamesScreen','callsScreen','notesScreen','toolsScreen','settingsScreen'].forEach(id=>{const el=$(id);el.classList.toggle('hidden',id!==which);if(id===which){el.classList.remove('view-enter');void el.offsetWidth;el.classList.add('view-enter')}});const logged=which!=='authScreen';$('sidebar').classList.toggle('hidden',!logged);$('logoutBtn').classList.toggle('hidden',!logged);$('profileBtn').classList.toggle('hidden',!logged);$('pushBtn').classList.toggle('hidden',!logged);document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===which));if(which==='callsScreen')blockDirectOpen();}
+function show(which){if(which!=='settingsScreen'&&blockCallRoom&&!blockCallLeaving)blockCallLeave(true);if(which!=='settingsScreen'&&blockAdminPassword!==null){blockAdminPassword=null;$('adminPanel')?.classList.add('hidden');$('adminLoginCard')?.classList.remove('hidden');$('adminPasswordInput')&&($('adminPasswordInput').value='');$('adminError')&&($('adminError').textContent='');$('adminPanelError')&&($('adminPanelError').textContent='')}currentScreen=which;['authScreen','pickScreen','chatScreen','groupsScreen','gamesScreen','notesScreen','toolsScreen','settingsScreen'].forEach(id=>{const el=$(id);el.classList.toggle('hidden',id!==which);if(id===which){el.classList.remove('view-enter');void el.offsetWidth;el.classList.add('view-enter')}});const logged=which!=='authScreen';$('sidebar').classList.toggle('hidden',!logged);$('logoutBtn').classList.toggle('hidden',!logged);$('profileBtn').classList.toggle('hidden',!logged);$('pushBtn').classList.toggle('hidden',!logged);document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===which));}
 function avatarMarkup(user){const initial=esc((user?.username||'?').slice(0,1).toUpperCase());return user?.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="">':initial}
 function nickStore(){try{return JSON.parse(localStorage.getItem('block_friend_nicks_'+me.id)||'{}')}catch{return {}}}
 function friendDisplayName(user){return nickStore()[String(user.id)]||user.username}
 function isFavoritesChat(){return !!me&&!!friend&&String(friend.id)===String(me.id)}
-function renderFriendHeader(){renderPinnedBar();if(!friend)return;const saved=isFavoritesChat();$('friendName').textContent=saved?'Избранное':friendDisplayName(friend);$('friendAvatar').innerHTML=saved?'⭐':avatarMarkup(friend);$('friendState').textContent=saved?'Личные заметки и файлы':(friend.status_text||'Личный чат BLOCK');$('favoriteChatBtn').classList.toggle('active',saved);$('favoriteChatBtn').textContent=saved?'★ Избранное':'☆ Избранное';$('editFriendNick').classList.toggle('hidden',saved);$('changeFriend').textContent=saved?'К друзьям':'Сменить друга';}
+function renderFriendHeader(){renderPinnedBar();if(!friend)return;const saved=isFavoritesChat();$('friendName').textContent=saved?'Избранное':friendDisplayName(friend);$('friendAvatar').innerHTML=saved?'⭐':avatarMarkup(friend);$('friendState').textContent=saved?'Личные заметки и файлы':(friend.status_text||'Личный чат BLOCK');$('favoriteChatBtn').classList.toggle('active',saved);$('favoriteChatBtn').textContent=saved?'★ Избранное':'☆ Избранное';$('editFriendNick').classList.toggle('hidden',saved);$('changeFriend').textContent=saved?'К друзьям':'Сменить друга';$('friendCallBtn')?.classList.toggle('hidden',saved);}
 function openFriendProfile(){if(!friend)return;$('friendViewAvatar').innerHTML=avatarMarkup(friend);$('friendViewName').textContent=friend.username||'Пользователь BLOCK';$('friendProfileModal').classList.remove('hidden')}
 function setConnection(s){$('connectionText').textContent=s}
 
@@ -883,9 +877,9 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authErro
  const email=username+'@block.invalid';
  if(registerMode){const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;if(!data.session){$('authError').textContent='Аккаунт создан, но вход не завершён. Отключи Confirm email в Supabase → Authentication → Providers → Email, затем зарегистрируйся снова.';return}me=data.user;await loadProfile();startPresence()}
  else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;me=data.user;await loadProfile();startPresence()}
- localStorage.setItem(KEY,'1');if(consumeBlockCallsRoute()){openCallsScreen();return}await loadUsers();
+ localStorage.setItem(KEY,'1');await loadUsers();
  }catch(err){$('authError').textContent=errorText(err)}finally{$('authSubmit').disabled=false;authMode()}});
-async function loadUsers(){if(blockCallsRoutePinned||localStorage.getItem(BLOCK_POST_AUTH_ROUTE)==='calls'||blockPendingOpenCalls){openCallsScreen();return}show('pickScreen');$('usersList').innerHTML='<div class="empty">Загружаем пользователей…</div>';try{const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username');if(error)throw error;const active=localStorage.getItem(ACTIVE_CHAT);if(active==='self'){await openFriend(me);return}if(!data.length){$('usersList').innerHTML='<div class="empty">Пока никто не зарегистрировался. Можно открыть ⭐ Избранное из окна чата.</div>';return}const saved=localStorage.getItem(FRIEND),chosen=data.find(u=>String(u.id)===saved);if(chosen){await openFriend(chosen);return}$('usersList').innerHTML='';data.forEach(u=>{const b=document.createElement('button');b.className='user-row';b.innerHTML='<div class="avatar">'+avatarMarkup(u)+'</div><div><div class="user-name">'+esc(friendDisplayName(u))+'</div><div class="user-hint">'+esc(u.status_text||'Нажми, чтобы открыть личный чат')+'</div></div>';b.addEventListener('click',()=>openFriend(u));$('usersList').appendChild(b)})}catch(err){$('usersError').textContent=errorText(err);$('usersList').innerHTML='<div class="empty">Не удалось загрузить пользователей. Проверь SQL-настройку Supabase.</div>'}}
+async function loadUsers(){show('pickScreen');$('usersList').innerHTML='<div class="empty">Загружаем пользователей…</div>';try{const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username');if(error)throw error;const active=localStorage.getItem(ACTIVE_CHAT);if(active==='self'){await openFriend(me);return}if(!data.length){$('usersList').innerHTML='<div class="empty">Пока никто не зарегистрировался. Можно открыть ⭐ Избранное из окна чата.</div>';return}const saved=localStorage.getItem(FRIEND),chosen=data.find(u=>String(u.id)===saved);if(chosen){await openFriend(chosen);return}$('usersList').innerHTML='';data.forEach(u=>{const b=document.createElement('button');b.className='user-row';b.innerHTML='<div class="avatar">'+avatarMarkup(u)+'</div><div><div class="user-name">'+esc(friendDisplayName(u))+'</div><div class="user-hint">'+esc(u.status_text||'Нажми, чтобы открыть личный чат')+'</div></div>';b.addEventListener('click',()=>openFriend(u));$('usersList').appendChild(b)})}catch(err){$('usersError').textContent=errorText(err);$('usersList').innerHTML='<div class="empty">Не удалось загрузить пользователей. Проверь SQL-настройку Supabase.</div>'}}
 async function openFriend(u){if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(scheduledTimer){clearInterval(scheduledTimer);scheduledTimer=null}friend=u;lastHistoryAt=null;const selfChat=String(u.id)===String(me.id);localStorage.setItem(ACTIVE_CHAT,selfChat?'self':String(u.id));if(!selfChat)localStorage.setItem(FRIEND,String(u.id));$('messages').innerHTML='<div class="date-pill">'+(selfChat?'Избранное · видно только тебе':'Начало переписки')+'</div>';historyIds.clear();renderFriendHeader();show('chatScreen');await loadHistory();connectRealtime();pollTimer=setInterval(()=>{if(friend&&document.visibilityState==='visible'&&!document.hidden)loadHistory(true)},10000);scheduledTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!document.hidden)processScheduledMessages()},60000);processScheduledMessages()}
 function messageKey(m){return String(m.id)}
 async function addMessage(m){
@@ -1601,7 +1595,7 @@ $('deleteAccountBtn').addEventListener('click',async()=>{
   }
 });
 $('logoutBtn').addEventListener('click',async()=>{if(bsChannel){await db.removeChannel(bsChannel);bsChannel=null}await window.blockDirectLogout?.();if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime)db.removeChannel(groupRealtime);groupRealtime=null;await endVoiceCall(true);if(callChannel)db.removeChannel(callChannel);callChannel=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;try{await window.BlockNativeNotifications?.stopBackgroundMonitoring?.()}catch(e){console.warn('[BLOCK background service stop]',e)}await db.auth.signOut();localStorage.removeItem(KEY);localStorage.removeItem(FRIEND);me=null;friend=null;show('authScreen');setConnection('не подключено')});
-async function boot(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('ВСТАВЬТЕ_')){show('authScreen');$('authError').textContent='Нужно добавить URL и публичный ключ проекта Supabase в настройки сайта.';setConnection('не настроено');return}try{await ensureSupabaseClient();const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){show('authScreen');setConnection('не подключено');return}me=data.session.user;await loadProfile();startPresence();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls]',err));if(consumeBlockCallsRoute()){openCallsScreen();return}await loadUsers()}catch(err){show('authScreen');$('authError').textContent='Не удалось подключиться к Supabase: '+errorText(err);setConnection('ошибка подключения')}}
+async function boot(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('ВСТАВЬТЕ_')){show('authScreen');$('authError').textContent='Нужно добавить URL и публичный ключ проекта Supabase в настройки сайта.';setConnection('не настроено');return}try{await ensureSupabaseClient();const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){show('authScreen');setConnection('не подключено');return}me=data.session.user;await loadProfile();startPresence();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls]',err));await loadUsers()}catch(err){show('authScreen');$('authError').textContent='Не удалось подключиться к Supabase: '+errorText(err);setConnection('ошибка подключения')}}
 
 
 let blockNotes=[],activeNoteId=null,noteSaveTimer=null,renderedNoteId=null;
@@ -1850,7 +1844,7 @@ $('resetSettings').addEventListener('click',()=>{localStorage.removeItem('block_
 
 
 loadLauncherSettings();$('settingsStatus').textContent='Настройки сброшены.'});
-document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='callsScreen'){openCallsScreen();return}leaveCallsRoute();show(b.dataset.view);if(b.dataset.view==='groupsScreen')loadGroups();if(b.dataset.view==='gamesScreen'){ $('gameCatalog').classList.remove('hidden');$('bsGameArea').classList.add('hidden');$('tttGameArea').classList.add('hidden');$('rpsGameArea').classList.add('hidden');$('c4GameArea').classList.add('hidden');loadBattleshipUsers()}}));
+document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.view);if(b.dataset.view==='groupsScreen')loadGroups();if(b.dataset.view==='gamesScreen'){ $('gameCatalog').classList.remove('hidden');$('bsGameArea').classList.add('hidden');$('tttGameArea').classList.add('hidden');$('rpsGameArea').classList.add('hidden');$('c4GameArea').classList.add('hidden');loadBattleshipUsers()}}));
 document.querySelectorAll('[data-game-select]').forEach(b=>b.addEventListener('click',()=>{const game=b.dataset.gameSelect;$('gameCatalog').classList.add('hidden');$('bsGameArea').classList.add('hidden');$('tttGameArea').classList.add('hidden');$('rpsGameArea').classList.add('hidden');$('c4GameArea').classList.add('hidden');if(game==='connect4'){$('c4GameArea').classList.remove('hidden');loadBattleshipUsers();renderC4()}else if(game==='battleship'){$('bsGameArea').classList.remove('hidden');loadBattleshipUsers()}else if(game==='rps'){$('rpsGameArea').classList.remove('hidden');loadBattleshipUsers();renderRps()}else if(game==='tictactoe'){if(!friend){toast('Сначала выбери собеседника в чате BLOCK.');$('gameCatalog').classList.remove('hidden');return}$('tttGameArea').classList.remove('hidden');$('tttOpponentHint').textContent='Играешь с '+(friend.username||'собеседником')+'. Нажми «Пригласить друга».';miniGame=null;miniGameRole=null;$('miniGameInvite').hidden=false;$('miniGameAccept').hidden=true;$('miniGameReject').hidden=true;drawMiniGame()}}));
 $('bsBackToGames').addEventListener('click',()=>{$('bsGameArea').classList.add('hidden');$('gameCatalog').classList.remove('hidden')});
 $('sideProfileBtn').addEventListener('click',openProfile);
@@ -2124,9 +2118,8 @@ $('callCreateName')?.addEventListener('keydown',e=>{if(e.key==='Enter')blockCall
 $('callMicBtn')?.addEventListener('click',blockCallToggleMic);$('callCameraBtn')?.addEventListener('click',blockCallToggleCamera);
 $('callLeaveBtn')?.addEventListener('click',()=>blockCallLeave(true));$('callCloseRoomBtn')?.addEventListener('click',()=>blockCallLeave(true));
 $('callCopyNameBtn')?.addEventListener('click',async()=>{if(!blockCallRoom)return;try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}catch{toast('Название комнаты: '+blockCallRoom.room_name)}});
-window.blockOpenCalls=()=>openCallsScreen();
-window.blockOpenMessenger=()=>{leaveCallsRoute();show(me?'chatScreen':'authScreen')};
-window.blockLeaveCall=()=>{leaveCallsRoute();if(blockCallRoom)blockCallLeave(true)};
+window.blockOpenMessenger=()=>show(me?'chatScreen':'authScreen');
+window.blockLeaveCall=()=>{if(blockCallRoom)blockCallLeave(true)};
 
 
 /* BLOCK direct 1-to-1 calls — private Supabase Realtime signaling + WebRTC */
@@ -2244,7 +2237,7 @@ async function blockDirectOpen(){
 }
 function blockDirectShowStage(user,status){
  document.body.classList.add('block-calls-in-call');
- $('blockDirectListView').classList.add('hidden');$('blockDirectStage').classList.remove('hidden');
+ $('blockDirectStage').classList.remove('hidden');
  $('blockDirectAvatar').innerHTML=blockDirectAvatarMarkup(user);$('blockDirectAvatar').style.display='grid';
  $('blockDirectRemoteVideo').style.display='none';$('blockDirectRemoteVideo').srcObject=null;
  $('blockDirectPersonName').textContent=user.username||'Пользователь BLOCK';blockDirectStatus(status||'Подключаемся…');
@@ -2289,7 +2282,7 @@ async function blockDirectHandleInvite(payload){
  if(blockDirectPC||blockDirectCallBusy||blockDirectIncomingData){await blockDirectRespondBusy(payload).catch(()=>{});return}
  let user=blockDirectPeopleCache.find(item=>String(item.id)===String(senderId));
  if(!user){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',senderId).maybeSingle();if(error||!data)return;user=data}
- blockDirectIncomingData={payload:{callId:String(callId)},user};show('callsScreen');
+ blockDirectIncomingData={payload:{callId:String(callId)},user};window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'messenger'}}));show(friend?'chatScreen':'pickScreen');
  $('blockDirectIncomingAvatar').innerHTML=blockDirectAvatarMarkup(user);
  $('blockDirectIncomingText').textContent=(user.username||payload.caller_name||'Пользователь BLOCK')+' звонит тебе';
  $('blockDirectIncoming').classList.remove('hidden');
@@ -2426,8 +2419,8 @@ async function blockDirectEndCall(notify){
  const channelToRemove=blockDirectCallChannel;blockDirectCallChannel=null;
  if(channelToRemove&&db){Promise.resolve().then(()=>db.removeChannel(channelToRemove)).catch(err=>console.warn('[BLOCK call channel cleanup]',err))}
  blockDirectOther=null;blockDirectCallId=null;blockDirectCallBusy=false;
- const stage=$('blockDirectStage'),listView=$('blockDirectListView');
- if(stage)stage.classList.add('hidden');if(listView)listView.classList.remove('hidden');
+ const stage=$('blockDirectStage');
+ if(stage)stage.classList.add('hidden');
  if(blockDirectIncomingData){$('blockDirectIncoming').classList.add('hidden');blockDirectIncomingData=null}
 }
 $('blockDirectRefresh')?.addEventListener('click',blockDirectOpen);$('blockDirectSearch')?.addEventListener('input',blockDirectRenderPeople);
@@ -2469,6 +2462,8 @@ const blockCallControlActions={
  }
 };
 // Export the real closures; final DOM-ready binder attaches handlers directly to the actual buttons.
+window.blockDirectCallFriend=()=>{if(!friend||isFavoritesChat()){toast('Открой чат с другом, чтобы позвонить.');return}if(blockDirectCallBusy||blockDirectPC){toast('Сначала заверши текущий звонок.');return}blockDirectStartCall(friend).catch(err=>{console.error('[BLOCK in-chat call]',err);toast(err.message||'Не удалось начать звонок')})};
+blockCallControlActions.friendCallBtn=()=>window.blockDirectCallFriend?.();
 window.__blockCallControlActions=blockCallControlActions;
 window.__blockDirectRenderPeople=()=>blockDirectRenderPeople();
 
@@ -2477,114 +2472,10 @@ authMode();boot();
 </script>
 
 
-<style id="block-calls-standalone-page-style">
-#blockGlobalPages[data-section="calls"]{
- display:block;overflow:auto;align-items:stretch;justify-content:flex-start;
- padding:16px 14px calc(98px + env(safe-area-inset-bottom));
-}
-#blockGlobalPages[data-section="calls"] #callsScreen{
- display:block;width:min(1080px,100%);height:100%;min-height:100%;
- margin:0 auto;padding:0;overflow:auto;
- border:1px solid #ffffff19;border-radius:24px;
- background:linear-gradient(145deg,#131f32f5,#0c1524f5);
- box-shadow:0 22px 75px #0007;
-}
-#blockGlobalPages[data-section="calls"] #callsScreen.hidden{display:none!important}
-#blockGlobalPages[data-section="calls"] .block-direct-wrap{width:100%;max-width:980px;margin:0 auto;padding:clamp(16px,3vw,32px)}
-#blockGlobalPages[data-section="calls"] #callsScreen:not(.hidden){display:block!important;visibility:visible!important;opacity:1!important}
-#blockGlobalPages[data-section="calls"] #blockDirectListView:not(.hidden){display:block!important;visibility:visible!important}
-#blockGlobalPages[data-section="calls"] #blockDirectPeople{display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:repeat(2,minmax(0,1fr))}
-#blockGlobalPages[data-section="calls"] .block-direct-person{display:flex!important;visibility:visible!important}
-@media(max-width:600px){
- #blockGlobalPages[data-section="calls"]{padding:9px 8px calc(92px + env(safe-area-inset-bottom))}
- #blockGlobalPages[data-section="calls"] #callsScreen{border-radius:18px}
- #blockGlobalPages[data-section="calls"] .block-direct-wrap{padding:16px 12px}
-}
 
-/* BLOCK compact phone layout: denser screens, smaller cards and call controls */
-@media(max-width:600px){
- .topbar{height:54px!important;padding:0 11px!important}
- .brand-mark{width:32px!important;height:32px!important}
- .content{padding:10px!important}
- .window{border-radius:0!important}
- .workspace-panel{padding:12px!important;border-radius:16px!important}
- .panel-heading{font-size:21px!important;line-height:1.15!important}
- .panel-subtitle{font-size:11px!important;margin-top:4px!important}
- .block-global-nav{gap:4px!important;padding:5px!important}
- .block-global-tab{min-height:45px!important;padding:4px 2px!important;font-size:9px!important}
- .block-global-tab .block-tab-icon{font-size:15px!important}
- .block-projects-grid{grid-template-columns:1fr!important;gap:9px!important}
- .block-project-card{padding:13px!important;border-radius:16px!important}
- .block-direct-wrap{padding:10px!important}
- .block-direct-head{gap:8px!important;margin-bottom:12px!important}
- .block-direct-head .panel-heading{font-size:22px!important}
- .block-direct-search{margin:8px 0 12px!important}
- .block-direct-people{grid-template-columns:1fr!important;gap:7px!important}
- .block-direct-person{min-height:54px!important;padding:9px 10px!important;border-radius:13px!important}
- .block-direct-stage{min-height:0!important;height:calc(100dvh - 160px)!important;border-radius:16px!important}
- .block-direct-stage-top{padding:9px 11px!important}
- .block-direct-person-stage{min-height:0!important;padding:14px 10px 18px!important}
- .block-direct-avatar{width:96px!important;height:96px!important;font-size:34px!important;margin-bottom:10px!important}
- .block-direct-person-name{font-size:16px!important}
- .block-direct-call-status{font-size:11px!important}
- .block-direct-call-time{font-size:13px!important}
- .block-direct-controls{gap:7px!important;padding:9px 8px max(10px,env(safe-area-inset-bottom))!important}
- .block-direct-control{min-width:0!important;flex:1!important;min-height:58px!important;padding:8px 3px!important;border-radius:13px!important;gap:3px!important}
- .block-direct-control span{font-size:19px!important}
- .block-direct-control small{font-size:9px!important;white-space:normal!important;text-align:center!important;line-height:1.15!important}
- #blockGlobalPages[data-section="calls"]{padding:7px 6px calc(78px + env(safe-area-inset-bottom))!important}
- #blockGlobalPages[data-section="calls"] #callsScreen{border-radius:14px!important}
- #blockGlobalPages[data-section="calls"] .block-direct-wrap{padding:10px!important}
-}
-@media(max-width:380px){
- .block-direct-controls{gap:5px!important}
- .block-direct-control{padding:7px 2px!important}
- .block-direct-control small{font-size:8px!important}
-}
-
-</style>
 <div id="blockGlobalPages" aria-live="polite" data-section="live">
  <section class="block-settings-view" id="blockSettingsView" aria-label="Настройки BLOCK"></section>
- <section class="workspace-panel hidden" id="callsScreen">
- <div class="block-direct-wrap">
-  <header class="block-direct-head">
-   <div><div class="block-direct-kicker">BLOCK · ЛИЧНЫЕ ЗВОНКИ</div><h1 class="panel-heading">Звонки</h1><p class="panel-subtitle">Выбери друга и начни аудио- или видеозвонок.</p></div>
-   <button class="block-direct-refresh" id="blockDirectRefresh" type="button" aria-label="Обновить список">↻</button>
-  </header>
-  <div class="block-direct-list-view" id="blockDirectListView">
-   <div class="block-direct-search"><span>⌕</span><input id="blockDirectSearch" type="search" placeholder="Найти друга…" autocomplete="off" aria-label="Поиск друга"></div>
-   <div class="block-direct-list-label"><strong>Контакты BLOCK</strong><span id="blockDirectCount">Загружаем…</span></div>
-   <div class="block-direct-people" id="blockDirectPeople"><div class="block-direct-empty">Подключаем список пользователей…</div></div>
-   <div class="block-direct-footnote">🔒 Соединение между устройствами устанавливается напрямую. Камера включается только по нажатию.</div>
-   <div class="block-direct-error" id="blockDirectError" role="status" aria-live="polite"></div>
-  </div>
-  <div class="block-direct-stage hidden" id="blockDirectStage">
-   <div class="block-direct-stage-top"><button type="button" class="block-direct-back" id="blockDirectBack">← Контакты</button><span class="block-direct-secure">🔒 Личный звонок</span></div>
-   <div class="block-direct-person-stage">
-    <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
-    <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
-    <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
-    <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
-    <div class="block-direct-call-status" id="blockDirectCallStatus">Вызов…</div>
-    <div class="block-direct-call-time" id="blockDirectCallTime">00:00</div>
-   </div>
-   <div class="block-direct-controls">
-    <button type="button" class="block-direct-control" id="blockDirectMic"><span>🎙️</span><small>Выключить микрофон</small></button>
-    <button type="button" class="block-direct-control" id="blockDirectCamera"><span>📷</span><small>Включить камеру</small></button>
-    <button type="button" class="block-direct-control block-direct-hangup" id="blockDirectHangup"><span>☎</span><small>Завершить</small></button>
-   </div>
-  </div>
-  <div class="block-direct-incoming hidden" id="blockDirectIncoming" role="dialog" aria-modal="true" aria-labelledby="blockDirectIncomingTitle">
-   <div class="block-direct-incoming-card">
-    <div class="block-direct-incoming-kicker">ВХОДЯЩИЙ ЗВОНОК</div>
-    <div class="block-direct-incoming-avatar" id="blockDirectIncomingAvatar">B</div>
-    <h2 id="blockDirectIncomingTitle">Тебе звонят</h2><p id="blockDirectIncomingText">Пользователь BLOCK</p>
-    <div class="block-direct-incoming-actions"><button type="button" id="blockDirectReject" class="block-direct-reject">Отклонить</button><button type="button" id="blockDirectAccept" class="block-direct-accept">Принять</button></div>
-   </div>
-  </div>
- </div>
- <div id="blockLegacyCallRooms" class="hidden" aria-hidden="true"><div class="calls-wrap"><div class="calls-heading"><div><h1 class="panel-heading">🎙️ BLOCK CALLS</h1><p class="panel-subtitle">Голосовые комнаты для друзей. Создай комнату или подключись по её названию.</p></div><span class="calls-live-chip"><i></i> REALTIME</span></div><div id="callLobby" class="call-lobby"><div class="call-lobby-card"><div class="call-card-icon">＋</div><h2>Создать комнату</h2><p>Придумай название и пригласи друзей. Они смогут войти по этому названию.</p><label class="call-field-label" for="callCreateName">Название комнаты</label><input class="call-input" id="callCreateName" maxlength="40" placeholder="Например, Вечерний чат"><button class="call-primary" id="callCreateBtn" type="button">Создать комнату <span>→</span></button></div><div class="call-lobby-card"><div class="call-card-icon join">↗</div><h2>Войти в комнату</h2><p>Введи точное название комнаты, которую создал твой друг.</p><label class="call-field-label" for="callJoinName">Название комнаты</label><input class="call-input" id="callJoinName" maxlength="40" placeholder="Название комнаты друга"><button class="call-secondary" id="callJoinBtn" type="button">Войти в комнату <span>→</span></button></div></div><div class="call-tip">🔒 Микрофон включается только после твоего действия и разрешения браузера. Камера по умолчанию выключена.</div><div class="error" id="callLobbyError" role="status" aria-live="polite"></div></div><div id="callRoomView" class="hidden"><div class="call-room-head"><div><div class="call-room-kicker">ГОЛОСОВАЯ КОМНАТА</div><h2 id="callRoomTitle">Комната</h2><div class="call-room-status" id="callRoomStatus">Подключаемся…</div></div><div class="call-room-head-actions"><button class="call-copy-btn" id="callCopyNameBtn" type="button">⧉ Скопировать название</button><button class="call-close-btn" id="callCloseRoomBtn" type="button" title="Закрыть комнату">×</button></div></div><div class="call-stage" id="callParticipants"></div><div class="call-bottom"><div class="call-bottom-info"><strong id="callMemberCount">1 участник</strong><span>Звук передаётся напрямую между участниками</span></div><div class="call-controls"><button class="call-control" id="callMicBtn" type="button"><span>🎙️</span><small>Выключить микрофон</small></button><button class="call-control" id="callCameraBtn" type="button"><span>📷</span><small>Включить камеру</small></button><button class="call-control call-leave" id="callLeaveBtn" type="button"><span>☎</span><small>Отключиться</small></button></div></div></div></div></div>
-</section>
+ 
 
  <section class="block-launcher-view" id="blockLauncherView" aria-label="Block Launcher — Minecraft">
   <header class="bl-hero">
@@ -2632,7 +2523,6 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
 <nav id="blockGlobalNav" aria-label="Разделы BLOCK">
   <button class="block-global-tab" type="button" data-block-tab="live" aria-pressed="false"><span class="block-tab-icon">✦</span><span>Live</span></button>
   <button class="block-global-tab" type="button" data-block-tab="messenger" aria-pressed="true"><span class="block-tab-icon">💬</span><span>Messenger</span></button>
-  <button class="block-global-tab" type="button" data-block-tab="calls" aria-pressed="false"><span class="block-tab-icon">🎙️</span><span>Звонки</span></button>
   <button class="block-global-tab" type="button" data-block-tab="settings" aria-pressed="false"><span class="block-tab-icon">⚙️</span><span>Настройки</span></button>
 </nav>
 <script id="block-global-navigation">
@@ -2643,7 +2533,6 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
  if(!nav||!shell||!pages)return;
  const settingsHost=document.getElementById('blockSettingsView');
  const settingsPanel=document.getElementById('settingsScreen');
- const callsPanel=document.getElementById('callsScreen');
  if(settingsHost&&settingsPanel&&settingsPanel.parentElement!==settingsHost)settingsHost.appendChild(settingsPanel);
  const sidebar=document.getElementById('sidebar');
  function markActive(tab){
@@ -2666,8 +2555,7 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
    resetPageSections();
    return;
   }
-  if(tab==='calls'){
-   shell.style.display='none';nav.style.display='';
+  shell.style.display='none';nav.style.display='';
    pages.style.display='';pages.dataset.section='calls';pages.classList.add('active');
    document.body.dataset.blockSection='calls';
    resetPageSections();
@@ -2713,7 +2601,7 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
  });
  window.addEventListener('block-navigate',event=>{
   const tab=event.detail?.tab;
-  if(['messenger','live','calls','settings'].includes(tab))activate(tab);
+  if(['messenger','live','settings'].includes(tab))activate(tab);
  });
 })();
 </script>
@@ -2955,7 +2843,6 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
    <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Автономный помощник: диалог, базовые знания и история без внешних API.</p></button>
    <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="calls"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎙️</div><h3>BLOCK CALLS</h3><p>Личные аудио- и видеозвонки с друзьями — прямо в BLOCK.</p></button>
   </div>
   
   <section class="block-projects-section" aria-label="Проекты BLOCK">
@@ -3110,13 +2997,6 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=detail.querySelector('[data-block-home]');if(back){back.innerHTML='← <span>Назад</span>';back.setAttribute('aria-label','Назад в BLOCK')}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
   if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}
-  if(key==='calls'){
-   portal.style.display='none';shell.style.display='none';nav.style.display='';homeButton.style.display='block';
-   const callsTab=nav.querySelector('[data-block-tab="calls"]');
-   if(callsTab)callsTab.click();
-   else{pages.style.display='';pages.dataset.section='calls';pages.classList.add('active');if(window.blockOpenCalls)window.blockOpenCalls();}
-   return;
-  }
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
@@ -3445,7 +3325,7 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
 <script id="block-calls-direct-button-binding">
 (function(){
  const handlers=window.__blockCallControlActions||{};
- const ids=['blockDirectMic','blockDirectCamera','blockDirectHangup','blockDirectAccept','blockDirectReject','blockDirectRefresh','blockDirectBack','callCreateBtn','callJoinBtn','callMicBtn','callCameraBtn','callLeaveBtn','callCloseRoomBtn','callCopyNameBtn'];
+ const ids=['friendCallBtn','blockDirectMic','blockDirectCamera','blockDirectHangup','blockDirectAccept','blockDirectReject'];
  for(const id of ids){
   const button=document.getElementById(id),action=handlers[id];
   if(!button||typeof action!=='function'||button.dataset.blockCallDirectBound==='1')continue;
@@ -3486,6 +3366,39 @@ body.block-calls-in-call .block-direct-stage-top,
 body.block-calls-in-call .block-direct-controls{position:relative!important;z-index:10020!important;pointer-events:auto!important}
 body.block-calls-in-call .block-direct-control,
 body.block-calls-in-call .block-direct-back{position:relative!important;z-index:10021!important;pointer-events:auto!important;touch-action:manipulation!important}
+</style>
+<div class="block-direct-stage hidden" id="blockDirectStage">
+   <div class="block-direct-stage-top"><span class="block-direct-secure">BLOCK · ЛИЧНЫЙ ЗВОНОК</span><span class="block-direct-secure">🔒 Личный звонок</span></div>
+   <div class="block-direct-person-stage">
+    <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
+    <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
+    <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
+    <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
+    <div class="block-direct-call-status" id="blockDirectCallStatus">Вызов…</div>
+    <div class="block-direct-call-time" id="blockDirectCallTime">00:00</div>
+   </div>
+   <div class="block-direct-controls">
+    <button type="button" class="block-direct-control" id="blockDirectMic"><span>🎙️</span><small>Выключить микрофон</small></button>
+    <button type="button" class="block-direct-control" id="blockDirectCamera"><span>📷</span><small>Включить камеру</small></button>
+    <button type="button" class="block-direct-control block-direct-hangup" id="blockDirectHangup"><span>☎</span><small>Завершить</small></button>
+   </div>
+  </div>
+<div class="block-direct-incoming hidden" id="blockDirectIncoming" role="dialog" aria-modal="true" aria-labelledby="blockDirectIncomingTitle">
+   <div class="block-direct-incoming-card">
+    <div class="block-direct-incoming-kicker">ВХОДЯЩИЙ ЗВОНОК</div>
+    <div class="block-direct-incoming-avatar" id="blockDirectIncomingAvatar">B</div>
+    <h2 id="blockDirectIncomingTitle">Тебе звонят</h2><p id="blockDirectIncomingText">Пользователь BLOCK</p>
+    <div class="block-direct-incoming-actions"><button type="button" id="blockDirectReject" class="block-direct-reject">Отклонить</button><button type="button" id="blockDirectAccept" class="block-direct-accept">Принять</button></div>
+   </div>
+  </div>
+<style id="block-messenger-call-overlay-style">
+/* BLOCK in-chat one-to-one calling overlay */
+.block-direct-stage{position:fixed!important;inset:0!important;z-index:2000!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important}
+.block-direct-stage.hidden{display:none!important}
+.block-direct-person-stage{min-height:0!important;flex:1 1 auto!important}
+.block-direct-incoming{z-index:2100!important}
+.call-icon-btn{width:40px;min-width:40px;height:40px;padding:0!important;display:grid;place-items:center;font-size:21px!important;border-radius:13px!important}
+@media(max-width:600px){.call-icon-btn{width:36px;min-width:36px;height:36px}.block-direct-stage-top{padding-top:max(12px,env(safe-area-inset-top))!important}}
 </style>
 </body>
 </html>
