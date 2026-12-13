@@ -1,8 +1,10 @@
-import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, copyFile, cp } from 'node:fs/promises';
 import { build } from 'esbuild';
 
 await mkdir('www', { recursive: true });
 await copyFile('index.html', 'www/index.html');
+await copyFile('sw.js', 'www/sw.js');
+await cp('downloads', 'www/downloads', { recursive: true });
 
 await build({
   entryPoints: ['native-notifications-entry.js'],
@@ -20,4 +22,4 @@ if (!page.includes(tag)) {
   if (!page.includes('</body>')) throw new Error('В index.html не найден закрывающий тег body');
   await writeFile('www/index.html', page.replace('</body>', tag + '\n</body>'));
 }
-console.log('BLOCK Android web assets prepared, native notification bridge bundled.');
+console.log('BLOCK web assets prepared for GitHub Pages and remote Android WebView.');
