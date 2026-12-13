@@ -2174,14 +2174,21 @@ async function blockDirectSignal(type,data){
 }
 function blockDirectRenderPeople(){
  const list=$('blockDirectPeople'),q=String($('blockDirectSearch')?.value||'').trim().toLocaleLowerCase('ru');
+ const listView=$('blockDirectListView'),screen=$('callsScreen');
  if(!list)return;
+ if(screen)screen.classList.remove('hidden');
+ if(listView){listView.classList.remove('hidden');listView.style.display='block'}
+ list.style.display='grid';list.style.visibility='visible';list.style.opacity='1';
  const filtered=blockDirectPeopleCache.filter(u=>String(u.username||'').toLocaleLowerCase('ru').includes(q));
  $('blockDirectCount').textContent=filtered.length+' '+(filtered.length===1?'контакт':filtered.length>=2&&filtered.length<=4?'контакта':'контактов');
  if(!filtered.length){list.innerHTML='<div class="block-direct-empty">'+(q?'Ничего не найдено.':'Пока нет других аккаунтов BLOCK.')+'</div>';return}
  list.innerHTML=filtered.map(user=>'<button type="button" class="block-direct-person" data-direct-user="'+esc(user.id)+'"><div class="block-direct-person-avatar">'+blockDirectAvatarMarkup(user)+'</div><div class="block-direct-person-meta"><div class="block-direct-person-name">'+esc(user.username||'Пользователь')+'</div><div class="block-direct-person-sub">Нажми, чтобы позвонить</div></div><span class="block-direct-person-arrow">›</span></button>').join('');
 }
 async function blockDirectLoadPeople(){
- const list=$('blockDirectPeople');if(list)list.innerHTML='<div class="block-direct-empty">Загружаем контакты…</div>';
+ const list=$('blockDirectPeople');if(list){list.style.display='grid';list.style.visibility='visible';list.innerHTML='<div class="block-direct-empty">Загружаем контакты…</div>'}
+ const listView=$('blockDirectListView'),screen=$('callsScreen');
+ if(screen)screen.classList.remove('hidden');
+ if(listView){listView.classList.remove('hidden');listView.style.display='block'}
  const count=$('blockDirectCount');if(count)count.textContent='Загружаем…';
  try{
   if(!db||!me?.id)throw new Error('Сеанс входа истёк. Выйди и войди в BLOCK заново.');
@@ -2398,6 +2405,10 @@ authMode();boot();
 }
 #blockGlobalPages[data-section="calls"] #callsScreen.hidden{display:none!important}
 #blockGlobalPages[data-section="calls"] .block-direct-wrap{width:100%;max-width:980px;margin:0 auto;padding:clamp(16px,3vw,32px)}
+#blockGlobalPages[data-section="calls"] #callsScreen:not(.hidden){display:block!important;visibility:visible!important;opacity:1!important}
+#blockGlobalPages[data-section="calls"] #blockDirectListView:not(.hidden){display:block!important;visibility:visible!important}
+#blockGlobalPages[data-section="calls"] #blockDirectPeople{display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+#blockGlobalPages[data-section="calls"] .block-direct-person{display:flex!important;visibility:visible!important}
 @media(max-width:600px){
  #blockGlobalPages[data-section="calls"]{padding:9px 8px calc(92px + env(safe-area-inset-bottom))}
  #blockGlobalPages[data-section="calls"] #callsScreen{border-radius:18px}
