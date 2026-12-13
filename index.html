@@ -636,6 +636,46 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 @media(prefers-reduced-motion:reduce){#blockStartupSplash .splash-mark,#blockStartupSplash .splash-progress{animation:none}#blockStartupSplash{transition:none}}
 </style>
 
+<style id="block-layout-overlap-fix">
+button{min-width:0;max-width:100%}
+.topbar{height:auto;min-height:72px;flex-wrap:wrap;row-gap:9px;padding:12px 16px}
+.top-actions{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.top-actions>*{min-width:0;max-width:100%}
+.chat-head{height:auto;min-height:62px;flex-wrap:wrap;align-content:center;gap:8px}
+.chat-head>div:nth-child(2){flex:1 1 130px;min-width:0}
+.chat-head>div:last-child{margin-left:auto!important;max-width:100%;display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+.chat-head>div:last-child .ghost{min-width:0;white-space:normal;line-height:1.15;padding:8px 9px}
+.profile-actions,.tool-actions,.game-actions,.group-poll-actions,.block-direct-incoming-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.profile-actions>button,.tool-actions>button,.game-actions>button,.group-poll-actions>button,.block-direct-incoming-actions>button{flex:1 1 125px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.composer,.voice-preview{min-width:0;max-width:100%}
+.composer textarea{min-width:0}
+.voice-preview{flex-wrap:wrap}
+.voice-preview audio{min-width:0;flex:1 1 150px}
+.block-direct-controls{display:flex;flex-wrap:wrap;gap:9px}
+.block-direct-control{flex:1 1 110px;min-width:0;max-width:170px}
+.block-direct-control small{white-space:normal;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.block-direct-stage{min-width:0}
+@media(max-width:760px){
+ .shell{padding:8px}
+ .window{width:100%;height:calc(100dvh - 16px);min-height:0;border-radius:18px}
+ .topbar{padding:10px 12px;gap:9px}
+ .top-actions{flex:1 1 100%;justify-content:flex-start}
+ .chat-head{padding:8px;gap:7px}
+ .chat-head>div:last-child{flex:1 1 100%;width:100%;margin-left:0!important;justify-content:flex-start}
+ .chat-head>div:last-child .ghost{flex:0 1 auto}
+ .composer-area{padding-left:7px;padding-right:7px}
+ .block-direct-controls{padding:14px 8px max(14px,env(safe-area-inset-bottom))}
+ .block-direct-control{flex:1 1 28%;max-width:none;padding:11px 6px}
+}
+@media(max-width:420px){
+ .chat-head>div:last-child .ghost{font-size:11px;padding:7px 8px}
+ .block-direct-controls{gap:6px}
+ .block-direct-control{flex-basis:28%;padding:10px 4px}
+ .block-direct-control small{font-size:9px}
+ .attachment-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-actions>button,.tool-actions>button,.game-actions>button,.group-poll-actions>button{flex-basis:100%}
+}
+</style>
 </head>
 <body>
 
@@ -756,9 +796,9 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 let blockDirectInboxUser=null,blockDirectSeenInvites=new Set(),blockDirectInboxPollTimer=null,blockDirectInboxPollBusy=false;
 let blockDirectSignalPollTimer=null,blockDirectSignalPollBusy=false,blockDirectSeenSignals=new Set();
 let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
-let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
+let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectAudioSender=null,blockDirectRemoteStream=null,blockDirectRemoteAudioStream=null;
 let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectCameraBusy=false,blockDirectIncomingData=null;
-let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null,blockDirectAttempt=0;
+let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null,blockDirectAttempt=0,blockDirectConnectionTimer=null,blockDirectEnding=false;
 // Export Calls before the rest of the application initializes.
 const SUPABASE_URL='https://bohnivogyrohzbawyxpe.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
@@ -2208,8 +2248,8 @@ function blockDirectStartSignalPolling(){
  if(blockDirectSignalPollTimer)return;
  void blockDirectPollSignals();
  blockDirectSignalPollTimer=setInterval(()=>{
-  if(document.visibilityState==='visible'&&!document.hidden)void blockDirectPollSignals();
- },800);
+  if(blockDirectCallId&&blockDirectPC)void blockDirectPollSignals();
+ },1100);
 }
 async function blockDirectPollSignals(){
  if(!db||!me?.id||!blockDirectOther||!blockDirectCallId||blockDirectSignalPollBusy)return;
@@ -2285,6 +2325,16 @@ async function blockDirectShowCallError(user,title,err){
 }
 function blockDirectStartClock(){if(blockDirectClock)clearInterval(blockDirectClock);blockDirectCallStartedAt=Date.now();blockDirectClock=setInterval(()=>{const secs=Math.floor((Date.now()-blockDirectCallStartedAt)/1000);$('blockDirectCallTime').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')},1000)}
 async function blockDirectGetMicrophone(){if(!navigator.mediaDevices?.getUserMedia)throw new Error('Для звонков нужен HTTPS и современный браузер с доступом к микрофону.');const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});blockDirectLocalStream=stream;blockDirectMuted=false;return stream}
+function blockDirectWatchConnection(callId){
+ if(blockDirectConnectionTimer)clearTimeout(blockDirectConnectionTimer);
+ blockDirectConnectionTimer=setTimeout(()=>{
+  if(String(blockDirectCallId)!==String(callId)||!blockDirectPC)return;
+  const state=blockDirectPC.iceConnectionState;
+  if(state!=='connected'&&state!=='completed'){
+   blockDirectStatus('Собеседник ответил, но соединение не установилось. Этой сети может требоваться TURN-маршрут.');
+  }
+ },25000);
+}
 function blockDirectRenderRemoteVideo(){
  const video=$('blockDirectRemoteVideo');
  const stage=$('blockDirectStage')?.querySelector('.block-direct-person-stage');
@@ -2301,40 +2351,86 @@ function blockDirectRenderRemoteVideo(){
 }
 async function blockDirectCreatePeer(){
  if(blockDirectPC)return blockDirectPC;
- const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
- blockDirectPC=pc;blockDirectPendingIce=[];blockDirectVideoSender=pc.addTransceiver('video',{direction:'sendrecv'}).sender;
- if(blockDirectLocalStream)blockDirectLocalStream.getAudioTracks().forEach(track=>pc.addTrack(track,blockDirectLocalStream));
- pc.onicecandidate=event=>{if(event.candidate&&blockDirectOther&&blockDirectCallId)blockDirectSignal('ice',{candidate:event.candidate.toJSON()}).catch(err=>console.warn('[BLOCK ICE send]',err))};
- pc.ontrack=event=>{
-  if(!blockDirectRemoteStream)blockDirectRemoteStream=new MediaStream();
-  // Keep audio and video tracks together. Replacing the stream on each ontrack
-  // event could discard the video track when the audio track arrives later.
-  if(!blockDirectRemoteStream.getTracks().some(track=>track.id===event.track.id)){
-   blockDirectRemoteStream.addTrack(event.track);
+ const pc=new RTCPeerConnection({
+  iceServers:[
+   {urls:['stun:stun.cloudflare.com:3478','stun:stun.cloudflare.com:443']},
+   {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}
+  ],
+  bundlePolicy:'max-bundle',
+  rtcpMuxPolicy:'require'
+ });
+ blockDirectPC=pc;
+ blockDirectPendingIce=[];
+ blockDirectRemoteStream=new MediaStream();
+ blockDirectRemoteAudioStream=new MediaStream();
+ // Both devices create audio/video transceivers in the same order.
+ blockDirectVideoSender=pc.addTransceiver('video',{direction:'sendrecv'}).sender;
+ blockDirectAudioSender=pc.addTransceiver('audio',{direction:'sendrecv'}).sender;
+ const localAudio=blockDirectLocalStream?.getAudioTracks?.()[0];
+ if(localAudio)await blockDirectAudioSender.replaceTrack(localAudio);
+ pc.onicecandidate=event=>{
+  if(event.candidate&&blockDirectOther&&blockDirectCallId){
+   const other=blockDirectOther,callId=blockDirectCallId;
+   blockDirectSendSignalTo(other,callId,'ice',{candidate:event.candidate.toJSON()})
+    .catch(err=>console.warn('[BLOCK ICE send]',err));
   }
-  const remote=$('blockDirectRemoteVideo');
-  if(remote){
-   remote.autoplay=true;remote.playsInline=true;
-   if(remote.srcObject!==blockDirectRemoteStream)remote.srcObject=blockDirectRemoteStream;
-   remote.play().catch(err=>console.warn('[BLOCK remote media playback]',err));
+ };
+ pc.onicecandidateerror=event=>console.warn('[BLOCK ICE candidate error]',{url:event.url,errorCode:event.errorCode,errorText:event.errorText});
+ pc.ontrack=event=>{
+  if(event.track.kind==='audio'){
+   if(!blockDirectRemoteAudioStream)blockDirectRemoteAudioStream=new MediaStream();
+   if(!blockDirectRemoteAudioStream.getTracks().some(track=>track.id===event.track.id))blockDirectRemoteAudioStream.addTrack(event.track);
+   const audio=$('blockDirectRemoteAudio');
+   if(audio){
+    audio.autoplay=true;audio.playsInline=true;audio.srcObject=blockDirectRemoteAudioStream;
+    audio.play().catch(err=>{
+     console.warn('[BLOCK remote audio playback]',err);
+     blockDirectStatus('Собеседник подключён. Нажми на экран, чтобы включить звук.');
+    });
+   }
+   return;
   }
   if(event.track.kind==='video'){
-   event.track.addEventListener('unmute',()=>{
-    if(blockDirectPC===pc){
-     blockDirectRemoteCameraOn=true;
-     blockDirectRenderRemoteVideo();
-    }
-   });
+   if(!blockDirectRemoteStream)blockDirectRemoteStream=new MediaStream();
+   if(!blockDirectRemoteStream.getTracks().some(track=>track.id===event.track.id))blockDirectRemoteStream.addTrack(event.track);
+   const video=$('blockDirectRemoteVideo');
+   if(video){
+    video.autoplay=true;video.playsInline=true;video.srcObject=blockDirectRemoteStream;
+    video.play().catch(err=>console.warn('[BLOCK remote video playback]',err));
+   }
+   event.track.addEventListener('unmute',()=>{if(blockDirectPC===pc){blockDirectRemoteCameraOn=true;blockDirectRenderRemoteVideo()}});
    event.track.addEventListener('mute',blockDirectRenderRemoteVideo);
    event.track.addEventListener('ended',blockDirectRenderRemoteVideo);
+   blockDirectRenderRemoteVideo();
   }
-  blockDirectRenderRemoteVideo();
+ };
+ pc.oniceconnectionstatechange=()=>{
+  if(pc!==blockDirectPC)return;
+  const state=pc.iceConnectionState;
+  console.info('[BLOCK ICE state]',state);
+  if(state==='checking')blockDirectStatus('Проверяем соединение между устройствами…');
+  else if(state==='connected'||state==='completed'){
+   if(blockDirectConnectionTimer){clearTimeout(blockDirectConnectionTimer);blockDirectConnectionTimer=null}
+   blockDirectStatus('Звонок идёт');
+   if(!blockDirectCallStartedAt)blockDirectStartClock();
+  }else if(state==='disconnected')blockDirectStatus('Связь временно прервалась. Пытаемся восстановить…');
+  else if(state==='failed'){
+   if(blockDirectConnectionTimer){clearTimeout(blockDirectConnectionTimer);blockDirectConnectionTimer=null}
+   blockDirectStatus('Не удалось соединить устройства. Возможно, сети нужен TURN-сервер.');
+  }
  };
  pc.onconnectionstatechange=()=>{
   if(pc!==blockDirectPC)return;
-  if(pc.connectionState==='connected'){blockDirectStatus('Звонок идёт');if(!blockDirectCallStartedAt)blockDirectStartClock()}
-  else if(pc.connectionState==='disconnected')blockDirectStatus('Восстанавливаем соединение…');
-  else if(pc.connectionState==='failed'){blockDirectStatus('Не удалось установить соединение');blockDirectEndCall(false)}
+  const state=pc.connectionState;
+  console.info('[BLOCK peer state]',state);
+  if(state==='connected'){
+   if(blockDirectConnectionTimer){clearTimeout(blockDirectConnectionTimer);blockDirectConnectionTimer=null}
+   blockDirectStatus('Звонок идёт');
+   if(!blockDirectCallStartedAt)blockDirectStartClock();
+  }else if(state==='connecting')blockDirectStatus('Устанавливаем соединение…');
+  else if(state==='disconnected')blockDirectStatus('Связь временно прервалась. Пытаемся восстановить…');
+  else if(state==='failed')blockDirectStatus('Не удалось соединить устройства. Возможно, сети нужен TURN-сервер.');
+  else if(state==='closed'&&blockDirectConnectionTimer){clearTimeout(blockDirectConnectionTimer);blockDirectConnectionTimer=null}
  };
  return pc;
 }
@@ -2358,7 +2454,7 @@ async function blockDirectRespondBusy(invite){
  await blockDirectSendSignalTo(user,callId,'busy',{});
 }
 async function blockDirectAcceptIncoming(){
- const info=blockDirectIncomingData;if(!info)return;
+ const info=blockDirectIncomingData;if(!info||blockDirectEnding)return;
  const attempt=++blockDirectAttempt;
  blockDirectIncomingData=null;$('blockDirectIncoming').classList.add('hidden');blockDirectCallBusy=true;
  try{
@@ -2371,7 +2467,7 @@ async function blockDirectAcceptIncoming(){
   if(attempt!==blockDirectAttempt)return;
   await blockDirectCreatePeer();
   if(attempt!==blockDirectAttempt)return;
-  await blockDirectSignal('accept',{});blockDirectStatus('Ожидаем соединение…');
+  await blockDirectSignal('accept',{});blockDirectStatus('Ответ отправлен. Устанавливаем соединение…');blockDirectWatchConnection(blockDirectCallId);
  }catch(err){if(attempt===blockDirectAttempt)await blockDirectShowCallError(info.user,'Не удалось принять звонок',err)}
  finally{if(attempt===blockDirectAttempt)blockDirectCallBusy=false}
 }
@@ -2382,7 +2478,7 @@ async function blockDirectRejectIncoming(){
  catch(err){console.warn('[BLOCK reject call]',err);toast('Не удалось отправить отклонение: '+(err?.message||err))}
 }
 async function blockDirectStartCall(user){
- if(blockDirectCallBusy||blockDirectPC)return;
+ if(blockDirectCallBusy||blockDirectPC||blockDirectEnding)return;
  const attempt=++blockDirectAttempt;
  blockDirectCallBusy=true;blockDirectOther=user;blockDirectCallId='direct-'+crypto.randomUUID();blockDirectCallRole='caller';
  const thisCallId=blockDirectCallId;
@@ -2410,31 +2506,56 @@ async function blockDirectHandleSignal(payload){
   case 'accept':{
    if(blockDirectCallRole!=='caller'||!pc)return;
    if(blockDirectRingingTimer){clearTimeout(blockDirectRingingTimer);blockDirectRingingTimer=null}
-   blockDirectStatus('Друг принял звонок…');const offer=await pc.createOffer();await pc.setLocalDescription(offer);await blockDirectSignal('offer',{sdp:pc.localDescription});break;
+   blockDirectStatus('Собеседник ответил. Создаём соединение…');
+   const offer=await pc.createOffer();
+   await pc.setLocalDescription(offer);
+   await blockDirectSignal('offer',{sdp:pc.localDescription.toJSON?.()||pc.localDescription});
+   blockDirectWatchConnection(blockDirectCallId);
+   blockDirectStatus('Ожидаем подтверждение соединения…');
+   break;
   }
   case 'offer':{
    if(blockDirectCallRole!=='callee')return;
-   const peer=await blockDirectCreatePeer();await peer.setRemoteDescription(new RTCSessionDescription(payload.data.sdp));await blockDirectDrainIce();
-   const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await blockDirectSignal('answer',{sdp:peer.localDescription});blockDirectStatus('Соединяемся…');break;
+   const peer=await blockDirectCreatePeer();
+   await peer.setRemoteDescription(new RTCSessionDescription(payload.data.sdp));
+   await blockDirectDrainIce();
+   const answer=await peer.createAnswer();
+   await peer.setLocalDescription(answer);
+   await blockDirectSignal('answer',{sdp:peer.localDescription.toJSON?.()||peer.localDescription});
+   blockDirectWatchConnection(blockDirectCallId);
+   blockDirectStatus('Ответ передан. Соединяем устройства…');
+   break;
   }
   case 'answer':{
    if(blockDirectCallRole!=='caller'||!pc)return;
-   await pc.setRemoteDescription(new RTCSessionDescription(payload.data.sdp));await blockDirectDrainIce();blockDirectStatus('Соединяемся…');break;
+   await pc.setRemoteDescription(new RTCSessionDescription(payload.data.sdp));
+   await blockDirectDrainIce();
+   blockDirectWatchConnection(blockDirectCallId);
+   blockDirectStatus('Собеседник ответил. Проверяем связь…');
+   break;
   }
   case 'ice':{
-   if(payload.data?.candidate){if(blockDirectPC?.remoteDescription){try{await blockDirectPC.addIceCandidate(new RTCIceCandidate(payload.data.candidate))}catch(err){console.warn('[BLOCK ICE]',err)}}else blockDirectPendingIce.push(payload.data.candidate)}break;
+   if(!payload.data?.candidate)break;
+   if(blockDirectPC?.remoteDescription){
+    try{await blockDirectPC.addIceCandidate(new RTCIceCandidate(payload.data.candidate))}
+    catch(err){console.warn('[BLOCK ICE add]',err);blockDirectStatus('Не удалось обработать сетевой маршрут.')}
+   }else blockDirectPendingIce.push(payload.data.candidate);
+   break;
   }
-  case 'camera':{
+  case 'camera':
    blockDirectRemoteCameraOn=!!payload.data?.enabled;
    blockDirectRenderRemoteVideo();
    break;
-  }
-  case 'mic':{
-   if(payload.data?.enabled===false)blockDirectStatus('У собеседника выключен микрофон');else if(blockDirectPC?.connectionState==='connected')blockDirectStatus('Звонок идёт');break;
-  }
-  case 'reject':toast('Собеседник отклонил звонок');await blockDirectEndCall(false);break;
-  case 'busy':toast('Собеседник сейчас занят');await blockDirectEndCall(false);break;
-  case 'hangup':toast('Собеседник завершил звонок');await blockDirectEndCall(false);break;
+  case 'mic':
+   if(payload.data?.enabled===false)blockDirectStatus('У собеседника выключен микрофон');
+   else if(blockDirectPC?.connectionState==='connected')blockDirectStatus('Звонок идёт');
+   break;
+  case 'reject':
+   toast('Собеседник отклонил звонок');await blockDirectEndCall(false);break;
+  case 'busy':
+   toast('Собеседник сейчас занят');await blockDirectEndCall(false);break;
+  case 'hangup':
+   toast('Собеседник завершил звонок');await blockDirectEndCall(false);break;
  }
 }
 async function blockDirectToggleMic(){
@@ -2532,26 +2653,44 @@ async function blockDirectToggleCamera(){
  }
 }
 async function blockDirectEndCall(notify){
- // Send hangup before clearing the active call identifiers.
- if(notify&&blockDirectOther&&blockDirectCallId){
-  blockDirectSignal('hangup',{}).catch(err=>console.warn('[BLOCK hangup signal]',err));
+ if(blockDirectEnding)return;
+ blockDirectEnding=true;
+ const remote=blockDirectOther,callId=blockDirectCallId;
+ if(notify&&remote?.id&&callId){
+  try{
+   // Wait briefly for the server to store hangup before closing the local peer.
+   await Promise.race([
+    blockDirectSendSignalTo(remote,callId,'hangup',{reason:'ended'}),
+    new Promise(resolve=>setTimeout(resolve,2600))
+   ]);
+  }catch(err){console.warn('[BLOCK hangup signal]',err)}
  }
  blockDirectAttempt++;
  document.body.classList.remove('block-calls-in-call');
  if(blockDirectSignalPollTimer){clearInterval(blockDirectSignalPollTimer);blockDirectSignalPollTimer=null}
  blockDirectSignalPollBusy=false;blockDirectSeenSignals.clear();
  if(blockDirectRingingTimer){clearTimeout(blockDirectRingingTimer);blockDirectRingingTimer=null}
+ if(blockDirectConnectionTimer){clearTimeout(blockDirectConnectionTimer);blockDirectConnectionTimer=null}
  if(blockDirectClock){clearInterval(blockDirectClock);blockDirectClock=null}
  if(blockDirectPC){blockDirectPC.ontrack=null;blockDirectPC.close();blockDirectPC=null}
- blockDirectLocalStream?.getTracks().forEach(track=>track.stop());blockDirectCameraStream?.getTracks().forEach(track=>track.stop());
- blockDirectLocalStream=null;blockDirectCameraStream=null;blockDirectRemoteStream=null;blockDirectVideoSender=null;blockDirectPendingIce=[];
+ blockDirectLocalStream?.getTracks().forEach(track=>track.stop());
+ blockDirectCameraStream?.getTracks().forEach(track=>track.stop());
+ blockDirectLocalStream=null;blockDirectCameraStream=null;blockDirectRemoteStream=null;
+ blockDirectRemoteAudioStream=null;blockDirectVideoSender=null;blockDirectAudioSender=null;blockDirectPendingIce=[];
  blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectCameraBusy=false;blockDirectCallRole=null;blockDirectCallStartedAt=0;
- $('blockDirectLocalVideo').srcObject=null;$('blockDirectRemoteVideo').srcObject=null;$('blockDirectRemoteVideo').style.display='none';$('blockDirectAvatar').style.display='grid';
+ const localVideo=$('blockDirectLocalVideo'),remoteVideo=$('blockDirectRemoteVideo'),remoteAudio=$('blockDirectRemoteAudio');
+ if(localVideo)localVideo.srcObject=null;
+ if(remoteVideo){remoteVideo.pause?.();remoteVideo.srcObject=null;remoteVideo.style.display='none'}
+ if(remoteAudio){remoteAudio.pause?.();remoteAudio.srcObject=null}
+ $('blockDirectStage')?.querySelector('.block-direct-person-stage')?.classList.remove('has-remote-video');
+ $('blockDirectRemoteWait')?.classList.add('hidden');
+ $('blockDirectAvatar').style.display='grid';
  $('blockDirectLocalPreview').classList.add('hidden');
  blockDirectOther=null;blockDirectCallId=null;blockDirectCallBusy=false;
  const stage=$('blockDirectStage');
  if(stage)stage.classList.add('hidden');
  if(blockDirectIncomingData){$('blockDirectIncoming').classList.add('hidden');blockDirectIncomingData=null}
+ blockDirectEnding=false;
 }
 $('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDirectCamera')?.addEventListener('click',blockDirectToggleCamera);
 $('blockDirectHangup')?.addEventListener('click',()=>blockDirectEndCall(true));
@@ -3396,6 +3535,7 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
    <div class="block-direct-person-stage">
     <div class="block-direct-avatar" id="blockDirectAvatar">B</div>
     <video id="blockDirectRemoteVideo" class="block-direct-remote-video" autoplay playsinline></video>
+    <audio id="blockDirectRemoteAudio" autoplay playsinline></audio>
     <div class="block-direct-remote-wait hidden" id="blockDirectRemoteWait">Подключаем видео собеседника…</div>
     <div class="block-direct-local-preview hidden" id="blockDirectLocalPreview"><video id="blockDirectLocalVideo" autoplay muted playsinline></video><span>Вы</span></div>
     <div class="block-direct-person-name" id="blockDirectPersonName">Друг</div>
