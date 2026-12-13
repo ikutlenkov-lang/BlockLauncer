@@ -747,6 +747,13 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <div class="attachment-sheet hidden" id="attachmentSheet" aria-label="Что отправить"><div class="attachment-sheet-head"><strong>Что отправить?</strong><button type="button" id="closeAttachmentSheet" aria-label="Закрыть">×</button></div><div class="attachment-actions"><button type="button" data-attach-kind="poll" id="groupPollMenuItem" class="hidden"><span>📊</span><b>Опрос</b></button><button type="button" data-attach-kind="photo"><span>▧</span><b>Фото</b></button><button type="button" data-attach-kind="video"><span>▶</span><b>Видео</b></button><button type="button" data-attach-kind="file"><span>📎</span><b>Файл</b></button></div></div><div class="attachment-preview hidden" id="attachmentPreview"><div class="attachment-preview-head"><strong id="attachmentPreviewTitle">Вложения</strong><button type="button" id="clearAttachmentSelection">Очистить</button></div><div class="attachment-preview-list" id="attachmentPreviewList"></div><div class="attachment-preview-footer"><span id="attachmentPreviewInfo">0 файлов</span><button type="button" id="sendAttachmentsBtn">Отправить</button></div></div><script>
 (()=>{'use strict';
+let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectSeenInvites=new Set(),blockDirectPeopleCache=[],blockDirectCallChannel=null;
+let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
+let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
+let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
+let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null;
+// Export Calls before the rest of the application initializes.
+window.blockDirectOpen=()=>blockDirectOpen();
 const SUPABASE_URL='https://bohnivogyrohzbawyxpe.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
 const $=id=>document.getElementById(id), KEY='block_supabase_session_v1', FRIEND='block_friend_v1', ACTIVE_CHAT='block_active_chat_v1';
@@ -2123,14 +2130,6 @@ window.blockLeaveCall=()=>{leaveCallsRoute();if(blockCallRoom)blockCallLeave(tru
 
 
 /* BLOCK direct 1-to-1 calls — private Supabase Realtime signaling + WebRTC */
-let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectSeenInvites=new Set(),blockDirectPeopleCache=[],blockDirectCallChannel=null;
-let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
-let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
-let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
-let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null;
- // Export the direct-call entry point immediately after its state is initialized.
- // The global navigation script runs later and can call it without waiting for legacy room code.
- window.blockDirectOpen=blockDirectOpen;
 function blockDirectAvatarMarkup(user){const name=String(user?.username||'B');return user?.avatar_url?'<img alt="" src="'+esc(user.avatar_url)+'">':esc(name.slice(0,1).toUpperCase())}
 function blockDirectTopic(a,b,id){const ids=[String(a),String(b)].sort();return 'block-direct-call:'+ids[0]+':'+ids[1]+':'+String(id)}
 function blockDirectStatus(message){const el=$('blockDirectCallStatus');if(el)el.textContent=message||''}
