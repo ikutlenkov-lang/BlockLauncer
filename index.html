@@ -2144,9 +2144,7 @@ window.blockLeaveCall=()=>{if(blockCallRoom)blockCallLeave(true)};
 
 /* BLOCK direct 1-to-1 calls — private Supabase Realtime signaling + WebRTC */
 function blockDirectAvatarMarkup(user){const name=String(user?.username||'B');return user?.avatar_url?'<img alt="" src="'+esc(user.avatar_url)+'">':esc(name.slice(0,1).toUpperCase())}
-function blockDirectTopic(a,b,id){const ids=[String(a),String(b)].sort();return 'block-direct-call:'+ids[0]+':'+ids[1]+':'+String(id)}
 function blockDirectStatus(message){const el=$('blockDirectCallStatus');if(el)el.textContent=message||''}
-function blockDirectSubscribe(channel,label){return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Истекло время подключения '+label+'.'))}},12000);channel.subscribe(status=>{if(status==='SUBSCRIBED'&&!settled){settled=true;clearTimeout(timer);resolve(true)}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&!settled){settled=true;clearTimeout(timer);reject(new Error('Supabase Realtime: '+status))}})})}
 async function blockDirectPollInbox(){
  if(!db||!me?.id||blockDirectInboxPollBusy)return;
  const uid=String(me.id);blockDirectInboxPollBusy=true;
