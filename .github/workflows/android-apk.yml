@@ -64,6 +64,18 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Verify camera and microphone permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+          required = ["android.permission.CAMERA", "android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"]
+          missing = [permission for permission in required if permission not in manifest]
+          if missing:
+              raise SystemExit("Missing Android permissions: " + ", ".join(missing))
+          print("Camera and microphone permissions are present in the final manifest.")
+          PY
+
       - name: Build APK
         working-directory: android
         run: |
