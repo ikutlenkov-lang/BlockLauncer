@@ -2411,40 +2411,52 @@ window.blockDirectDispose=()=>blockDirectEndCall(true);
 window.blockDirectLogout=async()=>{if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null;blockDirectInboxUser=null}await blockDirectEndCall(false)};
 
 
-/* BLOCK CALLS: delegated controls.
-   The call UI markup is rendered after this script, so direct addEventListener
-   bindings above can run before the buttons exist. Delegation fixes late DOM. */
-document.addEventListener('click', async event => {
- const button=event.target.closest('button');
- if(!button)return;
- const id=button.id;
- try{
-  switch(id){
-   case 'blockDirectMic': event.preventDefault();await blockDirectToggleMic();break;
-   case 'blockDirectCamera': event.preventDefault();await blockDirectToggleCamera();break;
-   case 'blockDirectHangup': event.preventDefault();await blockDirectEndCall(true);break;
-   case 'blockDirectAccept': event.preventDefault();await blockDirectAcceptIncoming();break;
-   case 'blockDirectReject': event.preventDefault();await blockDirectRejectIncoming();break;
-   case 'blockDirectRefresh': event.preventDefault();await blockDirectOpen();break;
-   case 'callCreateBtn': event.preventDefault();await blockCallCreateRoom();break;
-   case 'callJoinBtn': event.preventDefault();await blockCallJoinRoom();break;
-   case 'callMicBtn': event.preventDefault();await blockCallToggleMic();break;
-   case 'callCameraBtn': event.preventDefault();await blockCallToggleCamera();break;
-   case 'callLeaveBtn':
-   case 'callCloseRoomBtn': event.preventDefault();await blockCallLeave(true);break;
-   case 'callCopyNameBtn':
-    event.preventDefault();
-    if(blockCallRoom){
-     try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}
-     catch{toast('Название комнаты: '+blockCallRoom.room_name)}
-    }
-    break;
+
+/* BLOCK CALL CONTROLS: bind directly when the call UI is inserted.
+   The call markup is below the main script, so a MutationObserver is required. */
+function blockBindCallControls(root=document){
+ const handlers={
+  blockDirectMic:()=>blockDirectToggleMic(),
+  blockDirectCamera:()=>blockDirectToggleCamera(),
+  blockDirectHangup:()=>blockDirectEndCall(true),
+  blockDirectAccept:()=>blockDirectAcceptIncoming(),
+  blockDirectReject:()=>blockDirectRejectIncoming(),
+  blockDirectRefresh:()=>blockDirectOpen(),
+  callCreateBtn:()=>blockCallCreateRoom(),
+  callJoinBtn:()=>blockCallJoinRoom(),
+  callMicBtn:()=>blockCallToggleMic(),
+  callCameraBtn:()=>blockCallToggleCamera(),
+  callLeaveBtn:()=>blockCallLeave(true),
+  callCloseRoomBtn:()=>blockCallLeave(true),
+  callCopyNameBtn:async()=>{
+   if(!blockCallRoom)return;
+   try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}
+   catch{toast('Название комнаты: '+blockCallRoom.room_name)}
   }
- }catch(error){
-  console.error('[BLOCK call control]',error);
-  toast(error?.message||'Не удалось выполнить действие.');
+ };
+ const nodes=[];
+ if(root.nodeType===1&&root.matches?.('button[id]'))nodes.push(root);
+ root.querySelectorAll?.('button[id]').forEach(node=>nodes.push(node));
+ for(const button of nodes){
+  const action=handlers[button.id];
+  if(!action||button.dataset.blockCallBound==='1')continue;
+  button.dataset.blockCallBound='1';
+  button.addEventListener('click',event=>{
+   event.preventDefault();
+   if(button.dataset.blockCallBusy==='1')return;
+   button.dataset.blockCallBusy='1';
+   Promise.resolve().then(action).catch(error=>{
+    console.error('[BLOCK call control]',error);
+    toast(error?.message||'Не удалось выполнить действие.');
+   }).finally(()=>{button.dataset.blockCallBusy='0'});
+  });
  }
-},true);
+}
+blockBindCallControls();
+const blockCallControlsObserver=new MutationObserver(records=>{
+ for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)blockBindCallControls(node);
+});
+blockCallControlsObserver.observe(document.documentElement,{childList:true,subtree:true});
 
 authMode();boot();
 })();
@@ -2474,6 +2486,49 @@ authMode();boot();
  #blockGlobalPages[data-section="calls"] #callsScreen{border-radius:18px}
  #blockGlobalPages[data-section="calls"] .block-direct-wrap{padding:16px 12px}
 }
+
+/* BLOCK compact phone layout: denser screens, smaller cards and call controls */
+@media(max-width:600px){
+ html,body{overflow:hidden}
+ .topbar{height:54px!important;padding:0 11px!important}
+ .brand-mark{width:32px!important;height:32px!important}
+ .content{padding:10px!important}
+ .window{border-radius:0!important}
+ .workspace-panel{padding:12px!important;border-radius:16px!important}
+ .panel-heading{font-size:21px!important;line-height:1.15!important}
+ .panel-subtitle{font-size:11px!important;margin-top:4px!important}
+ .block-global-nav{gap:4px!important;padding:5px!important}
+ .block-global-tab{min-height:45px!important;padding:4px 2px!important;font-size:9px!important}
+ .block-global-tab .block-tab-icon{font-size:15px!important}
+ .block-projects-grid{grid-template-columns:1fr!important;gap:9px!important}
+ .block-project-card{padding:13px!important;border-radius:16px!important}
+ .block-direct-wrap{padding:10px!important}
+ .block-direct-head{gap:8px!important;margin-bottom:12px!important}
+ .block-direct-head .panel-heading{font-size:22px!important}
+ .block-direct-search{margin:8px 0 12px!important}
+ .block-direct-people{grid-template-columns:1fr!important;gap:7px!important}
+ .block-direct-person{min-height:54px!important;padding:9px 10px!important;border-radius:13px!important}
+ .block-direct-stage{min-height:0!important;height:calc(100dvh - 160px)!important;border-radius:16px!important}
+ .block-direct-stage-top{padding:9px 11px!important}
+ .block-direct-person-stage{min-height:0!important;padding:14px 10px 18px!important}
+ .block-direct-avatar{width:96px!important;height:96px!important;font-size:34px!important;margin-bottom:10px!important}
+ .block-direct-person-name{font-size:16px!important}
+ .block-direct-call-status{font-size:11px!important}
+ .block-direct-call-time{font-size:13px!important}
+ .block-direct-controls{gap:7px!important;padding:9px 8px max(10px,env(safe-area-inset-bottom))!important}
+ .block-direct-control{min-width:0!important;flex:1!important;min-height:58px!important;padding:8px 3px!important;border-radius:13px!important;gap:3px!important}
+ .block-direct-control span{font-size:19px!important}
+ .block-direct-control small{font-size:9px!important;white-space:normal!important;text-align:center!important;line-height:1.15!important}
+ #blockGlobalPages[data-section="calls"]{padding:7px 6px calc(78px + env(safe-area-inset-bottom))!important}
+ #blockGlobalPages[data-section="calls"] #callsScreen{border-radius:14px!important}
+ #blockGlobalPages[data-section="calls"] .block-direct-wrap{padding:10px!important}
+}
+@media(max-width:380px){
+ .block-direct-controls{gap:5px!important}
+ .block-direct-control{padding:7px 2px!important}
+ .block-direct-control small{font-size:8px!important}
+}
+
 </style>
 <div id="blockGlobalPages" aria-live="polite" data-section="live">
  <section class="block-settings-view" id="blockSettingsView" aria-label="Настройки BLOCK"></section>
