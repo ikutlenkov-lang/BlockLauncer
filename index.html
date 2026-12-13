@@ -2240,7 +2240,7 @@ async function blockDirectSignal(type,data){
  if(!blockDirectOther||!blockDirectCallId)return;
  return blockDirectSendSignalTo(blockDirectOther,blockDirectCallId,type,data);
 }
-function blockDirectShowStagefunction blockDirectShowStage(user,status){
+function blockDirectShowStage(user,status){
  document.body.classList.add('block-calls-in-call');
  $('blockDirectStage').classList.remove('hidden');
  $('blockDirectAvatar').innerHTML=blockDirectAvatarMarkup(user);$('blockDirectAvatar').style.display='grid';
