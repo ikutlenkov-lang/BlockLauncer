@@ -2371,7 +2371,7 @@ const blockCallControlActions={
  blockDirectReject:()=>blockDirectRejectIncoming()
 };
 // Export the real closures; final DOM-ready binder attaches handlers directly to the actual buttons.
-window.blockDirectCallFriend=()=>{if(!friend||isFavoritesChat()){toast('Открой чат с другом, чтобы позвонить.');return}if(blockDirectCallBusy||blockDirectPC){toast('Сначала заверши текущий звонок.');return}blockDirectStartCall(friend).catch(err=>{console.error('[BLOCK in-chat call]',err);toast(err.message||'Не удалось начать звонок')})};
+window.blockDirectCallFriend=()=>{if(!friend||isFavoritesChat()){toast('Открой чат с другом, чтобы позвонить.');return Promise.resolve()}if(blockDirectCallBusy||blockDirectPC){toast('Сначала заверши текущий звонок.');return Promise.resolve()}return blockDirectStartCall(friend).catch(err=>{console.error('[BLOCK in-chat call]',err);toast(err.message||'Не удалось начать звонок')})};
 blockCallControlActions.friendCallBtn=()=>window.blockDirectCallFriend?.();
 window.__blockCallControlActions=blockCallControlActions;
 
