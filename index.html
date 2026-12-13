@@ -751,7 +751,7 @@ let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null
 let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
 let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
 let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
-let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null;
+let blockDirectCallStartedAt=0,blockDirectClock=null,blockDirectCallBusy=false,blockDirectRingingTimer=null,blockDirectAttempt=0;
 // Export Calls before the rest of the application initializes.
 window.blockDirectOpen=()=>blockDirectOpen();
 const SUPABASE_URL='https://bohnivogyrohzbawyxpe.supabase.co';
@@ -2243,6 +2243,7 @@ async function blockDirectOpen(){
  }
 }
 function blockDirectShowStage(user,status){
+ document.body.classList.add('block-calls-in-call');
  $('blockDirectListView').classList.add('hidden');$('blockDirectStage').classList.remove('hidden');
  $('blockDirectAvatar').innerHTML=blockDirectAvatarMarkup(user);$('blockDirectAvatar').style.display='grid';
  $('blockDirectRemoteVideo').style.display='none';$('blockDirectRemoteVideo').srcObject=null;
@@ -2255,7 +2256,7 @@ function blockDirectShowStage(user,status){
  $('blockDirectLocalPreview').classList.toggle('hidden',!blockDirectCameraOn);
 }
 function blockDirectStartClock(){if(blockDirectClock)clearInterval(blockDirectClock);blockDirectCallStartedAt=Date.now();blockDirectClock=setInterval(()=>{const secs=Math.floor((Date.now()-blockDirectCallStartedAt)/1000);$('blockDirectCallTime').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')},1000)}
-async function blockDirectGetMicrophone(){if(!navigator.mediaDevices?.getUserMedia)throw new Error('Для звонков нужен HTTPS и современный браузер с доступом к микрофону.');blockDirectLocalStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});blockDirectMuted=false}
+async function blockDirectGetMicrophone(){if(!navigator.mediaDevices?.getUserMedia)throw new Error('Для звонков нужен HTTPS и современный браузер с доступом к микрофону.');const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});blockDirectLocalStream=stream;blockDirectMuted=false;return stream}
 async function blockDirectCreatePeer(){
  if(blockDirectPC)return blockDirectPC;
  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
@@ -2301,15 +2302,21 @@ async function blockDirectRespondBusy(invite){
 }
 async function blockDirectAcceptIncoming(){
  const info=blockDirectIncomingData;if(!info)return;
+ const attempt=++blockDirectAttempt;
  blockDirectIncomingData=null;$('blockDirectIncoming').classList.add('hidden');blockDirectCallBusy=true;
  try{
   blockDirectCallRole='callee';blockDirectOther=info.user;blockDirectCallId=String(info.payload.callId);
   blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;
   blockDirectShowStage(info.user,'Подключаем микрофон…');
-  await blockDirectGetMicrophone();await blockDirectOpenCallChannel(info.user,blockDirectCallId);
-  await blockDirectCreatePeer();await blockDirectSignal('accept',{});blockDirectStatus('Ожидаем соединение…');
- }catch(err){toast('Не удалось принять звонок: '+(err.message||err));await blockDirectEndCall(false)}
- finally{blockDirectCallBusy=false}
+  const stream=await blockDirectGetMicrophone();
+  if(attempt!==blockDirectAttempt){stream.getTracks().forEach(track=>track.stop());if(blockDirectLocalStream===stream)blockDirectLocalStream=null;return}
+  await blockDirectOpenCallChannel(info.user,blockDirectCallId);
+  if(attempt!==blockDirectAttempt)return;
+  await blockDirectCreatePeer();
+  if(attempt!==blockDirectAttempt)return;
+  await blockDirectSignal('accept',{});blockDirectStatus('Ожидаем соединение…');
+ }catch(err){if(attempt===blockDirectAttempt){toast('Не удалось принять звонок: '+(err.message||err));await blockDirectEndCall(false)}}
+ finally{if(attempt===blockDirectAttempt)blockDirectCallBusy=false}
 }
 async function blockDirectRejectIncoming(){
  const info=blockDirectIncomingData;if(!info)return;
@@ -2321,16 +2328,24 @@ async function blockDirectRejectIncoming(){
 }
 async function blockDirectStartCall(user){
  if(blockDirectCallBusy||blockDirectPC)return;
+ const attempt=++blockDirectAttempt;
  blockDirectCallBusy=true;blockDirectOther=user;blockDirectCallId='direct-'+crypto.randomUUID();blockDirectCallRole='caller';
+ const thisCallId=blockDirectCallId;
  blockDirectMuted=false;blockDirectCameraOn=false;blockDirectRemoteCameraOn=false;blockDirectShowStage(user,'Запрашиваем доступ к микрофону…');
  try{
-  await blockDirectGetMicrophone();await blockDirectOpenCallChannel(user,blockDirectCallId);await blockDirectCreatePeer();
-  const {error:inviteError}=await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:blockDirectCallId,caller_name:(me.username||'Пользователь BLOCK')});
+  const stream=await blockDirectGetMicrophone();
+  if(attempt!==blockDirectAttempt){stream.getTracks().forEach(track=>track.stop());if(blockDirectLocalStream===stream)blockDirectLocalStream=null;return}
+  await blockDirectOpenCallChannel(user,thisCallId);
+  if(attempt!==blockDirectAttempt)return;
+  await blockDirectCreatePeer();
+  if(attempt!==blockDirectAttempt)return;
+  const {error:inviteError}=await db.from('call_push_events').insert({sender_id:me.id,receiver_id:user.id,call_id:thisCallId,caller_name:(me.username||'Пользователь BLOCK')});
+  if(attempt!==blockDirectAttempt)return;
   if(inviteError)throw inviteError;
   blockDirectStatus('Вызов… ожидаем ответа');
-  blockDirectRingingTimer=setTimeout(()=>{if(blockDirectCallRole==='caller'&&blockDirectPC){toast('Нет ответа');blockDirectEndCall(false)}},45000);
- }catch(err){toast('Не удалось начать звонок: '+(err.message||err));await blockDirectEndCall(false)}
- finally{blockDirectCallBusy=false}
+  blockDirectRingingTimer=setTimeout(()=>{if(blockDirectCallRole==='caller'&&blockDirectPC&&blockDirectCallId===thisCallId){toast('Нет ответа');blockDirectEndCall(true)}},45000);
+ }catch(err){if(attempt===blockDirectAttempt){toast('Не удалось начать звонок: '+(err.message||err));await blockDirectEndCall(false)}}
+ finally{if(attempt===blockDirectAttempt)blockDirectCallBusy=false}
 }
 async function blockDirectDrainIce(){if(!blockDirectPC?.remoteDescription)return;const candidates=blockDirectPendingIce.splice(0);for(const item of candidates){try{await blockDirectPC.addIceCandidate(new RTCIceCandidate(item))}catch(err){console.warn('[BLOCK ICE]',err)}}}
 async function blockDirectHandleSignal(payload){
@@ -2393,6 +2408,9 @@ async function blockDirectToggleCamera(){
  }catch(err){toast('Не удалось переключить камеру: '+(err.message||err))}
 }
 async function blockDirectEndCall(notify){
+ // Invalidate any still-running permission/channel setup before releasing local media.
+ blockDirectAttempt++;
+ document.body.classList.remove('block-calls-in-call');
  // Never wait for network signaling before releasing local media and closing the UI.
  if(notify&&blockDirectCallChannel&&blockDirectOther&&blockDirectCallId){
   blockDirectSignal('hangup',{}).catch(err=>console.warn('[BLOCK hangup signal]',err));
@@ -2433,7 +2451,8 @@ const blockCallControlActions={
  blockDirectReject:()=>blockDirectRejectIncoming(),
  blockDirectRefresh:()=>blockDirectOpen(),
  blockDirectBack:()=>{
-  if(blockDirectPC)return;
+  if(blockDirectPC||blockDirectCallBusy)return blockDirectEndCall(true);
+  document.body.classList.remove('block-calls-in-call');
   $('blockDirectStage')?.classList.add('hidden');
   $('blockDirectListView')?.classList.remove('hidden');
  },
@@ -2449,31 +2468,8 @@ const blockCallControlActions={
   catch{toast('Название комнаты: '+blockCallRoom.room_name)}
  }
 };
-window.addEventListener('click',event=>{
- const target=event.target instanceof Element?event.target:event.target?.parentElement;
- const button=target?.closest('button[id]');
- if(!button)return;
- const action=blockCallControlActions[button.id];
- if(!action)return;
- event.preventDefault();
- event.stopImmediatePropagation();
- if(button.disabled||button.dataset.blockCallBusy==='1')return;
- button.dataset.blockCallBusy='1';
- let result;
- try{result=action()}catch(error){
-  console.error('[BLOCK call control]',error);
-  toast(error?.message||'Не удалось выполнить действие.');
-  button.dataset.blockCallBusy='0';
-  return;
- }
- Promise.resolve(result).catch(error=>{
-  console.error('[BLOCK call control]',error);
-  toast(error?.message||'Не удалось выполнить действие.');
- }).finally(()=>{button.dataset.blockCallBusy='0'});
-},true);
-window.addEventListener('input',event=>{
- if(event.target?.id==='blockDirectSearch')blockDirectRenderPeople();
-},true);
+// Export the real closures; final DOM-ready binder attaches handlers directly to the actual buttons.
+window.__blockCallControlActions=blockCallControlActions;
 
 authMode();boot();
 })();
@@ -3445,6 +3441,51 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
 })();
 </script>
 
+<script id="block-calls-direct-button-binding">
+(function(){
+ const handlers=window.__blockCallControlActions||{};
+ const ids=['blockDirectMic','blockDirectCamera','blockDirectHangup','blockDirectAccept','blockDirectReject','blockDirectRefresh','blockDirectBack','callCreateBtn','callJoinBtn','callMicBtn','callCameraBtn','callLeaveBtn','callCloseRoomBtn','callCopyNameBtn'];
+ for(const id of ids){
+  const button=document.getElementById(id),action=handlers[id];
+  if(!button||typeof action!=='function'||button.dataset.blockCallDirectBound==='1')continue;
+  button.dataset.blockCallDirectBound='1';
+  button.addEventListener('click',function(event){
+   event.preventDefault();
+   if(button.disabled||button.dataset.blockCallBusy==='1')return;
+   button.dataset.blockCallBusy='1';
+   let result;
+   try{result=action()}catch(error){
+    console.error('[BLOCK direct call button]',id,error);
+    const message=error&&error.message?error.message:'Не удалось выполнить действие.';
+    const toastNode=document.getElementById('toast');
+    if(toastNode){toastNode.textContent=message;toastNode.classList.add('show');setTimeout(()=>toastNode.classList.remove('show'),2800)}
+    button.dataset.blockCallBusy='0';
+    return;
+   }
+   Promise.resolve(result).catch(error=>{
+    console.error('[BLOCK direct call button]',id,error);
+    const message=error&&error.message?error.message:'Не удалось выполнить действие.';
+    const toastNode=document.getElementById('toast');
+    if(toastNode){toastNode.textContent=message;toastNode.classList.add('show');setTimeout(()=>toastNode.classList.remove('show'),2800)}
+   }).finally(()=>{button.dataset.blockCallBusy='0'});
+  },{passive:false});
+ }
+ const search=document.getElementById('blockDirectSearch');
+ if(search&&search.dataset.blockCallDirectBound!=='1'){
+  search.dataset.blockCallDirectBound='1';
+  search.addEventListener('input',()=>{if(typeof window.blockDirectRenderPeople==='function')window.blockDirectRenderPeople()});
+ }
+})();
+</script>
+<style id="block-calls-live-hit-target-fix">
+body.block-calls-in-call #blockGlobalNav{display:none!important;pointer-events:none!important}
+body.block-calls-in-call #blockPortalHomeButton{display:none!important;pointer-events:none!important}
+body.block-calls-in-call #blockGlobalPages{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+body.block-calls-in-call .block-direct-stage-top,
+body.block-calls-in-call .block-direct-controls{position:relative!important;z-index:10020!important;pointer-events:auto!important}
+body.block-calls-in-call .block-direct-control,
+body.block-calls-in-call .block-direct-back{position:relative!important;z-index:10021!important;pointer-events:auto!important;touch-action:manipulation!important}
+</style>
 </body>
 </html>
 
