@@ -747,7 +747,7 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <div class="attachment-sheet hidden" id="attachmentSheet" aria-label="Что отправить"><div class="attachment-sheet-head"><strong>Что отправить?</strong><button type="button" id="closeAttachmentSheet" aria-label="Закрыть">×</button></div><div class="attachment-actions"><button type="button" data-attach-kind="poll" id="groupPollMenuItem" class="hidden"><span>📊</span><b>Опрос</b></button><button type="button" data-attach-kind="photo"><span>▧</span><b>Фото</b></button><button type="button" data-attach-kind="video"><span>▶</span><b>Видео</b></button><button type="button" data-attach-kind="file"><span>📎</span><b>Файл</b></button></div></div><div class="attachment-preview hidden" id="attachmentPreview"><div class="attachment-preview-head"><strong id="attachmentPreviewTitle">Вложения</strong><button type="button" id="clearAttachmentSelection">Очистить</button></div><div class="attachment-preview-list" id="attachmentPreviewList"></div><div class="attachment-preview-footer"><span id="attachmentPreviewInfo">0 файлов</span><button type="button" id="sendAttachmentsBtn">Отправить</button></div></div><script>
 (()=>{'use strict';
-let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectSeenInvites=new Set(),blockDirectCallChannel=null;
+let blockDirectInbox=null,blockDirectInboxUser=null,blockDirectInboxPromise=null,blockDirectSeenInvites=new Set(),blockDirectInboxPollTimer=null,blockDirectInboxPollBusy=false,blockDirectCallChannel=null;
 let blockDirectOther=null,blockDirectCallId=null,blockDirectCallRole=null,blockDirectPC=null;
 let blockDirectLocalStream=null,blockDirectCameraStream=null,blockDirectVideoSender=null,blockDirectRemoteStream=null;
 let blockDirectPendingIce=[],blockDirectMuted=false,blockDirectCameraOn=false,blockDirectRemoteCameraOn=false,blockDirectIncomingData=null;
@@ -2126,10 +2126,33 @@ function blockDirectAvatarMarkup(user){const name=String(user?.username||'B');re
 function blockDirectTopic(a,b,id){const ids=[String(a),String(b)].sort();return 'block-direct-call:'+ids[0]+':'+ids[1]+':'+String(id)}
 function blockDirectStatus(message){const el=$('blockDirectCallStatus');if(el)el.textContent=message||''}
 function blockDirectSubscribe(channel,label){return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Истекло время подключения '+label+'.'))}},12000);channel.subscribe(status=>{if(status==='SUBSCRIBED'&&!settled){settled=true;clearTimeout(timer);resolve(true)}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&!settled){settled=true;clearTimeout(timer);reject(new Error('Supabase Realtime: '+status))}})})}
+async function blockDirectPollInbox(){
+ if(!db||!me?.id||blockDirectInboxPollBusy)return;
+ const uid=String(me.id);blockDirectInboxPollBusy=true;
+ try{
+  const cutoff=new Date(Date.now()-50000).toISOString();
+  const {data,error}=await db.from('call_push_events')
+   .select('id,sender_id,receiver_id,call_id,caller_name,created_at')
+   .eq('receiver_id',uid).gte('created_at',cutoff)
+   .order('created_at',{ascending:false}).limit(12);
+  if(error)throw error;
+  for(const row of (data||[]).reverse()){
+   try{await blockDirectHandleInvite(row)}catch(err){console.warn('[BLOCK polled incoming call]',err)}
+  }
+ }catch(err){console.warn('[BLOCK inbox polling]',err?.message||err)}
+ finally{blockDirectInboxPollBusy=false}
+}
+function blockDirectStartInboxPolling(){
+ if(blockDirectInboxPollTimer)return;
+ void blockDirectPollInbox();
+ blockDirectInboxPollTimer=setInterval(()=>{
+  if(document.visibilityState==='visible'&&!document.hidden)void blockDirectPollInbox();
+ },2000);
+}
 async function blockDirectSetupInbox(){
  if(!db||!me?.id)return;
  const uid=String(me.id);
- if(blockDirectInbox&&blockDirectInboxUser===uid)return;
+ if(blockDirectInbox&&blockDirectInboxUser===uid){blockDirectStartInboxPolling();return}
  if(blockDirectInboxPromise)return blockDirectInboxPromise;
  blockDirectInboxPromise=(async()=>{
   if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null}
@@ -2141,14 +2164,10 @@ async function blockDirectSetupInbox(){
   catch(err){
    blockDirectInbox=null;blockDirectInboxUser=null;
    try{await db.removeChannel(channel)}catch(cleanupError){console.warn('[BLOCK inbox cleanup]',cleanupError)}
-   throw err;
+   console.warn('[BLOCK inbox realtime unavailable; polling fallback enabled]',err?.message||err);
   }
-  try{
-   const cutoff=new Date(Date.now()-45000).toISOString();
-   const {data,error}=await db.from('call_push_events').select('id,sender_id,receiver_id,call_id,caller_name,created_at').eq('receiver_id',uid).gte('created_at',cutoff).order('created_at',{ascending:false}).limit(5);
-   if(error)console.warn('[BLOCK recent call invites]',error.message);
-   else for(const row of (data||[]).reverse())await blockDirectHandleInvite(row);
-  }catch(err){console.warn('[BLOCK recent call invites]',err)}
+  blockDirectStartInboxPolling();
+  await blockDirectPollInbox();
  })();
  try{await blockDirectInboxPromise}finally{blockDirectInboxPromise=null}
 }
@@ -2369,7 +2388,7 @@ $('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDire
 $('blockDirectHangup')?.addEventListener('click',()=>blockDirectEndCall(true));
 $('blockDirectAccept')?.addEventListener('click',blockDirectAcceptIncoming);$('blockDirectReject')?.addEventListener('click',blockDirectRejectIncoming);
 window.blockDirectDispose=()=>blockDirectEndCall(true);
-window.blockDirectLogout=async()=>{if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null;blockDirectInboxUser=null}await blockDirectEndCall(false)};
+window.blockDirectLogout=async()=>{if(blockDirectInboxPollTimer){clearInterval(blockDirectInboxPollTimer);blockDirectInboxPollTimer=null}blockDirectInboxPollBusy=false;blockDirectSeenInvites.clear();if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null;blockDirectInboxUser=null}await blockDirectEndCall(false)};
 
 
 
