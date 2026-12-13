@@ -2454,7 +2454,14 @@ window.addEventListener('click',event=>{
  event.stopImmediatePropagation();
  if(button.disabled||button.dataset.blockCallBusy==='1')return;
  button.dataset.blockCallBusy='1';
- Promise.resolve().then(action).catch(error=>{
+ let result;
+ try{result=action()}catch(error){
+  console.error('[BLOCK call control]',error);
+  toast(error?.message||'Не удалось выполнить действие.');
+  button.dataset.blockCallBusy='0';
+  return;
+ }
+ Promise.resolve(result).catch(error=>{
   console.error('[BLOCK call control]',error);
   toast(error?.message||'Не удалось выполнить действие.');
  }).finally(()=>{button.dataset.blockCallBusy='0'});
