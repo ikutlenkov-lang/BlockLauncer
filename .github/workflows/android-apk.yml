@@ -1,8 +1,6 @@
-name: Build BLOCK Android APK
+name: Build BLOCK Android APK (manual)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
