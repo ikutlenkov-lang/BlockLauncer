@@ -2206,16 +2206,29 @@ async function blockDirectLoadPeople(){
  }
 }
 async function blockDirectOpen(){
- if(!db||!me?.id){blockDirectError('Сначала войди в аккаунт BLOCK.');return}
+ const list=$('blockDirectPeople'),listView=$('blockDirectListView'),screen=$('callsScreen');
+ if(screen)screen.classList.remove('hidden');
+ if(listView){listView.classList.remove('hidden');listView.style.display='block'}
+ if(list){list.style.display='grid';list.style.visibility='visible';list.innerHTML='<div class="block-direct-empty">Проверяем вход в BLOCK…</div>'}
  blockDirectError('');
- // Contacts are independent of the incoming-call notification channel.
- // Load the list first so a Realtime subscription issue cannot hide contacts.
- await blockDirectLoadPeople();
- // Keep incoming call notifications alive in the background, but never block the contacts screen.
- blockDirectSetupInbox().catch(err=>{
-  console.warn('[BLOCK incoming call inbox]',err);
-  blockDirectError('Контакты загружены. Подключение входящих уведомлений временно недоступно.');
- });
+ try{
+  if(!db)await ensureSupabaseClient();
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  const sessionUser=data.session?.user;
+  if(!sessionUser?.id)throw new Error('Сначала войди в BLOCK через вкладку Messenger, затем открой Звонки.');
+  if(!me||String(me.id)!==String(sessionUser.id)){me=sessionUser;await loadProfile()}
+  // A Calls view must not depend on the Messenger screen's in-memory navigation state.
+  await blockDirectLoadPeople();
+  blockDirectSetupInbox().catch(err=>{
+   console.warn('[BLOCK incoming call inbox]',err);
+   blockDirectError('Контакты доступны. Входящие уведомления временно не подключены.');
+  });
+ }catch(err){
+  console.error('[BLOCK Calls open]',err);
+  if(list)list.innerHTML='<div class="block-direct-empty">'+esc(err.message||'Не удалось открыть звонки.')+'</div>';
+  const count=$('blockDirectCount');if(count)count.textContent='Не подключено';
+  blockDirectError(err.message||'Не удалось подключиться к BLOCK.');
+ }
 }
 function blockDirectShowStage(user,status){
  $('blockDirectListView').classList.add('hidden');$('blockDirectStage').classList.remove('hidden');
@@ -2383,6 +2396,7 @@ $('blockDirectBack')?.addEventListener('click',()=>{if(blockDirectPC)return;$('b
 $('blockDirectMic')?.addEventListener('click',blockDirectToggleMic);$('blockDirectCamera')?.addEventListener('click',blockDirectToggleCamera);
 $('blockDirectHangup')?.addEventListener('click',()=>blockDirectEndCall(true));
 $('blockDirectAccept')?.addEventListener('click',blockDirectAcceptIncoming);$('blockDirectReject')?.addEventListener('click',blockDirectRejectIncoming);
+window.blockDirectOpen=blockDirectOpen;
 window.blockDirectDispose=()=>blockDirectEndCall(true);
 window.blockDirectLogout=async()=>{if(blockDirectInbox){try{await db.removeChannel(blockDirectInbox)}catch{}blockDirectInbox=null;blockDirectInboxUser=null}await blockDirectEndCall(false)};
 
@@ -2546,10 +2560,12 @@ body[data-block-section="calls"] #callsScreen{width:100%;max-width:none}
    pages.querySelectorAll(':scope > section').forEach(section=>{section.style.display=section===callsPanel?'block':'none'});
    if(settings)settings.classList.add('hidden');
    if(sidebar)sidebar.classList.add('hidden');
-   if(typeof window.blockOpenCalls==='function')window.blockOpenCalls();
+   if(callsPanel)callsPanel.classList.remove('hidden');
+   // Open Calls directly. Do not route through Messenger's show()/auth-screen switch.
+   if(typeof window.blockDirectOpen==='function')window.blockDirectOpen().catch(err=>console.error('[BLOCK Calls route]',err));
    else if(callsPanel){
-    callsPanel.classList.remove('hidden');
-    if(typeof window.blockDirectOpen==='function')window.blockDirectOpen();
+    const list=document.getElementById('blockDirectPeople');
+    if(list)list.innerHTML='<div class="block-direct-empty">Не удалось запустить модуль Calls. Обнови страницу.</div>';
    }
    return;
   }
