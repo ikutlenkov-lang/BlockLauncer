@@ -2177,6 +2177,19 @@ function blockDirectShowStage(user,status){
  $('blockDirectCamera').classList.toggle('is-off',!blockDirectCameraOn);
  $('blockDirectCamera').querySelector('small').textContent=blockDirectCameraOn?'Выключить камеру':'Включить камеру';
  $('blockDirectLocalPreview').classList.toggle('hidden',!blockDirectCameraOn);
+ $('blockDirectMic').disabled=false;$('blockDirectCamera').disabled=false;$('blockDirectHangup').disabled=false;
+ const hangupLabel=$('blockDirectHangup').querySelector('small');if(hangupLabel)hangupLabel.textContent='Завершить';
+ const callStatus=$('blockDirectCallStatus');if(callStatus)callStatus.classList.remove('has-error');
+}
+async function blockDirectShowCallError(user,title,err){
+ const message=String(err?.message||err||'Неизвестная ошибка').slice(0,180);
+ await blockDirectEndCall(false);
+ blockDirectShowStage(user,title||'Не удалось запустить звонок');
+ blockDirectStatus(message);
+ const callStatus=$('blockDirectCallStatus');if(callStatus)callStatus.classList.add('has-error');
+ $('blockDirectMic').disabled=true;$('blockDirectCamera').disabled=true;
+ const hangupLabel=$('blockDirectHangup').querySelector('small');if(hangupLabel)hangupLabel.textContent='Закрыть';
+ toast((title||'Не удалось запустить звонок')+': '+message);
 }
 function blockDirectStartClock(){if(blockDirectClock)clearInterval(blockDirectClock);blockDirectCallStartedAt=Date.now();blockDirectClock=setInterval(()=>{const secs=Math.floor((Date.now()-blockDirectCallStartedAt)/1000);$('blockDirectCallTime').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')},1000)}
 async function blockDirectGetMicrophone(){if(!navigator.mediaDevices?.getUserMedia)throw new Error('Для звонков нужен HTTPS и современный браузер с доступом к микрофону.');const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});blockDirectLocalStream=stream;blockDirectMuted=false;return stream}
@@ -2237,7 +2250,7 @@ async function blockDirectAcceptIncoming(){
   await blockDirectCreatePeer();
   if(attempt!==blockDirectAttempt)return;
   await blockDirectSignal('accept',{});blockDirectStatus('Ожидаем соединение…');
- }catch(err){if(attempt===blockDirectAttempt){toast('Не удалось принять звонок: '+(err.message||err));await blockDirectEndCall(false)}}
+ }catch(err){if(attempt===blockDirectAttempt)await blockDirectShowCallError(info.user,'Не удалось принять звонок',err)}
  finally{if(attempt===blockDirectAttempt)blockDirectCallBusy=false}
 }
 async function blockDirectRejectIncoming(){
@@ -2266,7 +2279,7 @@ async function blockDirectStartCall(user){
   if(inviteError)throw inviteError;
   blockDirectStatus('Вызов… ожидаем ответа');
   blockDirectRingingTimer=setTimeout(()=>{if(blockDirectCallRole==='caller'&&blockDirectPC&&blockDirectCallId===thisCallId){toast('Нет ответа');blockDirectEndCall(true)}},45000);
- }catch(err){if(attempt===blockDirectAttempt){toast('Не удалось начать звонок: '+(err.message||err));await blockDirectEndCall(false)}}
+ }catch(err){if(attempt===blockDirectAttempt)await blockDirectShowCallError(user,'Не удалось начать звонок',err)}
  finally{if(attempt===blockDirectAttempt)blockDirectCallBusy=false}
 }
 async function blockDirectDrainIce(){if(!blockDirectPC?.remoteDescription)return;const candidates=blockDirectPendingIce.splice(0);for(const item of candidates){try{await blockDirectPC.addIceCandidate(new RTCIceCandidate(item))}catch(err){console.warn('[BLOCK ICE]',err)}}}
@@ -2371,9 +2384,21 @@ const blockCallControlActions={
  blockDirectReject:()=>blockDirectRejectIncoming()
 };
 // Export the real closures; final DOM-ready binder attaches handlers directly to the actual buttons.
-window.blockDirectCallFriend=()=>{if(!friend||isFavoritesChat()){toast('Открой чат с другом, чтобы позвонить.');return Promise.resolve()}if(blockDirectCallBusy||blockDirectPC){toast('Сначала заверши текущий звонок.');return Promise.resolve()}return blockDirectStartCall(friend).catch(err=>{console.error('[BLOCK in-chat call]',err);toast(err.message||'Не удалось начать звонок')})};
+window.blockDirectCallFriend=async()=>{if(!me||!db){toast('Сначала войди в BLOCK, чтобы звонить.');return}if(!friend||isFavoritesChat()){toast('Открой личный чат с другом, чтобы позвонить.');return}if(blockDirectCallBusy||blockDirectPC){toast('Сначала заверши текущий звонок.');return}return blockDirectStartCall(friend)};
 blockCallControlActions.friendCallBtn=()=>window.blockDirectCallFriend?.();
 window.__blockCallControlActions=blockCallControlActions;
+// A capture-phase fallback guarantees the chat phone button is handled even if another UI binder is late.
+document.addEventListener('click',event=>{
+ const button=event.target?.closest?.('#friendCallBtn');if(!button)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(button.dataset.blockCallBusy==='1')return;
+ button.dataset.blockCallBusy='1';button.classList.add('is-starting');button.setAttribute('aria-busy','true');
+ Promise.resolve().then(()=>{
+  if(typeof window.blockDirectCallFriend!=='function')throw new Error('Обработчик звонка не загрузился. Обнови BLOCK.');
+  return window.blockDirectCallFriend();
+ }).catch(error=>{console.error('[BLOCK phone button]',error);toast(error?.message||'Не удалось запустить звонок')})
+ .finally(()=>{button.dataset.blockCallBusy='0';button.classList.remove('is-starting');button.removeAttribute('aria-busy')});
+},true);
 
 authMode();boot();
 })();
@@ -3280,6 +3305,38 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 .call-icon-btn{width:40px;min-width:40px;height:40px;padding:0!important;display:grid;place-items:center;font-size:21px!important;border-radius:13px!important}
 .chat-head>div:last-child .call-icon-btn{flex:0 0 40px!important;min-width:40px!important;width:40px!important;padding:0!important}
 @media(max-width:600px){.call-icon-btn{width:36px;min-width:36px;height:36px}.block-direct-stage-top{padding-top:max(12px,env(safe-area-inset-top))!important}}
+</style>
+<style id="block-nav-three-tab-fix">
+/* Three equal destinations: no unused fourth grid cell. */
+#blockGlobalNav{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ width:min(480px,calc(100vw - 24px))!important;
+ gap:8px!important;
+ padding:8px!important;
+}
+#blockGlobalNav .block-global-tab{
+ min-width:0!important;
+ min-height:58px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:5px!important;
+ padding:7px 8px!important;
+ font-size:11px!important;
+ line-height:1.15!important;
+}
+#blockGlobalNav .block-tab-icon{font-size:20px!important;line-height:1!important}
+#blockGlobalNav .block-global-tab[aria-pressed="true"]{transform:translateY(-1px)}
+.call-icon-btn.is-starting{animation:blockCallButtonPulse .8s ease-in-out infinite alternate}
+@keyframes blockCallButtonPulse{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1.04)}}
+.block-direct-call-status.has-error{color:#ffaaaF!important}
+.block-direct-controls button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.25)}
+@media(max-width:600px){
+ #blockGlobalNav{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:calc(100vw - 24px)!important;gap:6px!important;padding:6px!important}
+ #blockGlobalNav .block-global-tab{min-height:56px!important;padding:6px 4px!important;font-size:10px!important}
+ #blockGlobalNav .block-tab-icon{font-size:19px!important}
+}
 </style>
 </body>
 </html>
