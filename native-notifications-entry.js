@@ -17,6 +17,12 @@ async function ensureChannel() {
   });
   channelReady = true;
 }
+async function requestCameraPermission() {
+  if (!native) return 'unsupported';
+  const result = await Background.requestCameraPermission();
+  return result?.granted ? 'granted' : 'denied';
+}
+
 async function requestPermission() {
   if (!native) return 'unsupported';
   let status = await LocalNotifications.checkPermissions();
@@ -40,6 +46,7 @@ async function schedule(title, body, extra = {}) {
 window.BlockNativeNotifications = {
   isNative: () => native,
   requestPermission,
+  requestCameraPermission,
   startBackgroundMonitoring: session => Background.startMonitoring(session),
   stopBackgroundMonitoring: () => Background.stopMonitoring(),
   showTestNotification: () => schedule('BLOCK', 'Системные уведомления Android работают.'),
