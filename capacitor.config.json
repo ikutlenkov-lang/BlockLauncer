@@ -1,8 +1,12 @@
 {
   "appId": "com.block.messenger",
-  "appName": "BLOCK Messenger",
+  "appName": "BLOCK",
   "webDir": "www",
   "bundledWebRuntime": false,
+  "server": {
+    "url": "https://ikutlenkov-lang.github.io/BlockLauncer/",
+    "cleartext": false
+  },
   "android": {
     "backgroundColor": "#090d17"
   }
