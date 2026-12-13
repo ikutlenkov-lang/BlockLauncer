@@ -3105,14 +3105,21 @@ authMode();boot();
     <div class="block-ai-chat" id="blockAIChat"></div>
     <textarea class="block-app-textarea" id="blockAIInput" placeholder="Напиши сообщение… (Enter — отправить)" style="margin-top:10px"></textarea>
     <div class="block-app-row"><button class="block-app-btn primary" id="blockAISend">Отправить</button><button class="block-app-btn" id="blockAIClear">Очистить историю</button></div>
-    <div class="block-app-muted" style="margin-top:10px">Можно спросить про Minecraft, HTML, Python, математику, попросить идею для игры, объяснение или короткую историю.</div>
+    <div class="block-app-muted" style="margin-top:10px">Можно спросить про Minecraft, HTML, Python, математику, попросить идею для игры, объяснение или короткую историю. Память: «запомни, что …», «что ты помнишь?» и «забудь всё». Записи остаются только в этом браузере.</div>
    </div>`);
   const chat=w.querySelector('#blockAIChat'),input=w.querySelector('#blockAIInput');
   let history=[];try{history=JSON.parse(localStorage.getItem('block_ai_history_v1')||'[]')}catch{}
+  let memory=[];try{const stored=JSON.parse(localStorage.getItem('block_ai_memory_v1')||'[]');if(Array.isArray(stored))memory=stored.filter(x=>typeof x==='string').slice(0,20)}catch{}
+  const saveMemory=()=>localStorage.setItem('block_ai_memory_v1',JSON.stringify(memory));
   const save=()=>localStorage.setItem('block_ai_history_v1',JSON.stringify(history.slice(-100)));
   const draw=()=>{chat.innerHTML=history.map(m=>'<div class="block-ai-msg '+(m.role==='user'?'user':'')+'">'+esc(m.text)+'</div>').join('');chat.scrollTop=chat.scrollHeight};
   const answer=q=>{
    const t=q.toLowerCase().trim(),lastUser=[...history].reverse().find(m=>m.role==='user'&&m.text!==q);
+   const remember=q.match(/^запомни(?:,?\s+что)?\s+(.+)$/i);
+   if(remember){const fact=remember[1].trim().replace(/[.!?]+$/,'').slice(0,240);if(!fact)return 'Напиши факт после слов «запомни, что…».';if(memory.some(x=>x.toLowerCase()===fact.toLowerCase()))return 'Я уже сохранил это в памяти.';if(memory.length>=20)return 'Память заполнена (20 записей). Напиши «забудь всё», чтобы очистить её.';memory.push(fact);saveMemory();return 'Запомнил: «'+fact+'». Это сохранено локально в этом браузере.'}
+   if(/^(что ты помнишь|покажи память|мои воспоминания)\??$/.test(t))return memory.length?'Вот что я сохранил:\n• '+memory.map(esc).join('\n• '):'Пока память пустая. Можешь написать «запомни, что …».';
+   if(/^(забудь всё|очисти память|удали память)$/.test(t)){memory=[];saveMemory();return 'Локальная память очищена.'}
+   const forget=q.match(/^забудь\s*:\s*(.+)$/i);if(forget){const target=forget[1].trim().toLowerCase();const before=memory.length;memory=memory.filter(x=>x.toLowerCase()!==target);saveMemory();return memory.length<before?'Удалил эту запись из памяти.':'Такой записи в памяти нет.'}
    const nums=t.match(/(-?\d+(?:[.,]\d+)?)\s*([+*/−-])\s*(-?\d+(?:[.,]\d+)?)/);
    if(nums){const a=Number(nums[1].replace(',','.')),b=Number(nums[3].replace(',','.')),op=nums[2];if(op==='/'&&b===0)return 'На ноль делить нельзя. Если хочешь, объясню почему.';const n=op==='+'?a+b:op==='-'||op==='−'?a-b:op==='*'?a*b:a/b;return 'Посчитал: '+n+'. Могу ещё показать решение по шагам.'}
    if(/^(привет|здравствуй|здравствуйте|хай|ку|доброе утро|добрый вечер)/.test(t))return 'Привет! Рад продолжить разговор. Что сегодня интереснее — игры, программирование, Minecraft или просто поболтаем?';
