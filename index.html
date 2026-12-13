@@ -2406,19 +2406,6 @@ const blockCallControlActions={
 window.blockDirectCallFriend=async()=>{if(!me||!db){toast('Сначала войди в BLOCK, чтобы звонить.');return}if(!friend||isFavoritesChat()){toast('Открой личный чат с другом, чтобы позвонить.');return}if(blockDirectCallBusy||blockDirectPC){toast('Сначала заверши текущий звонок.');return}return blockDirectStartCall(friend)};
 blockCallControlActions.friendCallBtn=()=>window.blockDirectCallFriend?.();
 window.__blockCallControlActions=blockCallControlActions;
-// A capture-phase fallback guarantees the chat phone button is handled even if another UI binder is late.
-document.addEventListener('click',event=>{
- const button=event.target?.closest?.('#friendCallBtn');if(!button)return;
- event.preventDefault();event.stopImmediatePropagation();
- if(button.dataset.blockCallBusy==='1')return;
- button.dataset.blockCallBusy='1';button.classList.add('is-starting');button.setAttribute('aria-busy','true');
- Promise.resolve().then(()=>{
-  if(typeof window.blockDirectCallFriend!=='function')throw new Error('Обработчик звонка не загрузился. Обнови BLOCK.');
-  return window.blockDirectCallFriend();
- }).catch(error=>{console.error('[BLOCK phone button]',error);toast(error?.message||'Не удалось запустить звонок')})
- .finally(()=>{button.dataset.blockCallBusy='0';button.classList.remove('is-starting');button.removeAttribute('aria-busy')});
-},true);
-
 authMode();boot();
 })();
 </script>
@@ -3275,33 +3262,53 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
   </div>
 <script id="block-calls-direct-button-binding">
 (function(){
- const handlers=window.__blockCallControlActions||{};
+ 'use strict';
  const ids=['friendCallBtn','blockDirectMic','blockDirectCamera','blockDirectHangup','blockDirectAccept','blockDirectReject'];
- for(const id of ids){
-  const button=document.getElementById(id),action=handlers[id];
-  if(!button||typeof action!=='function'||button.dataset.blockCallDirectBound==='1')continue;
-  button.dataset.blockCallDirectBound='1';
-  button.addEventListener('click',function(event){
-   event.preventDefault();
-   if(button.disabled||button.dataset.blockCallBusy==='1')return;
-   button.dataset.blockCallBusy='1';
-   let result;
-   try{result=action()}catch(error){
-    console.error('[BLOCK direct call button]',id,error);
-    const message=error&&error.message?error.message:'Не удалось выполнить действие.';
-    const toastNode=document.getElementById('toast');
-    if(toastNode){toastNode.textContent=message;toastNode.classList.add('show');setTimeout(()=>toastNode.classList.remove('show'),2800)}
-    button.dataset.blockCallBusy='0';
-    return;
-   }
-   Promise.resolve(result).catch(error=>{
-    console.error('[BLOCK direct call button]',id,error);
-    const message=error&&error.message?error.message:'Не удалось выполнить действие.';
-    const toastNode=document.getElementById('toast');
-    if(toastNode){toastNode.textContent=message;toastNode.classList.add('show');setTimeout(()=>toastNode.classList.remove('show'),2800)}
-   }).finally(()=>{button.dataset.blockCallBusy='0'});
-  },{passive:false});
+ const lastPointerAction=new WeakMap();
+ const isCallControl=target=>target?.closest?.('#'+ids.join(',#'))||null;
+ function showCallButtonError(button,error){
+  console.error('[BLOCK call control]',button?.id,error);
+  const message=String(error?.message||error||'Не удалось выполнить действие.');
+  const toastNode=document.getElementById('toast');
+  if(toastNode){toastNode.textContent=message;toastNode.classList.add('show');clearTimeout(toastNode._blockTimer);toastNode._blockTimer=setTimeout(()=>toastNode.classList.remove('show'),3200)}
+  const status=document.getElementById('blockDirectCallStatus');
+  if(button?.id==='friendCallBtn'&&status&&!document.getElementById('blockDirectStage')?.classList.contains('hidden')){
+   status.textContent=message;
+   status.classList.add('has-error');
+  }
  }
+ async function invoke(button,event){
+  if(!button||button.disabled||button.dataset.blockCallBusy==='1')return;
+  event?.preventDefault?.();
+  event?.stopPropagation?.();
+  button.dataset.blockCallBusy='1';
+  if(button.id==='friendCallBtn'){button.classList.add('is-starting');button.setAttribute('aria-busy','true')}
+  try{
+   const action=window.__blockCallControlActions?.[button.id];
+   if(typeof action!=='function')throw new Error('Функция звонков не загрузилась. Обнови BLOCK и попробуй ещё раз.');
+   const result=action();
+   if(result&&typeof result.then==='function')await result;
+  }catch(error){showCallButtonError(button,error)}
+  finally{
+   button.dataset.blockCallBusy='0';
+   if(button.id==='friendCallBtn'){button.classList.remove('is-starting');button.removeAttribute('aria-busy')}
+  }
+ }
+ // Pointer events cover mouse, touch and pen. The following click listener is the
+ // keyboard/assistive-technology fallback and suppresses the synthetic click after pointerup.
+ document.addEventListener('pointerup',event=>{
+  const button=isCallControl(event.target);
+  if(!button)return;
+  lastPointerAction.set(button,Date.now());
+  void invoke(button,event);
+ },true);
+ document.addEventListener('click',event=>{
+  const button=isCallControl(event.target);
+  if(!button)return;
+  const last=lastPointerAction.get(button)||0;
+  if(Date.now()-last<900){event.preventDefault();event.stopImmediatePropagation();return}
+  void invoke(button,event);
+ },true);
 })();
 </script>
 <style id="block-calls-live-hit-target-fix">
