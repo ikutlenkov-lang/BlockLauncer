@@ -444,12 +444,6 @@
     const text = normalize(original);
     if (!text) return null;
 
-    const exact = phraseIndex.get(text);
-    if (exact) {
-      const topic = TOPICS.find(x => x.id === exact);
-      return topic?.info ?? null;
-    }
-
     if (containsAny(text, GREETINGS) && text.split(' ').length <= 7)
       return 'Привет! Я BLOCK AI. Можем поговорить, придумать идею, разобрать задачу или обсудить Minecraft. Что интереснее?';
     if (containsAny(text, THANKS))
@@ -459,6 +453,13 @@
     if (containsAny(text, CAPABILITIES))
       return 'Я умею отвечать на множество распространённых формулировок, объяснять базовые темы, рассказывать факты из встроенного словаря, придумывать идеи, шутки и загадки, а также помогать с BLOCK, Minecraft, программированием и учёбой. Но это локальный помощник, а не полноценная облачная нейросеть — абсолютно любую тему он пока не знает.';
     for (const intent of shortIntents) if (containsAny(text, intent.phrases)) return typeof intent.reply === 'function' ? intent.reply(input) : intent.reply;
+
+    const exact = phraseIndex.get(text);
+    if (exact) {
+      const topic = TOPICS.find(x => x.id === exact);
+      return topic?.info ?? null;
+    }
+
     const matchedTopics = findTopics(text);
     if (matchedTopics.length >= 2) {
       const shown = matchedTopics.slice(0,3);
