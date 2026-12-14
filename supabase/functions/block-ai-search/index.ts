@@ -274,18 +274,17 @@ function makeExtractiveSummary(query, results) {
     if (primary.length && relevance === 0) continue;
 
     const sentences = evidence
-      .split(/(?<=[.!?])\\s+|\\s*[•|]\\s*|\\s+(?=\\d{1,2}[:.]\\d{2})/)
-      .map(value => cleanText(value, 420))
-      .filter(value => value.length >= 25 && value.length <= 420 && looksLikeRequestedLanguage(query, value));
+      .split(/(?<=[.!?])\s+|\s*[•|]\s*|\s+(?=\d{1,2}[:.]\d{2})/)
+      .map(value => cleanText(value, 360))
+      .filter(value => value.length >= 25 && value.length <= 360 && looksLikeRequestedLanguage(query, value));
 
     const scored = [];
     for (const sentence of sentences) {
       const words = queryTokens(sentence);
       const hits = wanted.filter(term => words.some(word => termMatches(term, word))).length;
-      const hoursSignal = /(?:открыт|закрыт|работа|режим|график|ежедневно|круглосуточно|\\d{1,2}[:.]\\d{2}|\\d{1,2}\\s*(?:до|-)\\s*\\d{1,2})/i.test(sentence);
+      const hoursSignal = /(?:открыт|закрыт|работа|режим|график|ежедневно|круглосуточно|\d{1,2}[:.]\d{2}|\d{1,2}\s*(?:до|-)\s*\d{1,2})/i.test(sentence);
       if (hits === 0 && !(asksOpenNow && hoursSignal)) continue;
-      const score = hits * 2 + (hoursSignal && asksOpenNow ? 5 : 0) + Math.min(sentence.length, 260) / 1000;
-      scored.push({ text: sentence, score });
+      scored.push({ text: sentence, score: hits * 2 + (hoursSignal && asksOpenNow ? 5 : 0) });
     }
 
     scored.sort((a, b) => b.score - a.score);
@@ -293,41 +292,43 @@ function makeExtractiveSummary(query, results) {
     for (const item of scored) {
       if (chosen.some(existing => existing.text === item.text)) continue;
       chosen.push(item);
-      if (chosen.length >= (asksForList || asksOpenNow ? 4 : 3)) break;
+      if (chosen.length >= (asksForList || asksOpenNow ? 2 : 2)) break;
     }
 
     if (chosen.length) candidates.push({
-      title: cleanText(result.title, 160),
+      title: cleanText(result.title, 120),
       text: chosen.map(item => item.text),
-      domain: result.domain,
       index,
       score: chosen.reduce((sum, item) => sum + item.score, 0) + relevance,
-      pageRead: true,
     });
   }
 
   const selected = [];
-  const domains = new Set();
   for (const item of candidates.sort((a, b) => b.score - a.score || a.index - b.index)) {
-    if (item.domain && domains.has(item.domain)) continue;
     selected.push(item);
-    if (item.domain) domains.add(item.domain);
-    if (selected.length >= (asksForList || asksOpenNow ? 4 : 3)) break;
+    if (selected.length >= (asksForList || asksOpenNow ? 3 : 2)) break;
   }
 
   if (!selected.length) {
-    return "Я нашёл страницы, но не смог прочитать на них достаточно подходящего содержимого, чтобы уверенно ответить. Не буду выдавать ссылки за готовый ответ. Попробуй уточнить запрос или добавь город/район, если ищешь магазины поблизости.";
+    return "Не получилось найти достаточно точной информации для уверенного ответа. Попробуй немного уточнить запрос.";
   }
 
-  const intro = asksOpenNow
-    ? "Вот что удалось извлечь из прочитанных страниц о магазинах и их графике. Важно: опубликованные часы работы не всегда подтверждают, что магазин открыт прямо в эту минуту."
-    : "Я прочитал содержимое найденных страниц. Вот главное по твоему вопросу:";
-  return intro + "\\n\\n" +
-    selected.map((item, index) =>
-      (index + 1) + ". **" + (item.title || "Найденная страница") + "**\\n" +
-      item.text.map(text => "• " + text).join("\\n") +
-      (item.domain ? "\\nИсточник: " + item.domain : "")
-    ).join("\\n\\n");
+  const lines = selected.map(item => {
+    const name = item.title
+      .replace(/\s*[|—-]\s*[^|—-]{1,60}$/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const facts = item.text.join(" ");
+    return name && !facts.toLowerCase().includes(name.toLowerCase())
+      ? name + ": " + facts
+      : facts;
+  });
+
+  const answer = lines.join(" ");
+  if (asksOpenNow) {
+    return answer + " Учти: опубликованный график может отличаться от фактической работы прямо сейчас.";
+  }
+  return answer;
 }
 
 function isRestrictedQuery(query) {
