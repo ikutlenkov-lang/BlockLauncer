@@ -105,7 +105,7 @@ function parseHtmlResults(html, base) {
 }
 
 function queryTokens(value) {
-  const stop = new Set("что кто где когда почему зачем как это этот эта эти или для при про над под между мне меня тебя тебе ты вы они оно она он есть был была быть будут можно нужно надо такой такая такое такие очень просто пожалуйста расскажи расскажите объясни объяснить покажи найди найди мне поиск интернете internet the and for with from this that into about how what why who where when principle principles work works working device devices explain tell me about please today now current latest".split(" "));
+  const stop = new Set("что кто где когда почему зачем как это этот эта эти или для при про над под между мне меня тебя тебе ты вы они оно она он есть был была быть будут можно нужно надо такой такая такое такие очень просто пожалуйста расскажи расскажите объясни объяснить покажи найди найди мне поиск интернете поиграть играть сыграть играй запустить включить открыть хочу подскажи скажи internet the and for with from this that into about how what why who where when principle principles work works working device devices explain tell me about please today now current latest".split(" "));
   const generic = new Set("принцип принципы работа работы работает устройство устроен устроена устроены суть смысл вопрос ответ тема информацию информация расскажи объясни узнать изучить изучения основа основы".split(" "));
   return [...new Set(cleanText(value, 5000).toLowerCase().replace(/ё/g, "е").match(/[a-zа-я0-9]{3,}/g) || [])]
     .filter(word => !stop.has(word) && !generic.has(word));
@@ -134,10 +134,11 @@ function filterRelevantResults(query, results) {
       snippetWords.some(word => termMatches(term, word))
     ).length;
 
-    // Keep relevant partial matches: search engines often return useful pages
-    // whose title does not repeat every word from the user's question.
+    // Require the requested subject to appear in the title; snippet-only
+    // matches can pull in unrelated pages.
+    if (titleMatches === 0) return null;
     if (totalMatches === 0) return null;
-    if (wanted.length >= 3 && totalMatches < 1) return null;
+    if (wanted.length >= 3 && totalMatches < 2) return null;
     if (!asksForNews && broadNewsTitle.test(item.title) && titleMatches === 0) return null;
 
     return {
@@ -261,7 +262,10 @@ function makeExtractiveSummary(query, results) {
 
     const resultWords = queryTokens(result.title + " " + evidence);
     const relevance = primary.filter(term => resultWords.some(word => termMatches(term, word))).length;
+    const titleWords = queryTokens(result.title);
+    const titleSubjectMatches = primary.filter(term => titleWords.some(word => termMatches(term, word))).length;
     if (primary.length && relevance === 0) continue;
+    if (primary.length && titleSubjectMatches === 0) continue;
 
     const sentences = evidence
       .split(/(?<=[.!?])\s+|\s*[•|]\s*|\s+(?=\d{1,2}[:.]\d{2})/)
@@ -310,7 +314,7 @@ function makeExtractiveSummary(query, results) {
     if (snippets.length) {
       return snippets.join(" ") + " Если хочешь, уточни вопрос — я разберу именно эту часть подробнее.";
     }
-    return "Пока не удалось найти достаточно надёжной информации по этому вопросу. Попробуй уточнить тему или добавить важную деталь.";
+    return "Пока не удалось найти достаточно точной информации по этой теме. Добавь название или одну важную подробность — так я не перепутаю её с чем-то похожим.";
   }
 
   const lines = selected.map(item => {
@@ -490,7 +494,7 @@ Deno.serve(async (req) => {
       engine: "SearXNG",
       searchedAt: new Date().toISOString(),
       pagesRead: 0,
-      summary: "По этой формулировке пока не нашлось подходящих материалов. Попробуй уточнить тему или добавить конкретный вопрос — например, как это работает, для чего используется или чем отличается.",
+      summary: "Пока не удалось найти материалы именно по этой теме. Добавь название игры, предмета или сервиса, о котором спрашиваешь.",
       results: [],
     });
   }
