@@ -142,12 +142,12 @@ function filterRelevantResults(query, results) {
     if (totalMatches < requiredMatches) return null;
 
     // Do not let general news pages leak into ordinary informational queries.
-    if (!asksForNews && broadNewsTitle.test(item.title) && titleMatches < Math.min(2, wanted.length)) return null;
+    if (!asksForNews && broadNewsTitle.test(item.title)) return null;
 
     // Skip site roots; the requested information should come from an actual page.
     try {
       const pageUrl = new URL(item.url);
-      if ((pageUrl.pathname === "/" || pageUrl.pathname === "") && titleMatches < wanted.length) return null;
+      if (pageUrl.pathname === "/" || pageUrl.pathname === "") return null;
     } catch {
       return null;
     }
@@ -467,12 +467,7 @@ Deno.serve(async (req) => {
   }
 
   const results = collected
-    .filter((item, index, all) => all.findIndex(other => other.url === item.url) === index)
-    .sort((a, b) => {
-      const titleA = queryTokens(a.title).length;
-      const titleB = queryTokens(b.title).length;
-      return titleB - titleA;
-    });
+    .filter((item, index, all) => all.findIndex(other => other.url === item.url) === index);
   if (!results.length) {
     return json({
       ok: false,
