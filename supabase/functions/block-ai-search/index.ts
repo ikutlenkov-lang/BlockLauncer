@@ -146,10 +146,12 @@ function makeExtractiveSummary(query, results) {
       for (const term of wanted) {
         if (words.some(word => termMatches(term, word))) hits++;
       }
+      // Only summarize an excerpt when the excerpt itself contains a query-specific term.
+      // Matching only the page title is not enough to claim that its description answers the query.
+      if (hits === 0) continue;
       const score = hits + relevance * 0.2 + Math.min(sentence.length, 220) / 1000;
       if (score > bestScore) { best = sentence; bestScore = score; }
     }
-    if (!best && result.snippet) best = cleanText(result.snippet, 220);
     if (best) candidates.push({ text: cleanText(best, 230), domain: result.domain, index, score: bestScore });
   }
 
