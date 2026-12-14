@@ -64,7 +64,8 @@ function parseJsonResults(data, base) {
   return input.map(item => {
     const url = safePublicResultUrl(item?.url, base);
     const title = cleanText(item?.title, 180);
-    const snippet = cleanText(item?.content ?? item?.snippet ?? item?.description, 650);
+    let snippet = cleanText(item?.content ?? item?.snippet ?? item?.description, 650);
+    if (/this site did not provide any description|no description available|описание не предоставлено/i.test(snippet)) snippet = "";
     if (!url || !title) return null;
     let domain = "";
     try { domain = new URL(url).hostname.replace(/^www\./, ""); } catch {}
@@ -88,7 +89,8 @@ function parseHtmlResults(html, base) {
     const url = safePublicResultUrl(anchor[1], base);
     const title = cleanText(anchor[2], 180);
     const contentMatch = block.match(/<p[^>]*class=["'][^"']*(?:content|snippet)[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
-    const snippet = cleanText(contentMatch?.[1] ?? "", 650);
+    let snippet = cleanText(contentMatch?.[1] ?? "", 650);
+    if (/this site did not provide any description|no description available|описание не предоставлено/i.test(snippet)) snippet = "";
     if (!url || !title) continue;
     let domain = "";
     try { domain = new URL(url).hostname.replace(/^www\./, ""); } catch {}
@@ -99,16 +101,39 @@ function parseHtmlResults(html, base) {
 }
 
 function queryTokens(value) {
-  const stop = new Set("что кто где когда почему зачем как это этот эта эти или для при про над под между мне меня тебя тебе ты вы они оно она он есть был была быть будут можно нужно надо такой такая такое такие очень просто пожалуйста расскажи объясни найди найди мне поиск интернете internet the and for with from this that into about how what why who where when".split(" "));
+  const stop = new Set("что кто где когда почему зачем как это этот эта эти или для при про над под между мне меня тебя тебе ты вы они оно она он есть был была быть будут можно нужно надо такой такая такое такие очень просто пожалуйста расскажи расскажите объясни объяснить покажи найди найди мне поиск интернете internet the and for with from this that into about how what why who where when principle principles work works working device devices explain tell me about please today now current latest".split(" "));
+  const generic = new Set("принцип принципы работа работы работает устройство устроен устроена устроены суть смысл вопрос ответ тема информацию информация расскажи объясни узнать изучить изучения основа основы".split(" "));
   return [...new Set(cleanText(value, 500).toLowerCase().replace(/ё/g, "е").match(/[a-zа-я0-9]{3,}/g) || [])]
-    .filter(word => !stop.has(word));
+    .filter(word => !stop.has(word) && !generic.has(word));
+}
+
+function termMatches(queryTerm, candidate) {
+  if (queryTerm === candidate) return true;
+  return queryTerm.length >= 5 && candidate.length >= 5 &&
+    (queryTerm.slice(0, 5) === candidate.slice(0, 5));
+}
+
+function filterRelevantResults(query, results) {
+  const wanted = queryTokens(query);
+  if (!wanted.length) return results;
+  return results.map((item, index) => {
+    const found = queryTokens(item.title + " " + item.snippet);
+    const matches = wanted.filter(term => found.some(word => termMatches(term, word))).length;
+    return { ...item, _relevance: matches, _position: index };
+  }).filter(item => item._relevance > 0)
+    .sort((a, b) => b._relevance - a._relevance || a._position - b._position)
+    .map(({ _relevance, _position, ...item }) => item);
 }
 
 function makeExtractiveSummary(query, results) {
   const wanted = queryTokens(query);
+  const primary = wanted.filter(word => word.length >= 4);
   const candidates = [];
   for (let index = 0; index < results.length; index++) {
     const result = results[index];
+    const resultWords = queryTokens(result.title + " " + result.snippet);
+    const relevance = primary.filter(term => resultWords.some(word => termMatches(term, word))).length;
+    if (primary.length && relevance === 0) continue;
     const sentences = cleanText(result.snippet, 650)
       .split(/(?<=[.!?])\s+|\s*[•|]\s*/)
       .map(value => value.trim())
@@ -119,10 +144,9 @@ function makeExtractiveSummary(query, results) {
       const words = queryTokens(sentence);
       let hits = 0;
       for (const term of wanted) {
-        if (words.some(word => word === term || (term.length >= 5 && word.startsWith(term.slice(0, 5))) ||
-            (word.length >= 5 && term.startsWith(word.slice(0, 5))))) hits++;
+        if (words.some(word => termMatches(term, word))) hits++;
       }
-      const score = hits + Math.min(sentence.length, 220) / 1000;
+      const score = hits + relevance * 0.2 + Math.min(sentence.length, 220) / 1000;
       if (score > bestScore) { best = sentence; bestScore = score; }
     }
     if (!best && result.snippet) best = cleanText(result.snippet, 220);
@@ -273,15 +297,23 @@ Deno.serve(async (req) => {
 
   const instances = validSearxInstances();
   let results = [];
-  for (const base of instances) {
-    results = await fetchSearx(base, query);
+  const simplifiedQuery = queryTokens(query).join(" ");
+  for (let instanceIndex = 0; instanceIndex < instances.length; instanceIndex++) {
+    const variants = instanceIndex === 0
+      ? [...new Set([query, simplifiedQuery].filter(Boolean))]
+      : [query];
+    for (const variant of variants) {
+      const found = await fetchSearx(instances[instanceIndex], variant);
+      results = filterRelevantResults(query, found);
+      if (results.length) break;
+    }
     if (results.length) break;
   }
   if (!results.length) {
     return json({
       ok: false,
       engine: "SearXNG",
-      error: "Сейчас не удалось получить ответ от доступных экземпляров SearXNG. Попробуй позже.",
+      error: "Поиск не нашёл достаточно совпадающих страниц по этой теме. Попробуй уточнить название или сформулировать запрос короче.",
     }, 503);
   }
 
