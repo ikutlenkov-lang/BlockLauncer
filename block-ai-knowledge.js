@@ -118,7 +118,7 @@
   for (const topic of MORE_TOPICS_3) {
     for (const alias of topic.names) {
       const key = normalize(alias);
-      for (const form of EXTRA_TOPIC_FORMS_3) phraseIndex.set(normalize(form.replaceAll('{x}', key)), topic.id);
+      for (const form of EXTRA_TOPIC_FORMS_3.slice(0, 300)) phraseIndex.set(normalize(form.replaceAll('{x}', key)), topic.id);
     }
   }
 
@@ -161,6 +161,7 @@
 
   function findTopics(text) {
     const found = [];
+    const seenTopicIds = new Set();
     for (const topic of TOPICS) {
       let matched = false;
       for (const alias of topic.names) {
@@ -174,7 +175,7 @@
           if (words.some(w => w === a || (a.length >= 5 && w.length >= 5 && editDistanceAtMostOne(w,a)))) { matched = true; break; }
         }
       }
-      if (matched) found.push(topic);
+      if (matched && !seenTopicIds.has(topic.id)) { found.push(topic); seenTopicIds.add(topic.id); }
     }
     return found;
   }
