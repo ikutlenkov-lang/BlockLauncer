@@ -5,8 +5,9 @@ const corsHeaders = {
 };
 
 const DEFAULT_SEARXNG_INSTANCES = [
-  "https://www.isci.si",
   "https://searx.ononoki.org",
+  "https://www.isci.si",
+  "https://search.zina.dev",
 ];
 
 const rateBuckets = new Map();
@@ -103,7 +104,7 @@ function parseHtmlResults(html, base) {
 function queryTokens(value) {
   const stop = new Set("что кто где когда почему зачем как это этот эта эти или для при про над под между мне меня тебя тебе ты вы они оно она он есть был была быть будут можно нужно надо такой такая такое такие очень просто пожалуйста расскажи расскажите объясни объяснить покажи найди найди мне поиск интернете internet the and for with from this that into about how what why who where when principle principles work works working device devices explain tell me about please today now current latest".split(" "));
   const generic = new Set("принцип принципы работа работы работает устройство устроен устроена устроены суть смысл вопрос ответ тема информацию информация расскажи объясни узнать изучить изучения основа основы".split(" "));
-  return [...new Set(cleanText(value, 500).toLowerCase().replace(/ё/g, "е").match(/[a-zа-я0-9]{3,}/g) || [])]
+  return [...new Set(cleanText(value, 5000).toLowerCase().replace(/ё/g, "е").match(/[a-zа-я0-9]{3,}/g) || [])]
     .filter(word => !stop.has(word) && !generic.has(word));
 }
 
@@ -138,17 +139,99 @@ function looksLikeRequestedLanguage(query, text) {
   return words.some(word => commonRussian.has(word));
 }
 
+
+function htmlToReadableText(html) {
+  const source = String(html || "").slice(0, 420000);
+  const toText = (value) => value
+    .replace(/<(script|style|svg|nav|footer|header|aside|form|noscript|iframe|template|button|input|select|textarea)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<\s*br\b[^>]*>/gi, ". ")
+    .replace(/<\/(?:p|li|h[1-6]|section|article|div|tr|blockquote)>/gi, ". ")
+    .replace(/<[^>]+>/g, " ");
+  const candidates = [];
+  for (const pattern of [
+    /<article\b[^>]*>([\s\S]*?)<\/article>/gi,
+    /<main\b[^>]*>([\s\S]*?)<\/main>/gi,
+    /<div\b[^>]*(?:itemprop=["']articleBody["']|class=["'][^"']*(?:article-body|post-content|entry-content)[^"']*["'])[^>]*>([\s\S]*?)<\/div>/gi,
+  ]) {
+    for (const match of source.matchAll(pattern)) {
+      const text = cleanText(toText(match[1]), 6500);
+      if (text.length > 250) candidates.push(text);
+      if (candidates.length >= 8) break;
+    }
+  }
+  const best = candidates.sort((a, b) => b.length - a.length)[0] || "";
+  const fallback = cleanText(toText(source), 6500);
+  const text = best.length >= 250 ? best : fallback;
+  return text.length >= 160 ? text : "";
+}
+
+async function readSearchPage(item) {
+  const safeUrl = safePublicResultUrl(item?.url, "https://example.com");
+  if (!safeUrl) return "";
+  const parsed = new URL(safeUrl);
+  if (parsed.protocol !== "https:" || (parsed.port && parsed.port !== "443")) return "";
+  if (parsed.hostname.endsWith(".onion") || parsed.hostname.endsWith(".arpa") ||
+      parsed.hostname.endsWith(".home") || parsed.hostname.endsWith(".lan")) return "";
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4200);
+  try {
+    const response = await fetch(safeUrl, {
+      method: "GET",
+      redirect: "error",
+      signal: controller.signal,
+      headers: { "Accept": "text/html,application/xhtml+xml,text/plain;q=0.8" },
+    });
+    if (!response.ok) return "";
+    const contentType = response.headers.get("content-type") || "";
+    if (!/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(contentType)) return "";
+    const contentLength = Number(response.headers.get("content-length") || "0");
+    if (contentLength > 420000) return "";
+
+    const reader = response.body?.getReader();
+    let raw = "";
+    if (reader) {
+      const limit = 360000;
+      const chunks = [];
+      let total = 0;
+      while (total < limit) {
+        const part = await reader.read();
+        if (part.done) break;
+        const bytes = part.value instanceof Uint8Array ? part.value : new Uint8Array(part.value);
+        const slice = bytes.subarray(0, Math.min(bytes.length, limit - total));
+        chunks.push(slice);
+        total += slice.length;
+        if (slice.length < bytes.length) break;
+      }
+      try { await reader.cancel(); } catch {}
+      const joined = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) { joined.set(chunk, offset); offset += chunk.length; }
+      raw = new TextDecoder("utf-8").decode(joined);
+    } else {
+      raw = (await response.text()).slice(0, 360000);
+    }
+    return contentType.includes("text/plain") ? cleanText(raw, 6500) : htmlToReadableText(raw);
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function makeExtractiveSummary(query, results) {
   const wanted = queryTokens(query);
   const primary = wanted.filter(word => word.length >= 4);
   const candidates = [];
   for (let index = 0; index < results.length; index++) {
     const result = results[index];
-    const resultWords = queryTokens(result.title + " " + result.snippet);
+    const evidence = cleanText(result.pageText || result.snippet, 6500);
+    if (!evidence || !looksLikeRequestedLanguage(query, evidence)) continue;
+    const resultWords = queryTokens(result.title + " " + evidence);
     const relevance = primary.filter(term => resultWords.some(word => termMatches(term, word))).length;
     if (primary.length && relevance === 0) continue;
-    if (result.snippet && !looksLikeRequestedLanguage(query, result.snippet)) continue;
-    const sentences = cleanText(result.snippet, 650)
+    const sentences = evidence
       .split(/(?<=[.!?])\s+|\s*[•|]\s*/)
       .map(value => value.trim())
       .filter(value => value.length >= 35 && looksLikeRequestedLanguage(query, value));
@@ -160,13 +243,17 @@ function makeExtractiveSummary(query, results) {
       for (const term of wanted) {
         if (words.some(word => termMatches(term, word))) hits++;
       }
-      // Only summarize an excerpt when the excerpt itself contains a query-specific term.
-      // Matching only the page title is not enough to claim that its description answers the query.
       if (hits === 0) continue;
       const score = hits + relevance * 0.2 + Math.min(sentence.length, 220) / 1000;
       if (score > bestScore) { best = sentence; bestScore = score; }
     }
-    if (best) candidates.push({ text: cleanText(best, 230), domain: result.domain, index, score: bestScore });
+    if (best) candidates.push({
+      text: cleanText(best, 230),
+      domain: result.domain,
+      index,
+      score: bestScore,
+      pageRead: Boolean(result.pageText),
+    });
   }
 
   const selected = [];
@@ -179,12 +266,16 @@ function makeExtractiveSummary(query, results) {
   }
 
   if (!selected.length) {
-    return "SearXNG нашёл страницы по теме, но поисковая выдача не вернула достаточно содержательных фрагментов, чтобы составить надёжную сводку. Открой источники ниже и проверь подробности на самих сайтах.";
+    return "SearXNG нашёл страницы по теме, но их содержимое не дало достаточно совпадающих фрагментов для надёжной сводки. Открой источники ниже и проверь подробности на самих сайтах.";
   }
 
-  return "Я просмотрел фрагменты найденных страниц и собрал короткую сводку.\n\n" +
+  const readCount = selected.filter(item => item.pageRead).length;
+  const intro = readCount
+    ? "Я открыл " + readCount + " найденных страниц и собрал сводку по их содержимому.\n\n"
+    : "Я просмотрел поисковые фрагменты найденных страниц и собрал короткую сводку.\n\n";
+  return intro +
     selected.map((item, index) => (index + 1) + ". " + item.text + (item.domain ? " (" + item.domain + ")" : "")).join("\n\n") +
-    "\n\nЭто краткая сводка поисковых фрагментов, а не полноценная проверка каждой статьи. Для деталей открой источники.";
+    "\n\nЭто краткая сводка найденных материалов, а не гарантия полной проверки всех деталей. Для подробностей открой источники.";
 }
 
 function isRestrictedQuery(query) {
@@ -342,11 +433,19 @@ Deno.serve(async (req) => {
     if (unique.length >= 6) break;
   }
 
+  const enriched = await Promise.all(unique.slice(0, 4).map(async item => ({
+    ...item,
+    pageText: await readSearchPage(item),
+  })));
+  const pageByUrl = new Map(enriched.map(item => [item.url, item.pageText]));
+  const summaryResults = unique.map(item => ({ ...item, pageText: pageByUrl.get(item.url) || "" }));
+
   return json({
     ok: true,
     engine: "SearXNG",
     searchedAt: new Date().toISOString(),
-    summary: makeExtractiveSummary(query, unique),
+    pagesRead: enriched.filter(item => item.pageText.length >= 160).length,
+    summary: makeExtractiveSummary(query, summaryResults),
     results: unique,
   });
 });
