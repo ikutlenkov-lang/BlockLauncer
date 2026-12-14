@@ -200,6 +200,7 @@ async function readSearchPage(item) {
         if (part.done) break;
         const bytes = part.value instanceof Uint8Array ? part.value : new Uint8Array(part.value);
         const slice = bytes.subarray(0, Math.min(bytes.length, limit - total));
+        if (slice.length === 0) break;
         chunks.push(slice);
         total += slice.length;
         if (slice.length < bytes.length) break;
@@ -310,7 +311,7 @@ async function fetchSearx(base, query) {
     url.searchParams.set("safesearch", "1");
     url.searchParams.set("format", format);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6500);
+    const timer = setTimeout(() => controller.abort(), 2000);
     try {
       const response = await fetch(url, {
         method: "GET",
