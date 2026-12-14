@@ -134,27 +134,15 @@ function filterRelevantResults(query, results) {
       snippetWords.some(word => termMatches(term, word))
     ).length;
 
-    // A match in a snippet alone is too weak: it often admits unrelated news.
-    if (titleMatches === 0) return null;
-
-    // For multi-part questions, require more than one query concept to match.
-    const requiredMatches = wanted.length === 1 ? 1 : Math.min(2, Math.ceil(wanted.length * 0.4));
-    if (totalMatches < requiredMatches) return null;
-
-    // Do not let general news pages leak into ordinary informational queries.
-    if (!asksForNews && broadNewsTitle.test(item.title)) return null;
-
-    // Skip site roots; the requested information should come from an actual page.
-    try {
-      const pageUrl = new URL(item.url);
-      if (pageUrl.pathname === "/" || pageUrl.pathname === "") return null;
-    } catch {
-      return null;
-    }
+    // Keep relevant partial matches: search engines often return useful pages
+    // whose title does not repeat every word from the user's question.
+    if (totalMatches === 0) return null;
+    if (wanted.length >= 3 && totalMatches < 1) return null;
+    if (!asksForNews && broadNewsTitle.test(item.title) && titleMatches === 0) return null;
 
     return {
       ...item,
-      _relevance: titleMatches * 5 + snippetMatches,
+      _relevance: titleMatches * 4 + snippetMatches * 2 + totalMatches,
       _position: index,
     };
   }).filter(Boolean)
@@ -266,7 +254,9 @@ function makeExtractiveSummary(query, results) {
 
   for (let index = 0; index < results.length; index++) {
     const result = results[index];
-    const evidence = cleanText(result.pageText, 6500);
+    // Use the readable page when available, but don't throw away a useful
+    // search snippet just because a site blocks automated page reading.
+    const evidence = cleanText(result.pageText || result.snippet, 5000);
     if (!evidence || !looksLikeRequestedLanguage(query, evidence)) continue;
 
     const resultWords = queryTokens(result.title + " " + evidence);
@@ -276,7 +266,7 @@ function makeExtractiveSummary(query, results) {
     const sentences = evidence
       .split(/(?<=[.!?])\s+|\s*[•|]\s*|\s+(?=\d{1,2}[:.]\d{2})/)
       .map(value => cleanText(value, 360))
-      .filter(value => value.length >= 25 && value.length <= 360 && looksLikeRequestedLanguage(query, value));
+      .filter(value => value.length >= 24 && value.length <= 360 && looksLikeRequestedLanguage(query, value));
 
     const scored = [];
     for (const sentence of sentences) {
@@ -292,7 +282,7 @@ function makeExtractiveSummary(query, results) {
     for (const item of scored) {
       if (chosen.some(existing => existing.text === item.text)) continue;
       chosen.push(item);
-      if (chosen.length >= (asksForList || asksOpenNow ? 2 : 2)) break;
+      if (chosen.length >= 2) break;
     }
 
     if (chosen.length) candidates.push({
@@ -310,7 +300,17 @@ function makeExtractiveSummary(query, results) {
   }
 
   if (!selected.length) {
-    return "Не получилось найти достаточно точной информации для уверенного ответа. Попробуй немного уточнить запрос.";
+    // Even if pages could not be read, make use of short descriptions returned
+    // by the search engine rather than returning an empty result.
+    const snippets = results
+      .filter(item => item.snippet && looksLikeRequestedLanguage(query, item.snippet))
+      .slice(0, 3)
+      .map(item => cleanText(item.snippet, 260))
+      .filter(Boolean);
+    if (snippets.length) {
+      return snippets.join(" ") + " Если хочешь, уточни вопрос — я разберу именно эту часть подробнее.";
+    }
+    return "Пока не удалось найти достаточно надёжной информации по этому вопросу. Попробуй уточнить тему или добавить важную деталь.";
   }
 
   const lines = selected.map(item => {
@@ -461,17 +461,19 @@ Deno.serve(async (req) => {
   const instances = validSearxInstances();
   const simplifiedQuery = queryTokens(query).join(" ");
   const isDefinitionQuestion = /что такое|кто такой|кто такая|что значит|определение|объясни|расскажи про/i.test(query);
+  const compactQuery = queryTokens(query).slice(0, 5).join(" ");
   const queryVariants = [...new Set([
     query,
     simplifiedQuery,
-    ...(isDefinitionQuestion && simplifiedQuery ? [simplifiedQuery + " определение что это такое"] : []),
+    compactQuery,
+    ...(isDefinitionQuestion && simplifiedQuery ? [simplifiedQuery + " что это такое"] : []),
   ].filter(Boolean))];
 
   // Gather matches from more than one search instance. The first instance
   // should not decide the whole answer simply because it replied first.
   const collected = [];
   for (let instanceIndex = 0; instanceIndex < instances.length; instanceIndex++) {
-    const variants = instanceIndex === 0 ? queryVariants : [query];
+    const variants = instanceIndex === 0 ? queryVariants : (collected.length < 4 ? [query, compactQuery].filter(Boolean) : [query]);
     for (const variant of variants) {
       const found = await fetchSearx(instances[instanceIndex], variant);
       collected.push(...filterRelevantResults(query, found));
@@ -484,10 +486,13 @@ Deno.serve(async (req) => {
     .filter((item, index, all) => all.findIndex(other => other.url === item.url) === index);
   if (!results.length) {
     return json({
-      ok: false,
+      ok: true,
       engine: "SearXNG",
-      error: "Поиск не нашёл достаточно совпадающих страниц по этой теме. Попробуй уточнить название или сформулировать запрос короче.",
-    }, 503);
+      searchedAt: new Date().toISOString(),
+      pagesRead: 0,
+      summary: "По этой формулировке пока не нашлось подходящих материалов. Попробуй уточнить тему или добавить конкретный вопрос — например, как это работает, для чего используется или чем отличается.",
+      results: [],
+    });
   }
 
   const unique = [];
