@@ -3101,11 +3101,11 @@ authMode();boot();
  function openAI(){
   const w=detailBase('ai',`
    <div class="block-app-panel">
-    <div class="block-app-muted">Локальный помощник BLOCK. Может поддерживать обычный диалог, объяснять темы, придумывать идеи, помогать с учёбой и кодом. История хранится в этом браузере; ответы формируются встроенной логикой, без подключения к облачной ИИ-модели.</div>
+    <div class="block-app-muted">Локальный помощник BLOCK. Распознаёт тысячи заранее подготовленных вариантов вопросов, словоформ, распространённых опечаток и сочетаний тем. История хранится в этом браузере; ответы формируются встроенной логикой без внешней ИИ-модели.</div>
     <div class="block-ai-chat" id="blockAIChat"></div>
     <textarea class="block-app-textarea" id="blockAIInput" placeholder="Напиши сообщение… (Enter — отправить)" style="margin-top:10px"></textarea>
     <div class="block-app-row"><button class="block-app-btn primary" id="blockAISend">Отправить</button><button class="block-app-btn" id="blockAIClear">Очистить историю</button></div>
-    <div class="block-app-muted" style="margin-top:10px">Можно спросить про Minecraft, HTML, Python, математику, попросить идею для игры, объяснение или короткую историю. Память: «запомни, что …», «что ты помнишь?» и «забудь всё». Записи остаются только в этом браузере.</div>
+    <div class="block-app-muted" style="margin-top:10px">Можно писать обычными фразами, с опечатками и разными формулировками. Есть встроенные темы про Minecraft, программирование, игры, технику, природу, учёбу и повседневные вещи. Память: «запомни, что …», «что ты помнишь?» и «забудь всё». Записи остаются только в этом браузере.</div>
    </div>`);
   const chat=w.querySelector('#blockAIChat'),input=w.querySelector('#blockAIInput');
   let history=[];try{history=JSON.parse(localStorage.getItem('block_ai_history_v1')||'[]')}catch{}
@@ -3120,6 +3120,7 @@ authMode();boot();
    if(/^(что ты помнишь|покажи память|мои воспоминания)\??$/.test(t))return memory.length?'Вот что я сохранил:\n• '+memory.map(esc).join('\n• '):'Пока память пустая. Можешь написать «запомни, что …».';
    if(/^(забудь всё|очисти память|удали память)$/.test(t)){memory=[];saveMemory();return 'Локальная память очищена.'}
    const forget=q.match(/^забудь\s*:\s*(.+)$/i);if(forget){const target=forget[1].trim().toLowerCase();const before=memory.length;memory=memory.filter(x=>x.toLowerCase()!==target);saveMemory();return memory.length<before?'Удалил эту запись из памяти.':'Такой записи в памяти нет.'}
+   const extendedReply=window.BlockAIKnowledge?.reply?.({question:q,lastUser:lastUser?.text,memory});if(extendedReply)return extendedReply;
    const nums=t.match(/(-?\d+(?:[.,]\d+)?)\s*(плюс|прибавить|минус|вычесть|умножить(?:\s+на)?|умноженное\s+на|разделить(?:\s+на)?|делить(?:\s+на)?|[+*/−-])\s*(-?\d+(?:[.,]\d+)?)/i);
    if(nums){const a=Number(nums[1].replace(',','.')),b=Number(nums[3].replace(',','.')),rawOp=nums[2].toLowerCase(),op=/^(плюс|прибавить)$/.test(rawOp)?'+':/^(минус|вычесть)$/.test(rawOp)?'-':/^(умножить|умноженное)/.test(rawOp)?'*':/^(разделить|делить)/.test(rawOp)?'/':rawOp;if(op==='/'&&b===0)return 'На ноль делить нельзя. Если хочешь, объясню почему.';const n=op==='+'?a+b:op==='-'||op==='−'?a-b:op==='*'?a*b:a/b;return 'Посчитал: '+n+'. Могу ещё показать решение по шагам.'}
    if(/^(привет|здравствуй|здравствуйте|хай|ку|доброе утро|добрый вечер|доброго утра|доброго дня|вечер добрый|салют|здарова)/.test(t))return 'Привет! Рад продолжить разговор. Что сегодня интереснее — игры, программирование, Minecraft или просто поболтаем?';
@@ -3667,6 +3668,7 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  #blockGlobalNav .block-tab-icon{font-size:19px!important}
 }
 </style>
+<script src="./block-ai-knowledge.js"></script>
 </body>
 </html>
 
