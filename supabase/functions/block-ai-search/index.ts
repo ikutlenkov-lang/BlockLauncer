@@ -5,9 +5,12 @@ const corsHeaders = {
 };
 
 const DEFAULT_SEARXNG_INSTANCES = [
+  // Public instances currently listed as online by searx.space.
   "https://searx.ononoki.org",
   "https://www.isci.si",
-  "https://search.zina.dev",
+  "https://search.utilibre.org",
+  "https://libresearch.space",
+  "https://search.inetol.net",
 ];
 
 const rateBuckets = new Map();
@@ -303,15 +306,18 @@ function validSearxInstances() {
 }
 
 async function fetchSearx(base, query) {
+  // Many public instances disable JSON output. Their normal /search response
+  // is HTML, so the HTML fallback must omit the "format" parameter entirely.
   for (const format of ["json", "html"]) {
     const url = new URL("/search", base);
     url.searchParams.set("q", query);
     url.searchParams.set("categories", "general");
     url.searchParams.set("language", "ru-RU");
     url.searchParams.set("safesearch", "1");
-    url.searchParams.set("format", format);
+    if (format === "json") url.searchParams.set("format", "json");
+
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
+    const timer = setTimeout(() => controller.abort(), 1400);
     try {
       const response = await fetch(url, {
         method: "GET",
@@ -319,7 +325,7 @@ async function fetchSearx(base, query) {
         signal: controller.signal,
         headers: {
           "Accept": format === "json" ? "application/json" : "text/html",
-          "User-Agent": "BLOCK-AI-Search/1.0",
+          "User-Agent": "BLOCK-AI-Search/1.1",
         },
       });
       if (!response.ok) continue;
@@ -335,7 +341,7 @@ async function fetchSearx(base, query) {
       const results = parseHtmlResults(text, base);
       if (results.length) return results;
     } catch {
-      // Try the next response format or the next public SearXNG instance.
+      // Try the default HTML response or the next public SearXNG instance.
     } finally {
       clearTimeout(timer);
     }
