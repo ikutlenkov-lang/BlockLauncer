@@ -119,12 +119,45 @@ function termMatches(queryTerm, candidate) {
 
 function filterRelevantResults(query, results) {
   const wanted = queryTokens(query);
-  if (!wanted.length) return results;
+  if (!wanted.length) return [];
+
+  const asksForNews = /новост|событи|что произошло|что случилось|сводка дня|последние события/i.test(query);
+  const broadNewsTitle = /новост|событи[яй]|происшеств|политик[аи]|дайджест/i;
+
   return results.map((item, index) => {
-    const found = queryTokens(item.title + " " + item.snippet);
-    const matches = wanted.filter(term => found.some(word => termMatches(term, word))).length;
-    return { ...item, _relevance: matches, _position: index };
-  }).filter(item => item._relevance > 0)
+    const titleWords = queryTokens(item.title);
+    const snippetWords = queryTokens(item.snippet);
+    const titleMatches = wanted.filter(term => titleWords.some(word => termMatches(term, word))).length;
+    const snippetMatches = wanted.filter(term => snippetWords.some(word => termMatches(term, word))).length;
+    const totalMatches = wanted.filter(term =>
+      titleWords.some(word => termMatches(term, word)) ||
+      snippetWords.some(word => termMatches(term, word))
+    ).length;
+
+    // A match in a snippet alone is too weak: it often admits unrelated news.
+    if (titleMatches === 0) return null;
+
+    // For multi-part questions, require more than one query concept to match.
+    const requiredMatches = wanted.length === 1 ? 1 : Math.min(2, Math.ceil(wanted.length * 0.4));
+    if (totalMatches < requiredMatches) return null;
+
+    // Do not let general news pages leak into ordinary informational queries.
+    if (!asksForNews && broadNewsTitle.test(item.title) && titleMatches < Math.min(2, wanted.length)) return null;
+
+    // Skip site roots; the requested information should come from an actual page.
+    try {
+      const pageUrl = new URL(item.url);
+      if ((pageUrl.pathname === "/" || pageUrl.pathname === "") && titleMatches < wanted.length) return null;
+    } catch {
+      return null;
+    }
+
+    return {
+      ...item,
+      _relevance: titleMatches * 5 + snippetMatches,
+      _position: index,
+    };
+  }).filter(Boolean)
     .sort((a, b) => b._relevance - a._relevance || a._position - b._position)
     .map(({ _relevance, _position, ...item }) => item);
 }
@@ -230,7 +263,9 @@ function makeExtractiveSummary(query, results) {
   const candidates = [];
   for (let index = 0; index < results.length; index++) {
     const result = results[index];
-    const evidence = cleanText(result.pageText || result.snippet, 6500);
+    // Only text fetched from the actual result page may support an answer.
+    // Search snippets are useful for ranking, but not reliable enough as evidence.
+    const evidence = cleanText(result.pageText, 6500);
     if (!evidence || !looksLikeRequestedLanguage(query, evidence)) continue;
     const resultWords = queryTokens(result.title + " " + evidence);
     const relevance = primary.filter(term => resultWords.some(word => termMatches(term, word))).length;
@@ -270,7 +305,7 @@ function makeExtractiveSummary(query, results) {
   }
 
   if (!selected.length) {
-    return "SearXNG нашёл страницы по теме, но их содержимое не дало достаточно совпадающих фрагментов для надёжной сводки. Открой источники ниже и проверь подробности на самих сайтах.";
+    return "Я нашёл страницы, но не смог прочитать на них достаточно подходящего содержимого, чтобы подтвердить ответ. Не буду подменять его случайными новостями или текстом с главной страницы. Открой источники ниже либо уточни запрос.";
   }
 
   const readCount = selected.filter(item => item.pageRead).length;
@@ -410,19 +445,34 @@ Deno.serve(async (req) => {
   }
 
   const instances = validSearxInstances();
-  let results = [];
   const simplifiedQuery = queryTokens(query).join(" ");
+  const isDefinitionQuestion = /что такое|кто такой|кто такая|что значит|определение|объясни|расскажи про/i.test(query);
+  const queryVariants = [...new Set([
+    query,
+    simplifiedQuery,
+    ...(isDefinitionQuestion && simplifiedQuery ? [simplifiedQuery + " определение что это такое"] : []),
+  ].filter(Boolean))];
+
+  // Gather matches from more than one search instance. The first instance
+  // should not decide the whole answer simply because it replied first.
+  const collected = [];
   for (let instanceIndex = 0; instanceIndex < instances.length; instanceIndex++) {
-    const variants = instanceIndex === 0
-      ? [...new Set([query, simplifiedQuery].filter(Boolean))]
-      : [query];
+    const variants = instanceIndex === 0 ? queryVariants : [query];
     for (const variant of variants) {
       const found = await fetchSearx(instances[instanceIndex], variant);
-      results = filterRelevantResults(query, found);
-      if (results.length) break;
+      collected.push(...filterRelevantResults(query, found));
+      if (collected.length >= 24) break;
     }
-    if (results.length) break;
+    if (collected.length >= 24) break;
   }
+
+  const results = collected
+    .filter((item, index, all) => all.findIndex(other => other.url === item.url) === index)
+    .sort((a, b) => {
+      const titleA = queryTokens(a.title).length;
+      const titleB = queryTokens(b.title).length;
+      return titleB - titleA;
+    });
   if (!results.length) {
     return json({
       ok: false,
