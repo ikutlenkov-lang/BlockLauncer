@@ -5,3 +5,7 @@ verify_jwt = false
 # The function validates the user's access token itself with auth.getUser(token).
 # Disable gateway verification so OPTIONS preflight reaches the function and CORS works.
 verify_jwt = false
+
+[functions.block-ai-search]
+# The function validates the BLOCK project's public publishable key in its handler.
+verify_jwt = false
