@@ -3101,26 +3101,45 @@ authMode();boot();
  function openAI(){
   const w=detailBase('ai',`
    <div class="block-app-panel">
-    <div class="block-app-muted">Локальный помощник BLOCK. В словаре более 133 000 сочетаний формулировок и тем: разные способы задать вопрос, словоформы, разговорные варианты и распространённые опечатки. История хранится в этом браузере; ответы формируются встроенной логикой без внешней ИИ-модели.</div>
+    <div class="block-app-muted">Локальный помощник BLOCK. Словарь: <span id="blockAIStats">загружаю статистику…</span>. Ответы формируются встроенной логикой, без внешней облачной нейросети.</div>
     <div class="block-ai-chat" id="blockAIChat"></div>
     <textarea class="block-app-textarea" id="blockAIInput" placeholder="Напиши сообщение… (Enter — отправить)" style="margin-top:10px"></textarea>
-    <div class="block-app-row"><button class="block-app-btn primary" id="blockAISend">Отправить</button><button class="block-app-btn" id="blockAIClear">Очистить историю</button></div>
-    <div class="block-app-muted" style="margin-top:10px">Можно писать обычными фразами, с опечатками и разными формулировками. Есть встроенные темы про Minecraft, программирование, игры, технику, природу, учёбу и повседневные вещи. Память: «запомни, что …», «что ты помнишь?» и «забудь всё». Записи остаются только в этом браузере.</div>
+    <div class="block-app-row"><button class="block-app-btn primary" id="blockAISend">Отправить</button><button class="block-app-btn" id="blockAIClear">Очистить историю</button><button class="block-app-btn" id="blockAIClearMemory">Очистить память</button></div>
+    <div class="block-app-muted" id="blockAILearningStatus" style="margin-top:10px">Автообучение готовится…</div><div class="block-app-muted" style="margin-top:6px">BLOCK AI автоматически сохраняет полезные факты из сообщений и удачные примеры «вопрос → ответ». Это локальная память примеров, а не переобучение нейросети. Память можно посмотреть фразой «что ты помнишь?» или очистить кнопкой выше. Сохранение работает в этом браузере на этом устройстве.</div>
    </div>`);
   const chat=w.querySelector('#blockAIChat'),input=w.querySelector('#blockAIInput');
   let history=[];try{history=JSON.parse(localStorage.getItem('block_ai_history_v1')||'[]')}catch{}
   let memory=[];try{const stored=JSON.parse(localStorage.getItem('block_ai_memory_v1')||'[]');if(Array.isArray(stored))memory=stored.filter(x=>typeof x==='string').slice(0,20)}catch{}
   const saveMemory=()=>localStorage.setItem('block_ai_memory_v1',JSON.stringify(memory));
   const save=()=>localStorage.setItem('block_ai_history_v1',JSON.stringify(history.slice(-100)));
+  let learnedFacts=[];try{const stored=JSON.parse(localStorage.getItem('block_ai_autofacts_v1')||'[]');if(Array.isArray(stored))learnedFacts=stored.filter(x=>x&&typeof x.text==='string').slice(-100)}catch{}
+  let learnedPairs=[];try{const stored=JSON.parse(localStorage.getItem('block_ai_learned_pairs_v1')||'[]');if(Array.isArray(stored))learnedPairs=stored.filter(x=>x&&typeof x.question==='string'&&typeof x.answer==='string'&&typeof x.key==='string').slice(-150)}catch{}
+  const saveLearned=()=>{try{localStorage.setItem('block_ai_autofacts_v1',JSON.stringify(learnedFacts.slice(-100)));localStorage.setItem('block_ai_learned_pairs_v1',JSON.stringify(learnedPairs.slice(-150)))}catch{}};
+  const learningStatus=w.querySelector('#blockAILearningStatus'),statsNode=w.querySelector('#blockAIStats');
+  const updateLearningStatus=()=>{if(learningStatus)learningStatus.textContent='Автопамять активна: '+learnedFacts.length+' фактов · '+learnedPairs.length+' примеров «вопрос → ответ». Сохранение локальное.';if(statsNode){const topics=window.BlockAIKnowledge?.getTopicCount?.(),phrases=window.BlockAIKnowledge?.getPhraseCount?.();statsNode.textContent=(topics??'—')+' тем · '+(phrases??'—')+' формулировок в индексе'}};
+  const normalizeLearning=value=>String(value||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9+#]+/gi,' ').replace(/\s+/g,' ').trim();
+  const sensitivePattern=/(?:парол|password|пин.?код|код подтвержден|код из смс|телефон|номер телефона|мой номер|мой адрес|домашний адрес|улица и дом|паспорт|снилс|банковск|номер карты|api.?key|токен|secret|координат|геолокац|диагноз|болезн|лекарств|медицинск|я живу|мне \d{1,2} лет|мой возраст|электронн(?:ая|ой) почт|e.?mail)/i;
+  const isSensitive=value=>sensitivePattern.test(String(value||''));
+  const factPattern=/(?:\s—\s|\s-\s|\sэто\s|называется|означает|состоит из|используется для|применяется для|нужно для|позволяет|\bмне нравится\b|\bя люблю\b|\bя предпочитаю\b|\bмне интересен\b|\bя увлекаюсь\b|\bмой проект\b|\bмой сервер\b|\bв моем проекте\b|\bв моём проекте\b|^правило:|^факт:)/i;
+  const learnFactFromUser=value=>{const fact=String(value||'').trim().replace(/[.!?]+$/,'').slice(0,320);if(fact.length<18||fact.length>320||/[?]/.test(value)||isSensitive(fact)||!factPattern.test(fact))return false;const key=normalizeLearning(fact);if(learnedFacts.some(item=>normalizeLearning(item.text)===key))return false;learnedFacts.push({text:fact,createdAt:Date.now()});learnedFacts=learnedFacts.slice(-100);saveLearned();return true};
+  const isQuestion=value=>/[?]\s*$/.test(value)||/^(что|кто|почему|зачем|как|где|когда|какой|какая|какие|сколько|объясни|расскажи|покажи|можешь|чем)\b/i.test(String(value||'').trim());
+  const usefulAnswer=value=>{const answer=String(value||'').trim();if(answer.length<55||answer.length>1800||isSensitive(answer))return false;return !/^(привет|пожалуйста|до встречи|хорошо|понял тебя|давай разберемся|давай разберёмся|я уловил ключевые слова|пока у меня нет подходящего|пришли условие|отправь условие|уточни вопрос|запомнил:|локальная память очищена)/i.test(answer)};
+  const learnAnswerPair=(question,answer)=>{const q=String(question||'').trim(),a=String(answer||'').trim(),key=normalizeLearning(q);if(key.length<5||q.length>280||isSensitive(q)||!usefulAnswer(a))return false;const existing=learnedPairs.findIndex(item=>item.key===key),item={key,question:q,answer:a,updatedAt:Date.now()};if(existing>=0)learnedPairs[existing]=item;else learnedPairs.push(item);learnedPairs=learnedPairs.slice(-150);saveLearned();return true};
+  const stopWords=new Set('что кто где когда почему зачем как это такой такая такое такие мне тебя тебе ты он она они для про при или если тогда просто можно ли хочу нужно надо расскажи объясни покажи скажи пожалуйста пж плиз дай есть был была быть будет из на в по о об со к от до за под над между'.split(' '));
+  const meaningfulTokens=value=>[...new Set(normalizeLearning(value).split(' ').filter(word=>word.length>=3&&!stopWords.has(word)))];
+  const findLearnedPair=question=>{const key=normalizeLearning(question);if(!key||!isQuestion(question))return null;const exact=[...learnedPairs].reverse().find(item=>item.key===key);if(exact)return exact;const tokens=meaningfulTokens(question);if(tokens.length<2)return null;let best=null,bestScore=0;for(const item of learnedPairs){const saved=meaningfulTokens(item.question);if(saved.length<2)continue;const common=tokens.filter(token=>saved.includes(token)).length,smaller=Math.min(tokens.length,saved.length),larger=Math.max(tokens.length,saved.length),score=common/smaller;if(common>=2&&score>=0.9&&larger/smaller<=1.6&&score>bestScore){best=item;bestScore=score}}return best};
+  const findLearnedFact=question=>{if(!isQuestion(question))return null;const queryTokens=meaningfulTokens(question);for(const item of [...learnedFacts].reverse()){const factTokens=meaningfulTokens(item.text),common=queryTokens.filter(token=>factTokens.includes(token));if(common.length>=2||(queryTokens.length===1&&common.length===1&&queryTokens[0].length>=5))return item.text}return null};
   const draw=()=>{chat.innerHTML=history.map(m=>'<div class="block-ai-msg '+(m.role==='user'?'user':'')+'">'+esc(m.text)+'</div>').join('');chat.scrollTop=chat.scrollHeight};
   const answer=q=>{
    const t=q.toLowerCase().trim(),lastUser=[...history].reverse().find(m=>m.role==='user'&&m.text!==q);
    const remember=q.match(/^запомни(?:,?\s+что)?\s+(.+)$/i);
    if(remember){const fact=remember[1].trim().replace(/[.!?]+$/,'').slice(0,240);if(!fact)return 'Напиши факт после слов «запомни, что…».';if(memory.some(x=>x.toLowerCase()===fact.toLowerCase()))return 'Я уже сохранил это в памяти.';if(memory.length>=20)return 'Память заполнена (20 записей). Напиши «забудь всё», чтобы очистить её.';memory.push(fact);saveMemory();return 'Запомнил: «'+fact+'». Это сохранено локально в этом браузере.'}
-   if(/^(что ты помнишь|покажи память|мои воспоминания)\??$/.test(t))return memory.length?'Вот что я сохранил:\n• '+memory.map(esc).join('\n• '):'Пока память пустая. Можешь написать «запомни, что …».';
-   if(/^(забудь всё|очисти память|удали память)$/.test(t)){memory=[];saveMemory();return 'Локальная память очищена.'}
-   const forget=q.match(/^забудь\s*:\s*(.+)$/i);if(forget){const target=forget[1].trim().toLowerCase();const before=memory.length;memory=memory.filter(x=>x.toLowerCase()!==target);saveMemory();return memory.length<before?'Удалил эту запись из памяти.':'Такой записи в памяти нет.'}
-   const extendedReply=window.BlockAIKnowledge?.reply?.({question:q,lastUser:lastUser?.text,memory});if(extendedReply)return extendedReply;
+   if(/^(что ты помнишь|покажи память|мои воспоминания)\??$/.test(t)){const all=[...memory,...learnedFacts.map(x=>x.text),...learnedPairs.map(x=>'Вопрос: '+x.question+' → Ответ: '+x.answer.slice(0,220))];return all.length?'Вот что я сохранил автоматически и вручную:\n• '+all.slice(-35).join('\n• ')+'\n\nВсего: '+memory.length+' ручных фактов, '+learnedFacts.length+' автоматически найденных фактов и '+learnedPairs.length+' примеров диалога.':'Пока память пустая. Полезные факты и удачные ответы будут сохраняться автоматически.'}
+   if(/^(забудь всё|забудь все|очисти память|удали память)$/.test(t)){memory=[];learnedFacts=[];learnedPairs=[];saveMemory();saveLearned();updateLearningStatus();return 'Локальная память очищена: удалены ручные факты, автоматически найденные факты и примеры диалогов.'}
+   const forget=q.match(/^забудь\s*:\s*(.+)$/i);if(forget){const target=normalizeLearning(forget[1]);const before=memory.length+learnedFacts.length+learnedPairs.length;memory=memory.filter(x=>normalizeLearning(x)!==target);learnedFacts=learnedFacts.filter(x=>normalizeLearning(x.text)!==target);learnedPairs=learnedPairs.filter(x=>x.key!==target&&!normalizeLearning(x.answer).includes(target));saveMemory();saveLearned();updateLearningStatus();return memory.length+learnedFacts.length+learnedPairs.length<before?'Удалил совпадающие записи из памяти.':'Такой записи в памяти нет.'}
+   const knownFact=findLearnedFact(q);if(knownFact)return 'Из нашей переписки: '+knownFact;
+   const learned=findLearnedPair(q);if(learned)return 'Я нашёл подходящий ответ из прошлой переписки:\n'+learned.answer;
+   const extendedReply=window.BlockAIKnowledge?.reply?.({question:q,lastUser:lastUser?.text,memory:[...memory,...learnedFacts.map(x=>x.text)]});if(extendedReply)return extendedReply;
    const nums=t.match(/(-?\d+(?:[.,]\d+)?)\s*(плюс|прибавить|минус|вычесть|умножить(?:\s+на)?|умноженное\s+на|разделить(?:\s+на)?|делить(?:\s+на)?|[+*/−-])\s*(-?\d+(?:[.,]\d+)?)/i);
    if(nums){const a=Number(nums[1].replace(',','.')),b=Number(nums[3].replace(',','.')),rawOp=nums[2].toLowerCase(),op=/^(плюс|прибавить)$/.test(rawOp)?'+':/^(минус|вычесть)$/.test(rawOp)?'-':/^(умножить|умноженное)/.test(rawOp)?'*':/^(разделить|делить)/.test(rawOp)?'/':rawOp;if(op==='/'&&b===0)return 'На ноль делить нельзя. Если хочешь, объясню почему.';const n=op==='+'?a+b:op==='-'||op==='−'?a-b:op==='*'?a*b:a/b;return 'Посчитал: '+n+'. Могу ещё показать решение по шагам.'}
    if(/^(привет|здравствуй|здравствуйте|хай|ку|доброе утро|добрый вечер|доброго утра|доброго дня|вечер добрый|салют|здарова)/.test(t))return 'Привет! Рад продолжить разговор. Что сегодня интереснее — игры, программирование, Minecraft или просто поболтаем?';
@@ -3149,11 +3168,12 @@ authMode();boot();
    if(/да|ага|окей|ок$/.test(t))return 'Хорошо! Тогда давай двигаться дальше. Можешь уточнить вопрос или написать, что хочешь сделать следующим шагом.';
    return 'Понял тебя. Чтобы ответить точнее, добавь немного деталей: что именно хочешь узнать или получить в итоге? Я могу объяснить простыми словами, привести пример или предложить пошаговый план.';
   };
-  const send=()=>{const q=input.value.trim();if(!q)return;history.push({role:'user',text:q},{role:'ai',text:answer(q)});history=history.slice(-100);save();input.value='';draw()};
+  const send=()=>{const q=input.value.trim();if(!q)return;learnFactFromUser(q);const response=answer(q);learnAnswerPair(q,response);history.push({role:'user',text:q},{role:'ai',text:response});history=history.slice(-100);save();updateLearningStatus();input.value='';draw()};
   w.querySelector('#blockAISend').onclick=send;input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   w.querySelector('#blockAIClear').onclick=()=>{history=[];localStorage.removeItem('block_ai_history_v1');draw()};
+  w.querySelector('#blockAIClearMemory').onclick=()=>{memory=[];learnedFacts=[];learnedPairs=[];saveMemory();saveLearned();updateLearningStatus();draw()};
   if(!history.length)history.push({role:'ai',text:'Привет! Я BLOCK AI. Можем поговорить, придумать идею, разобрать задачу или обсудить Minecraft. С чего начнём?'});
-  draw();save();input.focus();
+  draw();save();updateLearningStatus();input.focus();
  }
  function openCloud(){
   const w=detailBase('cloud',`
