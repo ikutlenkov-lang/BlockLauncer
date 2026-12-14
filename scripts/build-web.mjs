@@ -4,6 +4,7 @@ import { build } from 'esbuild';
 await mkdir('www', { recursive: true });
 await copyFile('index.html', 'www/index.html');
 await copyFile('sw.js', 'www/sw.js');
+await copyFile('block-ai-knowledge.js', 'www/block-ai-knowledge.js');
 await cp('downloads', 'www/downloads', { recursive: true });
 
 await build({
