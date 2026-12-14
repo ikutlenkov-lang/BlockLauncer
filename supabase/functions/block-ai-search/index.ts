@@ -125,6 +125,19 @@ function filterRelevantResults(query, results) {
     .map(({ _relevance, _position, ...item }) => item);
 }
 
+function looksLikeRequestedLanguage(query, text) {
+  const source = String(query || "");
+  const snippet = String(text || "");
+  const hasCyrillic = /[а-яё]/i.test(source);
+  if (!hasCyrillic) return true;
+  // Ignore non-Russian Cyrillic snippets (for example, Sakha-language pages)
+  // rather than presenting them as a Russian-language explanation.
+  if (/[үөһҥђћљњќџѓѕј]/i.test(snippet)) return false;
+  const commonRussian = new Set("и в во не на я мы вы они оно это эта эти тот та те что как для при из по к с от до за но а или если уже также можно нужно есть был была были будет которые который которая которые их его ее неё чем о об".split(" "));
+  const words = snippet.toLowerCase().replace(/ё/g, "е").match(/[а-я]{2,}/g) || [];
+  return words.some(word => commonRussian.has(word));
+}
+
 function makeExtractiveSummary(query, results) {
   const wanted = queryTokens(query);
   const primary = wanted.filter(word => word.length >= 4);
@@ -134,10 +147,11 @@ function makeExtractiveSummary(query, results) {
     const resultWords = queryTokens(result.title + " " + result.snippet);
     const relevance = primary.filter(term => resultWords.some(word => termMatches(term, word))).length;
     if (primary.length && relevance === 0) continue;
+    if (result.snippet && !looksLikeRequestedLanguage(query, result.snippet)) continue;
     const sentences = cleanText(result.snippet, 650)
       .split(/(?<=[.!?])\s+|\s*[•|]\s*/)
       .map(value => value.trim())
-      .filter(value => value.length >= 35);
+      .filter(value => value.length >= 35 && looksLikeRequestedLanguage(query, value));
     let best = "";
     let bestScore = -1;
     for (const sentence of sentences) {
