@@ -260,38 +260,49 @@ async function readSearchPage(item) {
 function makeExtractiveSummary(query, results) {
   const wanted = queryTokens(query);
   const primary = wanted.filter(word => word.length >= 4);
+  const asksOpenNow = /(?:какие|какой|где|список).{0,50}(?:магазин|магазины|магазинов).{0,50}(?:открыт|работа)|(?:открыт|работа).{0,50}(?:магазин|магазины|магазинов)|сейчас.{0,40}(?:открыт|работа)/i.test(query);
+  const asksForList = /какие|список|перечисли|назови|найди/i.test(query);
   const candidates = [];
+
   for (let index = 0; index < results.length; index++) {
     const result = results[index];
-    // Only text fetched from the actual result page may support an answer.
-    // Search snippets are useful for ranking, but not reliable enough as evidence.
     const evidence = cleanText(result.pageText, 6500);
     if (!evidence || !looksLikeRequestedLanguage(query, evidence)) continue;
+
     const resultWords = queryTokens(result.title + " " + evidence);
     const relevance = primary.filter(term => resultWords.some(word => termMatches(term, word))).length;
     if (primary.length && relevance === 0) continue;
+
     const sentences = evidence
-      .split(/(?<=[.!?])\s+|\s*[•|]\s*/)
-      .map(value => value.trim())
-      .filter(value => value.length >= 35 && looksLikeRequestedLanguage(query, value));
-    let best = "";
-    let bestScore = -1;
+      .split(/(?<=[.!?])\\s+|\\s*[•|]\\s*|\\s+(?=\\d{1,2}[:.]\\d{2})/)
+      .map(value => cleanText(value, 420))
+      .filter(value => value.length >= 25 && value.length <= 420 && looksLikeRequestedLanguage(query, value));
+
+    const scored = [];
     for (const sentence of sentences) {
       const words = queryTokens(sentence);
-      let hits = 0;
-      for (const term of wanted) {
-        if (words.some(word => termMatches(term, word))) hits++;
-      }
-      if (hits === 0) continue;
-      const score = hits + relevance * 0.2 + Math.min(sentence.length, 220) / 1000;
-      if (score > bestScore) { best = sentence; bestScore = score; }
+      const hits = wanted.filter(term => words.some(word => termMatches(term, word))).length;
+      const hoursSignal = /(?:открыт|закрыт|работа|режим|график|ежедневно|круглосуточно|\\d{1,2}[:.]\\d{2}|\\d{1,2}\\s*(?:до|-)\\s*\\d{1,2})/i.test(sentence);
+      if (hits === 0 && !(asksOpenNow && hoursSignal)) continue;
+      const score = hits * 2 + (hoursSignal && asksOpenNow ? 5 : 0) + Math.min(sentence.length, 260) / 1000;
+      scored.push({ text: sentence, score });
     }
-    if (best) candidates.push({
-      text: cleanText(best, 230),
+
+    scored.sort((a, b) => b.score - a.score);
+    const chosen = [];
+    for (const item of scored) {
+      if (chosen.some(existing => existing.text === item.text)) continue;
+      chosen.push(item);
+      if (chosen.length >= (asksForList || asksOpenNow ? 4 : 3)) break;
+    }
+
+    if (chosen.length) candidates.push({
+      title: cleanText(result.title, 160),
+      text: chosen.map(item => item.text),
       domain: result.domain,
       index,
-      score: bestScore,
-      pageRead: Boolean(result.pageText),
+      score: chosen.reduce((sum, item) => sum + item.score, 0) + relevance,
+      pageRead: true,
     });
   }
 
@@ -301,20 +312,22 @@ function makeExtractiveSummary(query, results) {
     if (item.domain && domains.has(item.domain)) continue;
     selected.push(item);
     if (item.domain) domains.add(item.domain);
-    if (selected.length >= 3) break;
+    if (selected.length >= (asksForList || asksOpenNow ? 4 : 3)) break;
   }
 
   if (!selected.length) {
-    return "Я нашёл страницы, но не смог прочитать на них достаточно подходящего содержимого, чтобы подтвердить ответ. Не буду подменять его случайными новостями или текстом с главной страницы. Открой источники ниже либо уточни запрос.";
+    return "Я нашёл страницы, но не смог прочитать на них достаточно подходящего содержимого, чтобы уверенно ответить. Не буду выдавать ссылки за готовый ответ. Попробуй уточнить запрос или добавь город/район, если ищешь магазины поблизости.";
   }
 
-  const readCount = selected.filter(item => item.pageRead).length;
-  const intro = readCount
-    ? "Я открыл " + readCount + " найденных страниц и собрал сводку по их содержимому.\n\n"
-    : "Я просмотрел поисковые фрагменты найденных страниц и собрал короткую сводку.\n\n";
-  return intro +
-    selected.map((item, index) => (index + 1) + ". " + item.text + (item.domain ? " (" + item.domain + ")" : "")).join("\n\n") +
-    "\n\nЭто краткая сводка найденных материалов, а не гарантия полной проверки всех деталей. Для подробностей открой источники.";
+  const intro = asksOpenNow
+    ? "Вот что удалось извлечь из прочитанных страниц о магазинах и их графике. Важно: опубликованные часы работы не всегда подтверждают, что магазин открыт прямо в эту минуту."
+    : "Я прочитал содержимое найденных страниц. Вот главное по твоему вопросу:";
+  return intro + "\\n\\n" +
+    selected.map((item, index) =>
+      (index + 1) + ". **" + (item.title || "Найденная страница") + "**\\n" +
+      item.text.map(text => "• " + text).join("\\n") +
+      (item.domain ? "\\nИсточник: " + item.domain : "")
+    ).join("\\n\\n");
 }
 
 function isRestrictedQuery(query) {
