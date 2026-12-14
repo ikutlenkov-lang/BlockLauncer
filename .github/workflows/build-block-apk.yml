@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "block-ai-knowledge.js"
       - "sw.js"
       - "package.json"
       - "capacitor.config.json"
