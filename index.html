@@ -3156,31 +3156,31 @@ authMode();boot();
   const findWebCache=question=>null;
   const rememberWebCache=(question,answerText)=>{const key=normalizeLearning(question);if(!key||!answerText)return;webCache=webCache.filter(item=>item.key!==key);webCache.push({key,question:String(question).slice(0,280),answer:String(answerText).slice(0,5000),createdAt:Date.now()});webCache=webCache.filter(item=>Date.now()-item.createdAt<=7*24*60*60*1000).slice(-60);saveWebCache()};
   const isContextualFollowUp=value=>{
-   const q=String(value||'').toLowerCase().trim().replace(/[!?.,…]+$/,'').replace(/\\s+/g,' ');
+   const q=String(value||'').toLowerCase().trim().replace(/[!?.,…]+$/,'').replace(/\s+/g,' ');
    if(!q)return false;
    // A named subject means this is a new, self-contained question, not a follow-up.
-   if(/\\b(?:gta|гта)\\s*(?:[456]|iv|v|vi)?\\b|minecraft|майнкрафт|roblox|роблокс|playstation|xbox|windows|android|iphone|python|javascript/i.test(q))return false;
-   return /^(?:(?:ну|а|и)\\s+)?(?:(?:дай|покажи|напиши|сделай|объясни|расскажи|подскажи|можно)\\s+)?(?:мне\\s+)?(?:инструкц\\w*|пошагов\\w*|подробн\\w*|пример\\w*|дальше|продолж\\w*|по пунктам|список|вариант\\w*|решение|почему|как|зачем|сколько|когда|где|какой|какая|какие|не понял|непонятно|другими словами)(?:\\s+(?:пожалуйста|мне|ещё|еще|тогда|это))?$/i.test(q)||
-    /^(?:а\\s+)?(?:на компьютере|на компе|на пк|на xbox|на playstation|на телефоне|бесплатно|официально|почему так|что дальше|какой вариант|какие варианты)$/i.test(q)||
-    /^(?:давай|окей|хорошо),?\\s+(?:подробнее|пошагово|по пунктам)$/i.test(q);
+   if(/\b(?:gta|гта)\s*(?:[456]|iv|v|vi)?\b|minecraft|майнкрафт|roblox|роблокс|playstation|xbox|windows|android|iphone|python|javascript/i.test(q))return false;
+   return /^(?:(?:ну|а|и)\s+)?(?:(?:дай|покажи|напиши|сделай|объясни|расскажи|подскажи|можно)\s+)?(?:мне\s+)?(?:инструкц\w*|пошагов\w*|подробн\w*|пример\w*|дальше|продолж\w*|по пунктам|список|вариант\w*|решение|почему|как|зачем|сколько|когда|где|какой|какая|какие|не понял|непонятно|другими словами)(?:\s+(?:пожалуйста|мне|ещё|еще|тогда|это))?$/i.test(q)||
+    /^(?:а\s+)?(?:на компьютере|на компе|на пк|на xbox|на playstation|на телефоне|бесплатно|официально|почему так|что дальше|какой вариант|какие варианты)$/i.test(q)||
+    /^(?:давай|окей|хорошо),?\s+(?:подробнее|пошагово|по пунктам)$/i.test(q);
   };
   const buildContextualSearchQuery=question=>{
    const q=String(question||'').trim();
    if(!isContextualFollowUp(q))return {topic:'',hasContext:true};
    const previousUsers=history.filter(item=>item&&item.role==='user'&&typeof item.text==='string'&&item.text.trim());
-   const topicMessage=[...previousUsers].reverse().find(item=>!isContextualFollowUp(item.text)&&! /^(?:привет|здравствуй|здравствуйте|хай|ку|спасибо|спс|пока)\\b/i.test(item.text.trim()));
+   const topicMessage=[...previousUsers].reverse().find(item=>!isContextualFollowUp(item.text)&&!/^(?:привет|здравствуй|здравствуйте|хай|ку|спасибо|спс|пока)\b/i.test(item.text.trim()));
    const topic=String(topicMessage?.text||'').trim().slice(0,240);
    return {topic,hasContext:!!topic};
   };
   const shouldSearchWeb=(question,localAnswer,searchContext)=>{
    const q=String(question||'').trim();
    if(q.length<2||q.length>280||isSensitive(q)||restrictedWebQuery(q))return false;
-   const unauthorizedCopyIntent=/(?:пират|слит(?:ая|ую|ый|ые)?\\s+верси|слив(?:\\s+игр)?|кряк|crack|торрент|взломанн.{0,20}игр).{0,80}(?:скача|найти|где|ссылк|установ)|(?:скача|найти|где).{0,80}(?:пират|слит(?:ая|ую|ый|ые)?\\s+верси|кряк|crack|торрент)/i.test(q);
+   const unauthorizedCopyIntent=/(?:пират|слит(?:ая|ую|ый|ые)?\s+верси|слив(?:\s+игр)?|кряк|crack|торрент|взломанн.{0,20}игр).{0,80}(?:скача|найти|где|ссылк|установ)|(?:скача|найти|где).{0,80}(?:пират|слит(?:ая|ую|ый|ые)?\s+верси|кряк|crack|торрент)/i.test(q);
    if(unauthorizedCopyIntent)return false;
-   const localOnly=/^(?:привет|здравствуй|здравствуйте|хай|ку|салют|здарова|спасибо|благодарю|спс|пока|до свидания|кто ты|как тебя зовут|что ты умеешь|как дела|как ты|что нового|что ты помнишь|покажи память|мои воспоминания|забудь всё|забудь все|очисти память|удали память|да|нет|ага|угу|ок|окей|ладно|хорошо|ясно)\\??$/i.test(q);
+   const localOnly=/^(?:привет|здравствуй|здравствуйте|хай|ку|салют|здарова|спасибо|благодарю|спс|пока|до свидания|кто ты|как тебя зовут|что ты умеешь|как дела|как ты|что нового|что ты помнишь|покажи память|мои воспоминания|забудь всё|забудь все|очисти память|удали память|да|нет|ага|угу|ок|окей|ладно|хорошо|ясно)\??$/i.test(q);
    if(localOnly)return false;
    if(isContextualFollowUp(q)&&!searchContext?.topic)return false;
-   if(/^-?\\d+(?:[.,]\\d+)?\\s*(?:плюс|минус|умножить|разделить|[+*/-])\\s*-?\\d+(?:[.,]\\d+)?$/i.test(q))return false;
+   if(/^-?\d+(?:[.,]\d+)?\s*(?:плюс|минус|умножить|разделить|[+*/-])\s*-?\d+(?:[.,]\d+)?$/i.test(q))return false;
    // All other substantive requests go to web research; local phrase matches
    // must never short-circuit a real information request.
    return true;
