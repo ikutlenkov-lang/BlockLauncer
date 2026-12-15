@@ -4348,6 +4348,26 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 }
 </style>
 
+<style id="block-splash-remove-every-label-v2">
+
+/* Strict logo-only startup screen: keep only planet ambience and the B emblem. */
+#blockStartupSplash > :not(.splash-ambience):not(.splash-stage){
+ display:none!important;
+ visibility:hidden!important;
+}
+#blockStartupSplash .splash-stage{
+ display:block!important;
+ visibility:visible!important;
+}
+#blockStartupSplash .splash-stage *{
+ visibility:visible!important;
+}
+#blockStartupSplash .splash-stage::before,
+#blockStartupSplash .splash-stage::after{
+ content:none!important;
+}
+</style>
+
 </body>
 </html>
 
