@@ -795,6 +795,7 @@ button{min-width:0;max-width:100%}
  #blockStartupSplash:before,#blockStartupSplash .splash-inner,#blockStartupSplash .splash-mark,#blockStartupSplash .splash-orbit,#blockStartupSplash .splash-core-halo,#blockStartupSplash .splash-star,#blockStartupSplash .splash-name,#blockStartupSplash .splash-caption,#blockStartupSplash .splash-progress,#blockStartupSplash .splash-live-dot,#blockStartupSplash .splash-loading-dots i,
  #blockEcosystemHome:before,.block-portal-mark,.block-portal-hero,.block-portal-hero:after,.block-portal-card,.block-portal-card .block-portal-icon,.block-portal-card.is-launching,#blockPortalHome .block-portal-head,#blockPortalHome .block-portal-section-title,.workspace-panel:not(.hidden),.block-delight-enter{animation:none!important;transition:none!important}
 }
+#blockStartupSplash{pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -3920,57 +3921,11 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 <script src="./block-ai-knowledge.js"></script>
 
 <script id="block-delight-motion-controller">
+/* BLOCK delight controller — event-driven and deliberately observer-free. */
 (function(){
  if(window.__blockDelightMotionInstalled)return;
  window.__blockDelightMotionInstalled=true;
  const reduce=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- function replay(node){
-  if(!node||reduce())return;
-  node.classList.remove('block-delight-enter');
-  void node.offsetWidth;
-  node.classList.add('block-delight-enter');
-  const clear=()=>node.classList.remove('block-delight-enter');
-  node.addEventListener('animationend',clear,{once:true});
-  window.setTimeout(clear,700);
- }
- const pages=document.getElementById('blockGlobalPages');
- const shell=document.querySelector('.shell');
- const portal=document.getElementById('blockEcosystemHome');
- const detail=document.getElementById('blockPortalDetail');
- if(pages){
-  new MutationObserver(records=>{
-   if(records.some(r=>r.attributeName==='class'||r.attributeName==='style')&&pages.classList.contains('active')&&pages.style.display!=='none')replay(pages);
-  }).observe(pages,{attributes:true,attributeFilter:['class','style']});
- }
- if(shell){
-  let wasHidden=shell.style.display==='none';
-  new MutationObserver(()=>{
-   const hidden=shell.style.display==='none';
-   if(wasHidden&&!hidden)replay(shell);
-   wasHidden=hidden;
-  }).observe(shell,{attributes:true,attributeFilter:['style']});
- }
- if(portal){
-  let wasHidden=portal.style.display==='none';
-  new MutationObserver(()=>{
-   const hidden=portal.style.display==='none';
-   if(wasHidden&&!hidden)replay(portal.querySelector('#blockPortalHome')||portal);
-   wasHidden=hidden;
-  }).observe(portal,{attributes:true,attributeFilter:['style']});
- }
- if(detail){
-  let wasVisible=detail.style.display==='block';
-  new MutationObserver(()=>{
-   const visible=detail.style.display==='block';
-   if(!wasVisible&&visible)replay(detail);
-   wasVisible=visible;
-  }).observe(detail,{attributes:true,attributeFilter:['style']});
- }
- document.querySelectorAll('.workspace-panel,#authScreen,#pickScreen').forEach(panel=>{
-  new MutationObserver(records=>{
-   if(records.some(r=>r.attributeName==='class')&&!panel.classList.contains('hidden'))replay(panel);
-  }).observe(panel,{attributes:true,attributeFilter:['class']});
- });
  document.addEventListener('click',event=>{
   const tile=event.target.closest&&event.target.closest('.block-portal-card');
   if(tile&&!reduce()){
@@ -3979,13 +3934,7 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
    tile.classList.add('is-launching');
    window.setTimeout(()=>tile.classList.remove('is-launching'),480);
   }
-  const tab=event.target.closest&&event.target.closest('#blockGlobalNav .block-global-tab');
-  if(tab&&!reduce()){
-   const icon=tab.querySelector('.block-tab-icon');
-   if(icon){icon.style.animation='none';void icon.offsetWidth;icon.style.animation='';}
-  }
  },true);
- window.addEventListener('block-live-open',()=>{if(pages&&pages.classList.contains('active'))replay(pages)});
 })();
 </script>
 </body>
