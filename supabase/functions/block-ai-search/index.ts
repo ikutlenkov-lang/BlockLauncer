@@ -108,8 +108,14 @@ function queryTokens(value) {
   const stop = new Set("что кто где когда почему зачем как это этот эта эти или для при про над под между мне меня тебя тебе ты вы они оно она он есть был была быть будут можно нужно надо такой такая такое такие очень просто пожалуйста расскажи расскажите объясни объяснить покажи найди найди мне поиск интернете поиграть играть сыграть играй запустить включить открыть хочу подскажи скажи internet the and for with from this that into about how what why who where when principle principles work works working device devices explain tell me about please today now current latest".split(" "));
   const generic = new Set("принцип принципы работа работы работает устройство устроен устроена устроены суть смысл вопрос ответ тема информацию информация расскажи объясни узнать изучить изучения основа основы".split(" "));
   const normalized = cleanText(value, 5000).toLowerCase().replace(/ё/g, "е")
-    .replace(/\b(?:гта|gta)\s*(?:6|vi)?\b/gi, "grand theft auto");
-  return [...new Set(normalized.match(/[a-zа-я0-9]{3,}/g) || [])]
+    // Preserve the GTA installment: GTA 6 must not collapse into generic GTA.
+    .replace(/\b(?:гта|gta)\s*6\b/gi, "grand theft auto vi")
+    .replace(/\b(?:гта|gta)\s*5\b/gi, "grand theft auto v")
+    .replace(/\b(?:гта|gta)\s*4\b/gi, "grand theft auto iv")
+    .replace(/\b(?:гта|gta)\b/gi, "grand theft auto");
+  const words = normalized.match(/[a-zа-я0-9]{3,}/g) || [];
+  const romanInstallments = normalized.match(/\b(?:vi|iv|v|ii)\b/g) || [];
+  return [...new Set([...words, ...romanInstallments])]
     .filter(word => !stop.has(word) && !generic.has(word));
 }
 
@@ -145,7 +151,7 @@ function filterRelevantResults(query, results) {
 
     return {
       ...item,
-      _relevance: titleMatches * 4 + snippetMatches * 2 + totalMatches + (/\.(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\.com$/i.test(item.domain || "") ? 4 : 0),
+      _relevance: titleMatches * 4 + snippetMatches * 2 + totalMatches + (/(?:^|\.)(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\.com$/i.test(item.domain || "") ? 4 : 0),
       _position: index,
     };
   }).filter(Boolean)
@@ -459,7 +465,10 @@ Deno.serve(async (req) => {
   try { payload = await req.json(); }
   catch { return json({ error: "Нужен корректный JSON" }, 400); }
 
-  const query = cleanText(payload?.query, 280);
+  const originalQuestion = cleanText(payload?.originalQuestion ?? payload?.query, 280);
+  const topic = cleanText(payload?.topic, 280);
+  // Keep short follow-ups attached to the last explicit topic (e.g. "дай инструкцию" + "GTA 6 on PC").
+  const query = cleanText(topic ? `${topic} ${originalQuestion}` : (payload?.query ?? originalQuestion), 620);
   if (query.length < 2) return json({ error: "Напиши тему для поиска" }, 400);
   if (isRestrictedQuery(query)) {
     return json({ error: "Этот поиск недоступен. Я могу помочь с безопасным, общим объяснением темы без инструкций и ссылок на опасные материалы." }, 403);
