@@ -3275,7 +3275,7 @@ authMode();boot();
     }
    });
   });
-  portal.querySelectorAll('[data-block-home]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();showHome()}));if(card)openApp(card.dataset.blockApp);if(event.target.closest('[data-block-home]'))showHome()});
+  portal.querySelectorAll('[data-block-home]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();showHome()}));
  homeButton.addEventListener('click',()=>{
   if(window.blockLeaveCall)window.blockLeaveCall();
   if(window.blockDirectDispose)Promise.resolve(window.blockDirectDispose()).finally(showHome);
