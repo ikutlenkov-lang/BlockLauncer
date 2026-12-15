@@ -4097,6 +4097,14 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 })();
 </script>
 
+
+<style id="block-splash-final-centering">
+/* The logo is positioned against the viewport, not a flex/grid content box. */
+#blockStartupSplash .splash-inner{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;transform:none!important}
+#blockStartupSplash .splash-stage{position:fixed!important;left:50vw!important;top:50dvh!important;right:auto!important;bottom:auto!important;margin:0!important;transform:translate3d(-50%,-50%,0)!important}
+#blockStartupSplash.is-leaving .splash-inner{animation:blockSplashFadeOnly .38s ease both!important}
+@keyframes blockSplashFadeOnly{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(4px)}}
+</style>
 </body>
 </html>
 
