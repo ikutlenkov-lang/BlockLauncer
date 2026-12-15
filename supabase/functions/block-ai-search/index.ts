@@ -128,8 +128,8 @@ function termMatches(queryTerm, candidate) {
 function querySubjectProfile(query) {
   const source = String(query || "").toLowerCase().replace(/ё/g, "е");
   const named = [
-    { id: "gta6", test: /(?:\b(?:gta|гта)\s*(?:6|vi)\b|\bgrand theft auto\s*(?:6|vi)\b)/i },
-    { id: "gta5", test: /(?:\b(?:gta|гта)\s*(?:5|v)\b|\bgrand theft auto\s*(?:5|v)\b)/i },
+    { id: "gta6", test: /(?:\bgta\s*(?:6|vi)\b|гта\s*(?:6|vi)\b|\bgrand theft auto\s*(?:6|vi)\b)/i },
+    { id: "gta5", test: /(?:\bgta\s*(?:5|v)\b|гта\s*(?:5|v)\b|\bgrand theft auto\s*(?:5|v)\b)/i },
     { id: "minecraft", test: /(?:\bminecraft\b|майнкрафт|минекрафт|майнкравт)/i },
     { id: "roblox", test: /(?:\broblox\b|роблокс)/i },
     { id: "fortnite", test: /(?:\bfortnite\b|фортнайт)/i },
@@ -164,9 +164,9 @@ function hasNamedEntity(entity, text) {
   const value = String(text || "");
   switch (entity) {
     case "gta6":
-      return /(?:\b(?:gta|гта)\s*(?:6|vi)\b|\bgrand theft auto\s*(?:6|vi)\b)/i.test(value);
+      return /(?:\bgta\s*(?:6|vi)\b|гта\s*(?:6|vi)\b|\bgrand theft auto\s*(?:6|vi)\b)/i.test(value);
     case "gta5":
-      return /(?:\b(?:gta|гта)\s*(?:5|v)\b|\bgrand theft auto\s*(?:5|v)\b)/i.test(value);
+      return /(?:\bgta\s*(?:5|v)\b|гта\s*(?:5|v)\b|\bgrand theft auto\s*(?:5|v)\b)/i.test(value);
     case "minecraft":
       return /(?:\bminecraft\b|майнкрафт|минекрафт|майнкравт)/i.test(value);
     case "roblox":
@@ -364,7 +364,7 @@ function makeExtractiveSummary(query, results) {
       const gtaContext = profile.entity === "gta6" || profile.entity === "gta5";
       const hasGameContext = gtaContext && (
         hasNamedEntity(profile.entity, sentence) ||
-        /\b(?:rockstar|playstation|ps5|xbox|console|release|released|launch|pc)\b/i.test(sentence)
+        /\brockstar(?:\s+games)?\b/i.test(sentence)
       );
       const hoursSignal = /(?:открыт|закрыт|работа|режим|график|ежедневно|круглосуточно|\d{1,2}[:.]\d{2}|\d{1,2}\s*(?:до|-)\s*\d{1,2})/i.test(sentence);
       if (profile.entity) {
@@ -554,18 +554,28 @@ Deno.serve(async (req) => {
   const simplifiedQuery = queryTokens(query).join(" ");
   const isDefinitionQuestion = /что такое|кто такой|кто такая|что значит|определение|объясни|расскажи про/i.test(query);
   const compactQuery = queryTokens(query).slice(0, 5).join(" ");
-  const queryVariants = [...new Set([
-    query,
-    simplifiedQuery,
-    compactQuery,
-    ...(isDefinitionQuestion && simplifiedQuery ? [simplifiedQuery + " что это такое"] : []),
-  ].filter(Boolean))];
+  const subjectProfile = querySubjectProfile(query);
+  const isGtaViQuestion = subjectProfile.entity === "gta6";
+  const queryVariants = isGtaViQuestion
+    ? [
+        "Grand Theft Auto VI official platforms Rockstar Games",
+        "GTA 6 official PC platform announcement Rockstar Games",
+        "Grand Theft Auto VI release platform details official",
+        query,
+      ]
+    : [...new Set([
+        query,
+        simplifiedQuery,
+        compactQuery,
+        ...(isDefinitionQuestion && simplifiedQuery ? [simplifiedQuery + " что это такое"] : []),
+      ].filter(Boolean))];
 
-  // Search in parallel across up to four independent SearXNG instances.
-  // Every instance gets the original question; this prevents one fast server
-  // from monopolizing all results and makes cross-checking more reliable.
+  // Search in parallel across four independent SearXNG instances.
+  // GTA VI gets four focused formulations rather than repeating a vague query.
   const searchGroups = await Promise.all(instances.slice(0, 4).map(async (base, index) => {
-    const variants = index === 0 ? queryVariants.slice(0, 2) : [query];
+    const variants = isGtaViQuestion
+      ? [queryVariants[index] || query]
+      : (index === 0 ? queryVariants.slice(0, 2) : [query]);
     const foundGroups = await Promise.all(variants.map(variant => fetchSearx(base, variant)));
     return foundGroups.flatMap(found => filterRelevantResults(query, found));
   }));
@@ -581,16 +591,6 @@ Deno.serve(async (req) => {
       searchedAt: new Date().toISOString(),
       pagesRead: 0,
       summary: "Не удалось найти достаточно релевантные страницы именно по этой теме. Я не буду выдавать посторонние материалы за ответ.",
-      results: [],
-    });
-  }
-  if (!results.length) {
-    return json({
-      ok: true,
-      engine: "SearXNG",
-      searchedAt: new Date().toISOString(),
-      pagesRead: 0,
-      summary: "Пока не удалось найти материалы именно по этой теме. Добавь название игры, предмета или сервиса, о котором спрашиваешь.",
       results: [],
     });
   }
