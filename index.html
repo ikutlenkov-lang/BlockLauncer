@@ -3998,67 +3998,95 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 })();
 </script>
 
-<style id="block-liquid-pointer-trail-v1">
-/* Desktop-only liquid blue cursor trail. Decorative layer never captures input. */
-#blockLiquidTrailLayer{position:fixed;inset:0;z-index:11010;pointer-events:none;overflow:hidden;contain:strict}
-.block-liquid-drop{position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#e4f3ff 0 7%,#8bcaff 22%,#4c91ff 55%,#3975e8 78%,#2352bd 100%);box-shadow:0 0 9px #55a6ff99,0 0 20px #397de855;filter:blur(.15px);transform:translate(-50%,-50%) scale(var(--drop-scale,1));animation:blockLiquidDropFade .62s cubic-bezier(.16,.7,.25,1) forwards}
-.block-liquid-drop:nth-child(3n){width:6px;height:6px;--drop-scale:.85;animation-duration:.52s}
-.block-liquid-drop:nth-child(4n){width:12px;height:12px;--drop-scale:.72;filter:blur(1px);animation-duration:.72s}
-@keyframes blockLiquidDropFade{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}15%{opacity:.9}55%{opacity:.55;transform:translate(calc(-50% + var(--drift-x,5px)),calc(-50% - 7px)) scale(1.05)}100%{opacity:0;transform:translate(calc(-50% + var(--drift-x,9px)),calc(-50% - 18px)) scale(.12);filter:blur(2px)}}
-#blockModuleTransition{position:fixed;inset:0;z-index:11020;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse at center,#1d4d8e66 0,transparent 58%),#07101dcc;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
-#blockModuleTransition.is-active{visibility:visible;animation:blockModuleVeil .78s ease both}
-.block-module-transition-core{display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(12px) scale(.76);opacity:0}
-#blockModuleTransition.is-active .block-module-transition-core{animation:blockModuleIconEnter .78s cubic-bezier(.18,.82,.22,1) both}
-.block-module-transition-icon{width:88px;height:88px;display:grid;place-items:center;border:1px solid #a6ceff66;border-radius:28px;background:linear-gradient(145deg,#8fc5ff38,#326edb4a);box-shadow:0 0 0 9px #75b5ff0b,0 18px 70px #347de977,inset 0 1px #ffffff55;font-size:43px;color:#eff7ff}
-.block-module-transition-label{font-size:11px;font-weight:850;letter-spacing:3px;color:#dcecff;text-shadow:0 0 18px #65aaff88}
-@keyframes blockModuleVeil{0%{opacity:0;backdrop-filter:blur(0)}16%{opacity:1;backdrop-filter:blur(9px)}70%{opacity:1;backdrop-filter:blur(9px)}100%{opacity:0;backdrop-filter:blur(0)}}
-@keyframes blockModuleIconEnter{0%{opacity:0;transform:translateY(18px) scale(.55) rotate(-12deg)}24%{opacity:1;transform:translateY(0) scale(1.08) rotate(3deg)}40%{transform:translateY(0) scale(1) rotate(0)}76%{opacity:1;transform:translateY(-3px) scale(1)}100%{opacity:0;transform:translateY(-12px) scale(.9)}}
-@media(hover:hover) and (pointer:fine) and (min-width:761px){#blockLiquidTrailLayer{display:block}}
-@media(hover:none),(pointer:coarse),(max-width:760px){#blockLiquidTrailLayer{display:none}}
+<style id="block-liquid-pointer-trail-v2">
+/* Reliable splash positioning: keep the BLOCK emblem at the viewport centre. */
+#blockStartupSplash{overflow:hidden}
+#blockStartupSplash .splash-inner{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important}
+#blockStartupSplash .splash-stage{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;width:184px;height:184px}
+#blockStartupSplash .splash-name{position:absolute!important;left:0!important;right:0!important;top:calc(50% + 108px)!important;margin:0!important}
+#blockStartupSplash .splash-caption{position:absolute!important;left:8px!important;right:8px!important;top:calc(50% + 150px)!important;margin:0!important}
+#blockStartupSplash .splash-track{position:absolute!important;left:50%!important;top:calc(50% + 188px)!important;transform:translateX(-50%)!important;margin:0!important}
+#blockStartupSplash .splash-status-row{position:absolute!important;left:0!important;right:0!important;top:calc(50% + 207px)!important;margin:0!important}
+@media(max-height:640px){
+ #blockStartupSplash .splash-stage{transform:translate(-50%,-50%) scale(.78)!important}
+ #blockStartupSplash .splash-name{top:calc(50% + 82px)!important;font-size:25px}
+ #blockStartupSplash .splash-caption{top:calc(50% + 119px)!important;font-size:11px}
+ #blockStartupSplash .splash-track{top:calc(50% + 153px)!important;width:180px}
+ #blockStartupSplash .splash-status-row{top:calc(50% + 173px)!important}
+}
+/* Liquid cursor trail — desktop mouse only. */
+#blockLiquidTrailLayer{position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden;contain:strict}
+.block-liquid-drop{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 5%,#d9f1ff 13%,#75c2ff 36%,#398cff 68%,#2459d5 100%);box-shadow:0 0 8px 2px #8acbffdd,0 0 19px 5px #398cff99,0 0 32px 8px #276ce655;transform:translate3d(-50%,-50%,0) scale(.25);opacity:0;animation:blockLiquidDropFade .72s cubic-bezier(.16,.72,.24,1) forwards}
+.block-liquid-drop:nth-child(3n){width:7px;height:7px;animation-duration:.58s}
+.block-liquid-drop:nth-child(4n){width:13px;height:13px;filter:blur(.5px);animation-duration:.82s}
+@keyframes blockLiquidDropFade{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.2)}12%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1.12)}48%{opacity:.82;transform:translate3d(calc(-50% + var(--dx,0px)),calc(-50% - 5px),0) scale(.82)}100%{opacity:0;transform:translate3d(calc(-50% + var(--dx,0px)),calc(-50% - 23px),0) scale(.08);filter:blur(2px)}}
+/* Full-screen branded module transition. */
+#blockModuleTransition{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse at 50% 48%,#285da866 0,transparent 58%),rgba(4,10,22,.86);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+#blockModuleTransition.is-active{visibility:visible;animation:blockModuleVeil .98s ease both}
+.block-module-transition-core{display:flex;flex-direction:column;align-items:center;gap:15px;opacity:0;transform:translateY(22px) scale(.62) rotate(-8deg)}
+#blockModuleTransition.is-active .block-module-transition-core{animation:blockModuleIconEnter .98s cubic-bezier(.16,.84,.22,1) both}
+.block-module-transition-icon{width:96px;height:96px;display:grid;place-items:center;border:1px solid #b9dcff99;border-radius:30px;background:linear-gradient(145deg,#b3dcff42,#356fdb68);box-shadow:0 0 0 10px #75b5ff12,0 0 55px #4c9affaa,inset 0 1px 0 #ffffff80;font-size:49px;color:#f5faff}
+.block-module-transition-label{font-size:12px;font-weight:900;letter-spacing:3px;color:#e5f2ff;text-shadow:0 0 20px #65aaffaa}
+@keyframes blockModuleVeil{0%{opacity:0;backdrop-filter:blur(0)}12%{opacity:1;backdrop-filter:blur(10px)}70%{opacity:1;backdrop-filter:blur(10px)}100%{opacity:0;backdrop-filter:blur(0)}}
+@keyframes blockModuleIconEnter{0%{opacity:0;transform:translateY(22px) scale(.55) rotate(-12deg)}24%{opacity:1;transform:translateY(0) scale(1.1) rotate(4deg)}42%{transform:translateY(0) scale(1) rotate(0)}76%{opacity:1;transform:translateY(-3px) scale(1)}100%{opacity:0;transform:translateY(-18px) scale(.9)}}
+@media(hover:none),(pointer:coarse),(max-width:760px){#blockLiquidTrailLayer{display:none!important}}
 @media(prefers-reduced-motion:reduce){#blockLiquidTrailLayer{display:none!important}#blockModuleTransition.is-active{animation:none;opacity:0}#blockModuleTransition.is-active .block-module-transition-core{animation:none}}
 </style>
-<script id="block-liquid-pointer-trail-v1">
+
+<script id="block-liquid-pointer-trail-v2">
 (()=>{
- if(window.__blockLiquidEffectsInstalled)return;
- window.__blockLiquidEffectsInstalled=true;
- const reduce=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ if(window.__blockLiquidEffectsV2)return;
+ window.__blockLiquidEffectsV2=true;
+ const reduced=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const layer=document.createElement('div');layer.id='blockLiquidTrailLayer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);
- let last=0,dropCount=0;
- document.addEventListener('pointermove',event=>{
-  if(event.pointerType!=='mouse'||reduce()||window.innerWidth<761)return;
-  const now=performance.now();if(now-last<25)return;last=now;
-  const drop=document.createElement('i');drop.className='block-liquid-drop';
-  drop.style.left=event.clientX+'px';drop.style.top=event.clientY+'px';
-  drop.style.setProperty('--drift-x',((dropCount++%5)-2)*3+'px');
-  layer.appendChild(drop);
-  while(layer.childElementCount>18)layer.firstElementChild.remove();
-  drop.addEventListener('animationend',()=>drop.remove(),{once:true});
- },{passive:true});
+ let last=0,count=0;
+ function addDrop(x,y){
+  const node=document.createElement('i');node.className='block-liquid-drop';
+  node.style.left=x+'px';node.style.top=y+'px';node.style.setProperty('--dx',(((count++%7)-3)*2.5)+'px');
+  layer.appendChild(node);
+  while(layer.childElementCount>26)layer.firstElementChild.remove();
+  node.addEventListener('animationend',()=>node.remove(),{once:true});
+ }
+ function move(e){
+  if(reduced()||window.innerWidth<761||e.pointerType&&e.pointerType!=='mouse')return;
+  const now=performance.now();if(now-last<17)return;last=now;addDrop(e.clientX,e.clientY);
+ }
+ document.addEventListener('pointermove',move,{passive:true});
+ document.addEventListener('mousemove',e=>{if(!window.PointerEvent)move(e)},{passive:true});
  const overlay=document.createElement('div');overlay.id='blockModuleTransition';overlay.setAttribute('aria-hidden','true');
  overlay.innerHTML='<div class="block-module-transition-core"><div class="block-module-transition-icon"></div><div class="block-module-transition-label">BLOCK</div></div>';
  document.body.appendChild(overlay);
- const iconNode=overlay.querySelector('.block-module-transition-icon'),labelNode=overlay.querySelector('.block-module-transition-label');
+ const glyph=overlay.querySelector('.block-module-transition-icon'),caption=overlay.querySelector('.block-module-transition-label');
  const icons={messenger:'💬',live:'✦',settings:'⚙️',vita:'🛍️',ai:'🧠',cloud:'☁️',arcade:'🎮',calls:'🎙️',home:'◈'};
- const labels={messenger:'MESSENGER',live:'BLOCK LIVE',settings:'SETTINGS',vita:'BLOVITO',ai:'BLOCK AI',cloud:'BLOCK CLOUD',arcade:'BLOCK ARCADE',calls:'BLOCK CALLS',home:'BLOCK HOME'};
- let transitionTimer=0;
- function play(key,customIcon,customLabel){
-  if(reduce())return;
-  iconNode.textContent=customIcon||icons[key]||'◈';
-  labelNode.textContent=customLabel||labels[key]||'BLOCK';
+ const labels={messenger:'BLOCK MESSENGER',live:'BLOCK LIVE',settings:'НАСТРОЙКИ',vita:'BLOVITO',ai:'BLOCK AI',cloud:'BLOCK CLOUD',arcade:'BLOCK ARCADE',calls:'BLOCK CALLS',home:'BLOCK HOME'};
+ let timer=0,lastLaunch='';
+ function play(key,source){
+  if(reduced())return;
+  key=icons[key]?key:'home';
+  const icon=source?.querySelector?.('.block-portal-icon,.block-tab-icon')?.textContent?.trim()||icons[key];
+  const title=labels[key]||'BLOCK';
+  glyph.textContent=icon;caption.textContent=title;
   overlay.classList.remove('is-active');void overlay.offsetWidth;overlay.classList.add('is-active');
-  clearTimeout(transitionTimer);transitionTimer=setTimeout(()=>overlay.classList.remove('is-active'),820);
+  clearTimeout(timer);timer=setTimeout(()=>overlay.classList.remove('is-active'),1020);
+  lastLaunch=key+':'+Math.round(performance.now());
  }
- document.addEventListener('click',event=>{
-  const card=event.target.closest?.('.block-portal-card[data-block-app]');
-  if(card){
-   const key=card.dataset.blockApp;
-   const glyph=card.querySelector('.block-portal-icon')?.textContent?.trim();
-   const title=labels[key]||card.querySelector('h3')?.textContent?.trim()||'BLOCK';
-   play(key,glyph,title);return;
-  }
-  const tab=event.target.closest?.('[data-block-tab]');
-  if(tab){const key=tab.dataset.blockTab;play(key,tab.querySelector('.block-tab-icon')?.textContent?.trim());return}
-  if(event.target.closest?.('[data-block-home],#blockPortalHomeButton'))play('home','◈','BLOCK HOME');
+ function fromTarget(target){
+  const card=target.closest?.('[data-block-app]');
+  if(card){play(card.dataset.blockApp,card);return true}
+  const tab=target.closest?.('[data-block-tab]');
+  if(tab){play(tab.dataset.blockTab,tab);return true}
+  const back=target.closest?.('[data-block-home],#blockPortalHomeButton');
+  if(back){play('home',back);return true}
+  return false;
+ }
+ let lastPointerAt=0;
+ document.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&window.innerWidth<761)return;
+  if(fromTarget(e.target))lastPointerAt=performance.now();
+ },true);
+ document.addEventListener('click',e=>{
+  if(performance.now()-lastPointerAt<500)return;
+  fromTarget(e.target);
  },true);
 })();
 </script>
