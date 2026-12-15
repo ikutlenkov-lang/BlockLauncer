@@ -19,8 +19,13 @@ async function ensureChannel() {
 }
 async function requestCameraPermission() {
   if (!native) return 'unsupported';
-  const result = await Background.requestCameraPermission();
-  return result?.granted ? 'granted' : 'denied';
+  try {
+    const result = await Background.requestCameraPermission();
+    return result?.granted === true ? 'granted' : 'denied';
+  } catch (error) {
+    console.warn('[BLOCK Android camera permission]', error);
+    return 'denied';
+  }
 }
 
 async function requestPermission() {
