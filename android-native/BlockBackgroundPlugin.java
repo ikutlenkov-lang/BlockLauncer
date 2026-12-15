@@ -33,7 +33,7 @@ public class BlockBackgroundPlugin extends Plugin {
         if (getPermissionState("camera") == PermissionState.GRANTED) {
             call.resolve(new JSObject().put("granted", true));
         } else {
-            call.reject("Разрешение на использование камеры не предоставлено.");
+            call.resolve(new JSObject().put("granted", false));
         }
     }
 
