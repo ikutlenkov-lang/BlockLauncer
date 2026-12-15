@@ -125,40 +125,116 @@ function termMatches(queryTerm, candidate) {
     (queryTerm.slice(0, 5) === candidate.slice(0, 5));
 }
 
+function querySubjectProfile(query) {
+  const source = String(query || "").toLowerCase().replace(/ё/g, "е");
+  const named = [
+    { id: "gta6", test: /(?:\b(?:gta|гта)\s*(?:6|vi)\b|\bgrand theft auto\s*(?:6|vi)\b)/i },
+    { id: "gta5", test: /(?:\b(?:gta|гта)\s*(?:5|v)\b|\bgrand theft auto\s*(?:5|v)\b)/i },
+    { id: "minecraft", test: /(?:\bminecraft\b|майнкрафт|минекрафт|майнкравт)/i },
+    { id: "roblox", test: /(?:\broblox\b|роблокс)/i },
+    { id: "fortnite", test: /(?:\bfortnite\b|фортнайт)/i },
+    { id: "valorant", test: /(?:\bvalorant\b|валорант)/i },
+    { id: "cyberpunk2077", test: /(?:\bcyberpunk\s*2077\b|киберпанк\s*2077)/i },
+    { id: "rdr2", test: /(?:\bred dead redemption\s*2\b|\brdr\s*2\b)/i },
+  ];
+  const entity = named.find(item => item.test.test(source))?.id || null;
+  const taskAndPlatform = new Set((
+    "computer computers pc laptop desktop windows mac os operating system systems platform platforms console consoles " +
+    "пк пкшный компьютер компьютере компьютера компьютером комп ноутбук ноутбуке ноутбука ноутбуком " +
+    "платформа платформе платформы платформу консоль консоли консолью xbox playstation ps5 ps4 " +
+    "играть поиграть играю игре играться запустить запуск скачать скачивать установить установка " +
+    "инструкция инструкцию инструкции инструкцией инструкций пошагово шаги способ способы " +
+    "как можно ли хочу надо нужно пожалуйста мне дай подскажи объясни расскажи покажи " +
+    "сделать делать найти поиск ищи ищет через интернет интернете сейчас сегодня актуальный актуальная актуальные"
+  ).split(/\s+/));
+  const terms = queryTokens(query).filter(word => {
+    if (taskAndPlatform.has(word)) return false;
+    if (entity === "gta6" || entity === "gta5") return !["grand", "theft", "auto", "vi", "iv", "v"].includes(word);
+    return true;
+  });
+  return { entity, terms, source };
+}
+
+function hasNamedEntity(entity, text) {
+  const value = String(text || "");
+  switch (entity) {
+    case "gta6":
+      return /(?:\b(?:gta|гта)\s*(?:6|vi)\b|\bgrand theft auto\s*(?:6|vi)\b)/i.test(value);
+    case "gta5":
+      return /(?:\b(?:gta|гта)\s*(?:5|v)\b|\bgrand theft auto\s*(?:5|v)\b)/i.test(value);
+    case "minecraft":
+      return /(?:\bminecraft\b|майнкрафт|минекрафт|майнкравт)/i.test(value);
+    case "roblox":
+      return /(?:\broblox\b|роблокс)/i.test(value);
+    case "fortnite":
+      return /(?:\bfortnite\b|фортнайт)/i.test(value);
+    case "valorant":
+      return /(?:\bvalorant\b|валорант)/i.test(value);
+    case "cyberpunk2077":
+      return /(?:\bcyberpunk\s*2077\b|киберпанк\s*2077)/i.test(value);
+    case "rdr2":
+      return /(?:\bred dead redemption\s*2\b|\brdr\s*2\b)/i.test(value);
+    default:
+      return false;
+  }
+}
+
+function querySubjectMatch(query, title, evidence = "") {
+  const profile = querySubjectProfile(query);
+  const titleText = String(title || "");
+  const evidenceText = String(evidence || "");
+  if (profile.entity) {
+    // For a named game, its exact name must appear in the result title.
+    // A match only on a device/platform word is never sufficient.
+    if (!hasNamedEntity(profile.entity, titleText)) return false;
+    if (profile.entity === "gta6" || profile.entity === "gta5") {
+      // The page body must also be about Rockstar/GTA, not a generic computer guide.
+      return hasNamedEntity(profile.entity, evidenceText) ||
+        /\brockstar(?:\s+games)?\b/i.test(evidenceText);
+    }
+    return hasNamedEntity(profile.entity, evidenceText) || !evidenceText;
+  }
+
+  const terms = profile.terms;
+  if (!terms.length) return false;
+  const titleWords = queryTokens(titleText);
+  const evidenceWords = queryTokens(evidenceText);
+  const titleHits = terms.filter(term => titleWords.some(word => termMatches(term, word))).length;
+  const evidenceHits = terms.filter(term => evidenceWords.some(word => termMatches(term, word))).length;
+  if (terms.length === 1) return titleHits >= 1;
+  if (terms.length === 2) return titleHits >= 1 && evidenceHits >= 1;
+  return titleHits >= 1 && (titleHits + evidenceHits) >= 2;
+}
+
 function filterRelevantResults(query, results) {
-  const wanted = queryTokens(query);
-  if (!wanted.length) return [];
+  const profile = querySubjectProfile(query);
+  if (!profile.entity && !profile.terms.length) return [];
 
   const asksForNews = /новост|событи|что произошло|что случилось|сводка дня|последние события/i.test(query);
   const broadNewsTitle = /новост|событи[яй]|происшеств|политик[аи]|дайджест/i;
 
   return results.map((item, index) => {
+    // Reject irrelevant titles before ranking. In particular, "computer" alone
+    // cannot make an operating-system article relevant to a GTA 6 question.
+    if (!querySubjectMatch(query, item.title, item.snippet)) return null;
+    const wanted = profile.terms;
     const titleWords = queryTokens(item.title);
     const snippetWords = queryTokens(item.snippet);
     const titleMatches = wanted.filter(term => titleWords.some(word => termMatches(term, word))).length;
     const snippetMatches = wanted.filter(term => snippetWords.some(word => termMatches(term, word))).length;
-    const totalMatches = wanted.filter(term =>
-      titleWords.some(word => termMatches(term, word)) ||
-      snippetWords.some(word => termMatches(term, word))
-    ).length;
-
-    // Require the requested subject to appear in the title; snippet-only
-    // matches can pull in unrelated pages.
-    if (titleMatches === 0) return null;
-    if (totalMatches === 0) return null;
-    if (wanted.length >= 3 && totalMatches < 2) return null;
-    if (!asksForNews && broadNewsTitle.test(item.title) && titleMatches === 0) return null;
+    if (!asksForNews && broadNewsTitle.test(item.title) && titleMatches === 0 && !profile.entity) return null;
 
     return {
       ...item,
-      _relevance: titleMatches * 4 + snippetMatches * 2 + totalMatches + (/(?:^|\.)(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\.com$/i.test(item.domain || "") ? 4 : 0),
+      _relevance: (profile.entity ? 12 : titleMatches * 4 + snippetMatches * 2) +
+        titleMatches + snippetMatches +
+        (/(?:^|\.)(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\.com$/i.test(item.domain || "") ? 4 : 0),
       _position: index,
     };
   }).filter(Boolean)
     .sort((a, b) => b._relevance - a._relevance || a._position - b._position)
     .map(({ _relevance, _position, ...item }) => item);
 }
-
 function looksLikeRequestedLanguage(query, text) {
   const source = String(query || "");
   const snippet = String(text || "");
@@ -257,38 +333,38 @@ async function readSearchPage(item) {
 }
 
 function makeExtractiveSummary(query, results) {
+  const profile = querySubjectProfile(query);
   const wanted = queryTokens(query);
-  const primary = wanted.filter(word => word.length >= 4);
   const asksOpenNow = /(?:какие|какой|где|список).{0,50}(?:магазин|магазины|магазинов).{0,50}(?:открыт|работа)|(?:открыт|работа).{0,50}(?:магазин|магазины|магазинов)|сейчас.{0,40}(?:открыт|работа)/i.test(query);
-  const asksForList = /какие|список|перечисли|назови|найди/i.test(query);
   const candidates = [];
 
   for (let index = 0; index < results.length; index++) {
     const result = results[index];
-    // Use the readable page when available, but don't throw away a useful
-    // search snippet just because a site blocks automated page reading.
-    const evidence = cleanText(result.pageText || result.snippet, 5000);
+    const evidence = cleanText(result.pageText || result.snippet, 6500);
     if (!evidence || !looksLikeRequestedLanguage(query, evidence)) continue;
 
-    const resultWords = queryTokens(result.title + " " + evidence);
-    const relevance = primary.filter(term => resultWords.some(word => termMatches(term, word))).length;
-    const titleWords = queryTokens(result.title);
-    const titleSubjectMatches = primary.filter(term => titleWords.some(word => termMatches(term, word))).length;
-    if (primary.length && relevance === 0) continue;
-    if (primary.length && titleSubjectMatches === 0) continue;
+    // Recheck the full page, not only the title. This prevents generic page
+    // navigation or an unrelated paragraph from becoming the answer.
+    if (!querySubjectMatch(query, result.title, evidence)) continue;
 
     const sentences = evidence
       .split(/(?<=[.!?])\s+|\s*[•|]\s*|\s+(?=\d{1,2}[:.]\d{2})/)
       .map(value => cleanText(value, 360))
-      .filter(value => value.length >= 24 && value.length <= 360 && looksLikeRequestedLanguage(query, value));
+      .filter(value => value.length >= 30 && value.length <= 360 && looksLikeRequestedLanguage(query, value));
 
     const scored = [];
     for (const sentence of sentences) {
       const words = queryTokens(sentence);
       const hits = wanted.filter(term => words.some(word => termMatches(term, word))).length;
+      const gtaContext = profile.entity === "gta6" || profile.entity === "gta5";
+      const hasGameContext = gtaContext && (
+        hasNamedEntity(profile.entity, sentence) ||
+        /\b(?:rockstar|playstation|ps5|xbox|console|release|released|launch|pc)\b/i.test(sentence)
+      );
       const hoursSignal = /(?:открыт|закрыт|работа|режим|график|ежедневно|круглосуточно|\d{1,2}[:.]\d{2}|\d{1,2}\s*(?:до|-)\s*\d{1,2})/i.test(sentence);
-      if (hits === 0 && !(asksOpenNow && hoursSignal)) continue;
-      scored.push({ text: sentence, score: hits * 2 + (hoursSignal && asksOpenNow ? 5 : 0) });
+      if (hits === 0 && !hasGameContext && !(asksOpenNow && hoursSignal)) continue;
+      if (gtaContext && hits === 0 && !hasGameContext) continue;
+      scored.push({ text: sentence, score: hits * 2 + (hasGameContext ? 5 : 0) + (hoursSignal && asksOpenNow ? 5 : 0) });
     }
 
     scored.sort((a, b) => b.score - a.score);
@@ -301,41 +377,30 @@ function makeExtractiveSummary(query, results) {
 
     if (chosen.length) candidates.push({
       title: cleanText(result.title, 120),
+      domain: cleanText(result.domain, 120),
       text: chosen.map(item => item.text),
       index,
-      score: chosen.reduce((sum, item) => sum + item.score, 0) + relevance,
+      score: chosen.reduce((sum, item) => sum + item.score, 0) + (profile.entity ? 12 : 0),
     });
   }
 
   const selected = [];
+  const selectedDomains = new Set();
   for (const item of candidates.sort((a, b) => b.score - a.score || a.index - b.index)) {
+    if (item.domain && selectedDomains.has(item.domain)) continue;
     selected.push(item);
+    if (item.domain) selectedDomains.add(item.domain);
     if (selected.length >= 4) break;
   }
 
   if (!selected.length) {
-    // Even if pages could not be read, make use of short descriptions returned
-    // by the search engine rather than returning an empty result.
-    const snippets = results
-      .filter(item => item.snippet && looksLikeRequestedLanguage(query, item.snippet))
-      .slice(0, 3)
-      .map(item => cleanText(item.snippet, 260))
-      .filter(Boolean);
-    if (snippets.length) {
-      return snippets.join(" ") + " Если хочешь, уточни вопрос — я разберу именно эту часть подробнее.";
-    }
-    return "Пока не удалось найти достаточно точной информации по этой теме. Добавь название или одну важную подробность — так я не перепутаю её с чем-то похожим.";
+    return "Я нашёл поисковые результаты, но не смог подтвердить, что их страницы действительно отвечают на твой вопрос. Не буду подменять тему случайным заголовком. Попробуй переформулировать вопрос — я проверю источники ещё раз.";
   }
 
   const lines = selected.map(item => {
-    const name = item.title
-      .replace(/\s*[|—-]\s*[^|—-]{1,60}$/, "")
-      .replace(/\s+/g, " ")
-      .trim();
     const facts = item.text.join(" ");
-    return name && !facts.toLowerCase().includes(name.toLowerCase())
-      ? name + ": " + facts
-      : facts;
+    // Only show a source title after its title and body both passed subject checks.
+    return facts;
   });
 
   const answer = lines.join("\n\n");
@@ -346,7 +411,6 @@ function makeExtractiveSummary(query, results) {
   }
   return answer + sourceNote;
 }
-
 function isRestrictedQuery(query) {
   return /(?:оруж(?:ие|ия|ием)|пистолет|винтовк|боеприпас|патрон|гранат|взрывчат|бомб|самодельн.{0,20}взрыв|нож(?:и|а|ом)?|кастет|тазер|электрошок|перцовый баллон|наркот|кокаин|героин|марихуан|каннабис|вейп|сигарет|табак|алкогол|водк|пив[оа]|казино|букмекер|ставк[аи]|рулетк[ауе]|порно|porn|эротическ|суицид|самоубийств|самоповрежден|навредить себе|опасн.{0,16}челлендж)/i.test(query);
 }
@@ -499,6 +563,18 @@ Deno.serve(async (req) => {
   const collected = searchGroups.flat();
   const results = collected
     .filter((item, index, all) => all.findIndex(other => other.url === item.url) === index);
+  // A named topic is mandatory. If it could not be matched, do not let a
+  // generic query word (such as "computer") rescue an unrelated result.
+  if (!results.length) {
+    return json({
+      ok: true,
+      engine: "SearXNG",
+      searchedAt: new Date().toISOString(),
+      pagesRead: 0,
+      summary: "Не удалось найти достаточно релевантные страницы именно по этой теме. Я не буду выдавать посторонние материалы за ответ.",
+      results: [],
+    });
+  }
   if (!results.length) {
     return json({
       ok: true,
