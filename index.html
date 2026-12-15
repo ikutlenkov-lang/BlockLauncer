@@ -818,8 +818,7 @@ button{min-width:0;max-width:100%}
 
 <div id="blockStartupSplash" role="status" aria-live="polite" aria-label="Загрузка BLOCK">
   <div class="splash-ambience" aria-hidden="true"></div>
-  <div class="splash-inner">
-    <div class="splash-stage" aria-hidden="true">
+      <div class="splash-stage" aria-hidden="true">
       <div class="splash-core-halo"></div>
       <div class="splash-orbit splash-orbit-a"><i></i></div>
       <div class="splash-orbit splash-orbit-b"><i></i></div>
@@ -832,7 +831,6 @@ button{min-width:0;max-width:100%}
     <div class="splash-caption">Твоя платформа для общения</div>
     <div class="splash-track"><div class="splash-progress"></div></div>
     <div class="splash-status-row"><span class="splash-live-dot"></span><div class="splash-status" id="blockSplashStatus">ЗАПУСКАЕМ BLOCK</div><span class="splash-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-  </div>
 </div>
 
 <div class="shell"><main class="window">
@@ -4176,6 +4174,89 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  #blockStartupSplash .splash-status-row{top:calc(50% + 173px)!important}
 }
 /* Keep the floating Home control clear of the Messenger attachment button. */
+@media(max-width:760px){
+ #blockPortalHomeButton{
+  left:16px!important;
+  right:auto!important;
+  bottom:calc(150px + env(safe-area-inset-bottom))!important;
+  z-index:10019!important;
+ }
+}
+</style>
+
+
+<style id="block-splash-direct-viewport-centering">
+/* The splash elements are direct children of #blockStartupSplash.
+   No nested positioned/transformed wrapper can shift the emblem. */
+#blockStartupSplash{
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100vh!important;
+ height:100dvh!important;
+ display:block!important;
+ padding:0!important;
+ overflow:hidden!important;
+ transform:none!important;
+ filter:none!important;
+ contain:none!important;
+}
+#blockStartupSplash .splash-ambience{
+ position:absolute!important;
+ inset:0!important;
+ pointer-events:none!important;
+}
+#blockStartupSplash .splash-stage{
+ position:absolute!important;
+ left:50%!important;
+ top:50%!important;
+ right:auto!important;
+ bottom:auto!important;
+ width:184px!important;
+ height:184px!important;
+ margin:0!important;
+ transform:translate3d(-50%,-50%,0)!important;
+}
+#blockStartupSplash .splash-name{
+ position:absolute!important;
+ left:0!important;
+ right:0!important;
+ top:calc(50% + 108px)!important;
+ margin:0!important;
+ text-align:center!important;
+}
+#blockStartupSplash .splash-caption{
+ position:absolute!important;
+ left:8px!important;
+ right:8px!important;
+ top:calc(50% + 150px)!important;
+ margin:0!important;
+ text-align:center!important;
+}
+#blockStartupSplash .splash-track{
+ position:absolute!important;
+ left:50%!important;
+ top:calc(50% + 188px)!important;
+ transform:translateX(-50%)!important;
+ margin:0!important;
+}
+#blockStartupSplash .splash-status-row{
+ position:absolute!important;
+ left:0!important;
+ right:0!important;
+ top:calc(50% + 207px)!important;
+ margin:0!important;
+}
+@media(max-height:640px){
+ #blockStartupSplash .splash-stage{width:168px!important;height:168px!important;transform:translate3d(-50%,-50%,0) scale(.86)!important}
+ #blockStartupSplash .splash-name{top:calc(50% + 91px)!important;font-size:25px}
+ #blockStartupSplash .splash-caption{top:calc(50% + 126px)!important;font-size:11px}
+ #blockStartupSplash .splash-track{top:calc(50% + 161px)!important;width:180px}
+ #blockStartupSplash .splash-status-row{top:calc(50% + 180px)!important}
+}
+@media(max-width:360px){
+ #blockStartupSplash .splash-stage{transform:translate3d(-50%,-50%,0) scale(.78)!important}
+}
 @media(max-width:760px){
  #blockPortalHomeButton{
   left:16px!important;
