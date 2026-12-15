@@ -537,10 +537,11 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 .block-live-post-foot{padding:10px 16px 13px;color:#8295b2;font-size:11px}
 .block-live-empty,.block-live-message{padding:25px 18px;text-align:center;border:1px dashed #ffffff22;border-radius:18px;color:#9dafc9;background:#ffffff06;font-size:13px;line-height:1.6}
 .block-live-empty strong{display:block;color:#e8f0ff;font-size:15px;margin-bottom:5px}
+.block-live-success{color:#91e2b5;font-size:12px;font-weight:650;margin-top:8px;min-height:16px;padding-left:50px;line-height:1.45}.block-live-success:empty{display:none}
 .block-live-error{color:#ff9caa;font-size:12px;margin-top:9px;min-height:16px;padding-left:50px}
 .block-live-login{margin:25px auto;max-width:460px;padding:28px;text-align:center;border:1px solid #ffffff20;border-radius:22px;background:#111c2eee}
 .block-live-login button{margin-top:15px;border:0;border-radius:12px;padding:11px 17px;background:#6da7ff;color:#081323;font-weight:800;cursor:pointer}
-@media(max-width:760px){#blockGlobalPages[data-section="live"]{padding:14px 10px calc(90px + env(safe-area-inset-bottom))}.block-live-title{font-size:22px}.block-live-composer,.block-live-post{border-radius:18px}.block-live-composer{padding:13px}.block-live-compose-bottom,.block-live-preview,.block-live-error{margin-left:0;padding-left:0}.block-live-preview{width:min(100%,280px)}.block-live-post-image{max-height:70vh}}
+@media(max-width:760px){#blockGlobalPages[data-section="live"]{padding:14px 10px calc(90px + env(safe-area-inset-bottom))}.block-live-title{font-size:22px}.block-live-composer,.block-live-post{border-radius:18px}.block-live-composer{padding:13px}.block-live-compose-bottom,.block-live-preview,.block-live-error,.block-live-success{margin-left:0;padding-left:0}.block-live-preview{width:min(100%,280px)}.block-live-post-image{max-height:70vh}}
 </style>
 <style id="block-telegram-polish">
 /* BLOCK chat polish: Telegram-inspired, original styling */
@@ -796,6 +797,21 @@ button{min-width:0;max-width:100%}
  #blockEcosystemHome:before,.block-portal-mark,.block-portal-hero,.block-portal-hero:after,.block-portal-card,.block-portal-card .block-portal-icon,.block-portal-card.is-launching,#blockPortalHome .block-portal-head,#blockPortalHome .block-portal-section-title,.workspace-panel:not(.hidden),.block-delight-enter{animation:none!important;transition:none!important}
 }
 #blockStartupSplash{pointer-events:none!important}
+
+/* Centre the animated BLOCK emblem itself, not the complete text stack. */
+#blockStartupSplash .splash-inner{height:100%;width:min(340px,100%);max-width:100%}
+#blockStartupSplash .splash-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}
+#blockStartupSplash .splash-name{position:absolute;left:0;right:0;top:calc(50% + 105px);margin:0}
+#blockStartupSplash .splash-caption{position:absolute;left:8px;right:8px;top:calc(50% + 148px);margin:0}
+#blockStartupSplash .splash-track{position:absolute;left:50%;top:calc(50% + 188px);transform:translateX(-50%);margin:0}
+#blockStartupSplash .splash-status-row{position:absolute;left:0;right:0;top:calc(50% + 208px);margin:0}
+@media(max-height:640px){
+ #blockStartupSplash .splash-stage{transform:translate(-50%,-50%) scale(.8)}
+ #blockStartupSplash .splash-name{top:calc(50% + 82px);font-size:25px}
+ #blockStartupSplash .splash-caption{top:calc(50% + 119px);font-size:11px}
+ #blockStartupSplash .splash-track{top:calc(50% + 153px);width:180px}
+ #blockStartupSplash .splash-status-row{top:calc(50% + 173px)}
+}
 </style>
 </head>
 <body>
@@ -2072,7 +2088,7 @@ loadLauncherSettings();
 
 
 /* BLOCK LIVE social feed */
-let blockLiveSelectedFile=null,blockLiveRefreshTimer=null,blockLiveLoading=false;
+let blockLiveSelectedFile=null,blockLiveSelectedMime=null,blockLiveRefreshTimer=null,blockLiveLoading=false;
 function blockLiveAvatar(user){const name=esc(user?.username||'B');return user?.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="">':esc(name.slice(0,1).toUpperCase())}
 function blockLiveTime(value){const d=new Date(value);return isNaN(d.getTime())?'':d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 async function blockLiveCleanup(){
@@ -2147,18 +2163,48 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  $('blockLiveGoMessenger')?.addEventListener('click',()=>$('blockGlobalNav').querySelector('[data-block-tab="messenger"]').click());
  $('blockLiveImage')?.addEventListener('change',e=>{
-  const file=e.target.files?.[0]||null;$('blockLiveError').textContent='';blockLiveSelectedFile=null;
-  if(!file){$('blockLivePreview').style.display='none';return}
-  if(!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(file.type)){e.target.value='';$('blockLiveError').textContent='Поддерживаются JPG, PNG, WEBP, GIF и AVIF.';return}
-  if(file.size>5*1024*1024){e.target.value='';$('blockLiveError').textContent='Размер фотографии — максимум 5 МБ.';return}
-  blockLiveSelectedFile=file;$('blockLivePreviewImage').src=URL.createObjectURL(file);$('blockLivePreview').style.display='block';
+  const file=e.target.files?.[0]||null;
+  const success=$('blockLiveSuccess'),error=$('blockLiveError'),preview=$('blockLivePreview'),previewImage=$('blockLivePreviewImage');
+  if(success)success.textContent='';
+  if(error)error.textContent='';
+  blockLiveSelectedFile=null;blockLiveSelectedMime=null;
+  if(!file){preview.style.display='none';return}
+  const mimeByExt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'};
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  const mime=mimeByExt[ext]||({ 'image/jpeg':'image/jpeg','image/png':'image/png','image/webp':'image/webp','image/gif':'image/gif','image/avif':'image/avif' }[String(file.type||'').toLowerCase()]);
+  if(!mime){e.target.value='';error.textContent='Формат фото не поддерживается. Выбери JPG, PNG, WEBP, GIF или AVIF.';preview.style.display='none';return}
+  if(file.size>5*1024*1024){e.target.value='';error.textContent='Размер фотографии — максимум 5 МБ.';preview.style.display='none';return}
+  if(previewImage.dataset.previewUrl){try{URL.revokeObjectURL(previewImage.dataset.previewUrl)}catch{}}
+  const url=URL.createObjectURL(file);
+  previewImage.dataset.previewUrl=url;
+  previewImage.onload=()=>{
+   if(blockLiveSelectedFile===file&&success)success.textContent='Фотография добавлена успешно — она прикреплена к записи.';
+  };
+  previewImage.onerror=()=>{
+   if(blockLiveSelectedFile===file){
+    blockLiveSelectedFile=null;blockLiveSelectedMime=null;e.target.value='';preview.style.display='none';
+    if(success)success.textContent='';
+    if(error)error.textContent='Не удалось открыть это изображение. Попробуй сохранить его как JPG или PNG.';
+    try{URL.revokeObjectURL(url)}catch{}
+   }
+  };
+  blockLiveSelectedFile=file;blockLiveSelectedMime=mime;
+  previewImage.src=url;preview.style.display='block';
  });
- $('blockLiveRemoveImage')?.addEventListener('click',()=>{blockLiveSelectedFile=null;$('blockLiveImage').value='';$('blockLivePreviewImage').removeAttribute('src');$('blockLivePreview').style.display='none'});
+ $('blockLiveRemoveImage')?.addEventListener('click',()=>{
+  blockLiveSelectedFile=null;blockLiveSelectedMime=null;$('blockLiveImage').value='';
+  const img=$('blockLivePreviewImage');
+  if(img.dataset.previewUrl){try{URL.revokeObjectURL(img.dataset.previewUrl)}catch{}delete img.dataset.previewUrl}
+  img.onload=null;img.onerror=null;img.removeAttribute('src');
+  $('blockLivePreview').style.display='none';
+  if($('blockLiveSuccess'))$('blockLiveSuccess').textContent='';
+  $('blockLiveError').textContent='';
+ });
  $('blockLiveForm')?.addEventListener('submit',async e=>{
   e.preventDefault();
-  const body=$('blockLiveText').value.trim(),file=blockLiveSelectedFile;
+  const body=$('blockLiveText').value.trim(),file=blockLiveSelectedFile,mime=blockLiveSelectedMime;
   if(!body&&!file){$('blockLiveError').textContent='Добавь текст или фотографию.';return}
-  const button=$('blockLivePublish');button.disabled=true;button.textContent='Публикуем…';$('blockLiveError').textContent='';
+  const button=$('blockLivePublish');button.disabled=true;button.textContent='Публикуем…';$('blockLiveError').textContent='';$('blockLiveSuccess').textContent='';
   let path=null;
   try{
    if(!db)await ensureSupabaseClient();
@@ -2168,12 +2214,26 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(file){
     const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
     path=me.id+'/'+crypto.randomUUID()+'.'+ext;
-    const {error}=await db.storage.from('block-live-images').upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;
+    const uploaded=await db.storage.from('block-live-images').upload(path,file,{contentType:mime||file.type||'image/jpeg',upsert:false});
+    if(uploaded.error)throw uploaded.error;
+    path=uploaded.data?.path||path;
+    if(!path)throw new Error('Фотография не сохранилась в хранилище. Попробуй ещё раз.');
    }
-   const {error}=await db.from('block_live_posts').insert({user_id:me.id,body,image_path:path});if(error)throw error;
-   $('blockLiveText').value='';$('blockLiveImage').value='';$('blockLivePreviewImage').removeAttribute('src');$('blockLivePreview').style.display='none';blockLiveSelectedFile=null;
-   toast('Публикация добавлена в Block Live');await blockLiveLoad();
-  }catch(err){if(path)await db.storage.from('block-live-images').remove([path]);$('blockLiveError').textContent=err.message||'Не удалось опубликовать запись.'}
+   const {error}=await db.from('block_live_posts').insert({user_id:me.id,body,image_path:path});
+   if(error)throw error;
+   $('blockLiveText').value='';$('blockLiveImage').value='';
+   const previewImage=$('blockLivePreviewImage');
+   if(previewImage.dataset.previewUrl){try{URL.revokeObjectURL(previewImage.dataset.previewUrl)}catch{}delete previewImage.dataset.previewUrl}
+   previewImage.onload=null;previewImage.onerror=null;previewImage.removeAttribute('src');
+   $('blockLivePreview').style.display='none';blockLiveSelectedFile=null;blockLiveSelectedMime=null;
+   $('blockLiveSuccess').textContent=file?'Фотография добавлена успешно. Публикация размещена в BLOCK Live.':'Публикация размещена в BLOCK Live.';
+   toast(file?'Фотография добавлена успешно — пост опубликован.':'Публикация добавлена в Block Live');
+   await blockLiveLoad();
+  }catch(err){
+   if(path&&db)await db.storage.from('block-live-images').remove([path]);
+   $('blockLiveSuccess').textContent='';
+   $('blockLiveError').textContent=err.message||'Не удалось опубликовать запись.';
+  }
   finally{button.disabled=false;button.textContent='Опубликовать'}
  });
  $('blockLivePosts')?.addEventListener('click',async e=>{
@@ -2863,7 +2923,7 @@ authMode();boot();
   <div id="blockLiveApp">
    <form class="block-live-composer" id="blockLiveForm"><div class="block-live-compose-heading"><strong>Создать публикацию</strong><span>Напиши текст, добавь фотографию или сделай и то и другое.</span></div><div class="block-live-compose-row"><div class="block-live-avatar" id="blockLiveMyAvatar">B</div><textarea class="block-live-compose-input" id="blockLiveText" maxlength="1500" placeholder="Что нового? Поделись моментом…" aria-label="Текст публикации"></textarea></div>
     <div class="block-live-preview" id="blockLivePreview"><img id="blockLivePreviewImage" alt="Предпросмотр фотографии"><button type="button" id="blockLiveRemoveImage" aria-label="Убрать фотографию">×</button></div>
-    <div class="block-live-compose-bottom"><label class="block-live-attach">＋ Фото<input id="blockLiveImage" type="file" accept="image/*" hidden></label><button class="block-live-publish" id="blockLivePublish" type="submit">Опубликовать</button></div><div class="block-live-error" id="blockLiveError" role="status" aria-live="polite"></div>
+    <div class="block-live-compose-bottom"><label class="block-live-attach">＋ Фото<input id="blockLiveImage" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.avif,image/jpeg,image/png,image/webp,image/gif,image/avif" hidden></label><button class="block-live-publish" id="blockLivePublish" type="submit">Опубликовать</button></div><div class="block-live-success" id="blockLiveSuccess" role="status" aria-live="polite"></div><div class="block-live-error" id="blockLiveError" role="status" aria-live="polite"></div>
    </form>
    <div class="block-live-feed" id="blockLivePosts"><div class="block-live-empty">Загружаем ленту…</div></div>
   </div>
@@ -3206,7 +3266,7 @@ authMode();boot();
   <section class="block-projects-section" aria-label="Проекты BLOCK">
    <div class="block-portal-section-title"><h2>Проекты BLOCK</h2><span>Скачать приложения</span></div>
    <div class="block-projects-grid">
-    <article class="block-project-card"><div class="block-project-icon city">🏙️</div><div class="block-project-tag">ИГРА · HTML</div><h3>City Life</h3><p>Открытый 3D-город. Запускается в браузере после скачивания файла.</p><a class="block-project-download" href="https://github.com/ikutlenkov-lang/BlockLauncer/raw/refs/heads/main/downloads/City-Life.html" download="City-Life.html">Скачать City Life <span>↓</span></a></article>
+    <article class="block-project-card"><div class="block-project-icon city">🏙️</div><div class="block-project-tag">ИГРА · HTML</div><h3>City Life</h3><p>Открытый 3D-город. Запускается в браузере после скачивания файла.</p><a class="block-project-download" href="./downloads/City-Life.html" download="City-Life.html">Скачать City Life <span>↓</span></a></article>
     <article class="block-project-card"><div class="block-project-icon launcher">⛏️</div><div class="block-project-tag">WINDOWS · EXE</div><h3>Block Launcher</h3><p>Пока скачать нельзя. Мы работаем над этим.</p><button class="block-project-download unavailable" type="button" disabled>Скоро появится</button></article>
    </div>
    <p class="block-project-note">Загружай файлы только из доверенных источников и проверяй их перед запуском.</p>
