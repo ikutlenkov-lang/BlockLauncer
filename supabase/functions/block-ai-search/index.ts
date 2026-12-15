@@ -147,8 +147,13 @@ function querySubjectProfile(query) {
     "как можно ли хочу надо нужно пожалуйста мне дай подскажи объясни расскажи покажи " +
     "сделать делать найти поиск ищи ищет через интернет интернете сейчас сегодня актуальный актуальная актуальные"
   ).split(/\s+/));
+  const taskWords = new Set(("как почему зачем где когда что кто можно ли хочу надо нужно пожалуйста " +
+    "играть поиграть запускать запустить скачать скачивать установить установка инструкцию инструкция " +
+    "подробно пошагово дай покажи расскажи объясни подскажи сделать сделать ли " +
+    "today current latest now").split(/\\s+/));
   const terms = queryTokens(query).filter(word => {
-    if (taskAndPlatform.has(word)) return false;
+    if (taskWords.has(word)) return false;
+    if (entity && taskAndPlatform.has(word)) return false;
     if (entity === "gta6" || entity === "gta5") return !["grand", "theft", "auto", "vi", "iv", "v"].includes(word);
     return true;
   });
@@ -362,8 +367,12 @@ function makeExtractiveSummary(query, results) {
         /\b(?:rockstar|playstation|ps5|xbox|console|release|released|launch|pc)\b/i.test(sentence)
       );
       const hoursSignal = /(?:открыт|закрыт|работа|режим|график|ежедневно|круглосуточно|\d{1,2}[:.]\d{2}|\d{1,2}\s*(?:до|-)\s*\d{1,2})/i.test(sentence);
-      if (hits === 0 && !hasGameContext && !(asksOpenNow && hoursSignal)) continue;
-      if (gtaContext && hits === 0 && !hasGameContext) continue;
+      if (profile.entity) {
+        const entityInSentence = hasNamedEntity(profile.entity, sentence) || hasGameContext;
+        if (!entityInSentence) continue;
+      } else if (hits === 0 && !(asksOpenNow && hoursSignal)) {
+        continue;
+      }
       scored.push({ text: sentence, score: hits * 2 + (hasGameContext ? 5 : 0) + (hoursSignal && asksOpenNow ? 5 : 0) });
     }
 
