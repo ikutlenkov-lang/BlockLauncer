@@ -4311,6 +4311,43 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 }
 </style>
 
+<style id="block-splash-planet-only-v1">
+
+/* BLOCK splash: only the animated B planet, no text or progress UI. */
+#blockStartupSplash .splash-name,
+#blockStartupSplash .splash-caption,
+#blockStartupSplash .splash-track,
+#blockStartupSplash .splash-status-row{
+ display:none!important;
+}
+#blockStartupSplash .splash-stage{
+ position:absolute!important;
+ left:50%!important;
+ top:50%!important;
+ right:auto!important;
+ bottom:auto!important;
+ width:196px!important;
+ height:196px!important;
+ margin:0!important;
+ transform:translate3d(-50%,-50%,0)!important;
+}
+@media(max-height:640px){
+ #blockStartupSplash .splash-stage{
+  width:176px!important;
+  height:176px!important;
+  transform:translate3d(-50%,-50%,0) scale(.9)!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #blockStartupSplash .splash-stage,
+ #blockStartupSplash .splash-orbit,
+ #blockStartupSplash .splash-core-halo,
+ #blockStartupSplash .splash-star{
+  animation:none!important;
+ }
+}
+</style>
+
 </body>
 </html>
 
