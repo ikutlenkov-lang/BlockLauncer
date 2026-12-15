@@ -107,7 +107,9 @@ function parseHtmlResults(html, base) {
 function queryTokens(value) {
   const stop = new Set("что кто где когда почему зачем как это этот эта эти или для при про над под между мне меня тебя тебе ты вы они оно она он есть был была быть будут можно нужно надо такой такая такое такие очень просто пожалуйста расскажи расскажите объясни объяснить покажи найди найди мне поиск интернете поиграть играть сыграть играй запустить включить открыть хочу подскажи скажи internet the and for with from this that into about how what why who where when principle principles work works working device devices explain tell me about please today now current latest".split(" "));
   const generic = new Set("принцип принципы работа работы работает устройство устроен устроена устроены суть смысл вопрос ответ тема информацию информация расскажи объясни узнать изучить изучения основа основы".split(" "));
-  return [...new Set(cleanText(value, 5000).toLowerCase().replace(/ё/g, "е").match(/[a-zа-я0-9]{3,}/g) || [])]
+  const normalized = cleanText(value, 5000).toLowerCase().replace(/ё/g, "е")
+    .replace(/\b(?:гта|gta)\s*(?:6|vi)?\b/gi, "grand theft auto");
+  return [...new Set(normalized.match(/[a-zа-я0-9]{3,}/g) || [])]
     .filter(word => !stop.has(word) && !generic.has(word));
 }
 
@@ -143,7 +145,7 @@ function filterRelevantResults(query, results) {
 
     return {
       ...item,
-      _relevance: titleMatches * 4 + snippetMatches * 2 + totalMatches,
+      _relevance: titleMatches * 4 + snippetMatches * 2 + totalMatches + (/\.(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\.com$/i.test(item.domain || "") ? 4 : 0),
       _position: index,
     };
   }).filter(Boolean)
@@ -161,7 +163,9 @@ function looksLikeRequestedLanguage(query, text) {
   if (/[үөһҥђћљњќџѓѕј]/i.test(snippet)) return false;
   const commonRussian = new Set("и в во не на я мы вы они оно это эта эти тот та те что как для при из по к с от до за но а или если уже также можно нужно есть был была были будет которые который которая которые их его ее неё чем о об".split(" "));
   const words = snippet.toLowerCase().replace(/ё/g, "е").match(/[а-я]{2,}/g) || [];
-  return words.some(word => commonRussian.has(word));
+  // English official pages are still useful evidence for Russian questions.
+  // Reject other Cyrillic languages, but accept Latin-script source material.
+  return words.some(word => commonRussian.has(word)) || !/[а-яё]/i.test(snippet);
 }
 
 
@@ -300,7 +304,7 @@ function makeExtractiveSummary(query, results) {
   const selected = [];
   for (const item of candidates.sort((a, b) => b.score - a.score || a.index - b.index)) {
     selected.push(item);
-    if (selected.length >= (asksForList || asksOpenNow ? 3 : 2)) break;
+    if (selected.length >= 4) break;
   }
 
   if (!selected.length) {
@@ -328,11 +332,13 @@ function makeExtractiveSummary(query, results) {
       : facts;
   });
 
-  const answer = lines.join(" ");
+  const answer = lines.join("\n\n");
+  const sourceNames = [...new Set(selected.map(item => item.domain).filter(Boolean))];
+  const sourceNote = sourceNames.length ? "\n\nСверил материалы с сайтов: " + sourceNames.join(", ") + "." : "";
   if (asksOpenNow) {
-    return answer + " Учти: опубликованный график может отличаться от фактической работы прямо сейчас.";
+    return answer + sourceNote + "\n\nУчти: опубликованный график может отличаться от фактической работы прямо сейчас.";
   }
-  return answer;
+  return answer + sourceNote;
 }
 
 function isRestrictedQuery(query) {
@@ -473,19 +479,15 @@ Deno.serve(async (req) => {
     ...(isDefinitionQuestion && simplifiedQuery ? [simplifiedQuery + " что это такое"] : []),
   ].filter(Boolean))];
 
-  // Gather matches from more than one search instance. The first instance
-  // should not decide the whole answer simply because it replied first.
-  const collected = [];
-  for (let instanceIndex = 0; instanceIndex < instances.length; instanceIndex++) {
-    const variants = instanceIndex === 0 ? queryVariants : (collected.length < 4 ? [query, compactQuery].filter(Boolean) : [query]);
-    for (const variant of variants) {
-      const found = await fetchSearx(instances[instanceIndex], variant);
-      collected.push(...filterRelevantResults(query, found));
-      if (collected.length >= 24) break;
-    }
-    if (collected.length >= 24) break;
-  }
-
+  // Search in parallel across up to four independent SearXNG instances.
+  // Every instance gets the original question; this prevents one fast server
+  // from monopolizing all results and makes cross-checking more reliable.
+  const searchGroups = await Promise.all(instances.slice(0, 4).map(async (base, index) => {
+    const variants = index === 0 ? queryVariants.slice(0, 2) : [query];
+    const foundGroups = await Promise.all(variants.map(variant => fetchSearx(base, variant)));
+    return foundGroups.flatMap(found => filterRelevantResults(query, found));
+  }));
+  const collected = searchGroups.flat();
   const results = collected
     .filter((item, index, all) => all.findIndex(other => other.url === item.url) === index);
   if (!results.length) {
@@ -500,10 +502,20 @@ Deno.serve(async (req) => {
   }
 
   const unique = [];
-  const seen = new Set();
+  const seenUrls = new Set();
+  const seenDomains = new Set();
+  // First take one strong result per domain, then fill any remaining slots.
   for (const item of results) {
-    if (seen.has(item.url)) continue;
-    seen.add(item.url);
+    const domain = String(item.domain || "").toLowerCase();
+    if (seenUrls.has(item.url) || !domain || seenDomains.has(domain)) continue;
+    seenUrls.add(item.url);
+    seenDomains.add(domain);
+    unique.push(item);
+    if (unique.length >= 4) break;
+  }
+  for (const item of results) {
+    if (seenUrls.has(item.url)) continue;
+    seenUrls.add(item.url);
     unique.push(item);
     if (unique.length >= 6) break;
   }
