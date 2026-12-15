@@ -4105,6 +4105,87 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 #blockStartupSplash.is-leaving .splash-inner{animation:blockSplashFadeOnly .38s ease both!important}
 @keyframes blockSplashFadeOnly{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(4px)}}
 </style>
+
+<style id="block-critical-splash-and-composer-overlap-fix">
+/* Splash: centre the emblem against the actual fixed splash viewport.
+   Use absolute positioning inside the splash overlay (not fixed inside nested
+   mobile-browser containing blocks). */
+#blockStartupSplash{
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100vh!important;
+ height:100dvh!important;
+ padding:0!important;
+ display:block!important;
+ overflow:hidden!important;
+}
+#blockStartupSplash .splash-inner{
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ display:block!important;
+ transform:none!important;
+}
+#blockStartupSplash .splash-stage{
+ position:absolute!important;
+ left:50%!important;
+ top:50%!important;
+ right:auto!important;
+ bottom:auto!important;
+ width:184px!important;
+ height:184px!important;
+ margin:0!important;
+ transform:translate3d(-50%,-50%,0)!important;
+}
+#blockStartupSplash .splash-name{
+ position:absolute!important;
+ left:0!important;
+ right:0!important;
+ top:calc(50% + 108px)!important;
+ margin:0!important;
+}
+#blockStartupSplash .splash-caption{
+ position:absolute!important;
+ left:8px!important;
+ right:8px!important;
+ top:calc(50% + 150px)!important;
+ margin:0!important;
+}
+#blockStartupSplash .splash-track{
+ position:absolute!important;
+ left:50%!important;
+ top:calc(50% + 188px)!important;
+ transform:translateX(-50%)!important;
+ margin:0!important;
+}
+#blockStartupSplash .splash-status-row{
+ position:absolute!important;
+ left:0!important;
+ right:0!important;
+ top:calc(50% + 207px)!important;
+ margin:0!important;
+}
+@media(max-height:640px){
+ #blockStartupSplash .splash-stage{transform:translate3d(-50%,-50%,0) scale(.78)!important}
+ #blockStartupSplash .splash-name{top:calc(50% + 82px)!important;font-size:25px}
+ #blockStartupSplash .splash-caption{top:calc(50% + 119px)!important;font-size:11px}
+ #blockStartupSplash .splash-track{top:calc(50% + 153px)!important;width:180px}
+ #blockStartupSplash .splash-status-row{top:calc(50% + 173px)!important}
+}
+/* Keep the floating Home control clear of the Messenger attachment button. */
+@media(max-width:760px){
+ #blockPortalHomeButton{
+  left:16px!important;
+  right:auto!important;
+  bottom:calc(150px + env(safe-area-inset-bottom))!important;
+  z-index:10019!important;
+ }
+}
+</style>
+
 </body>
 </html>
 
