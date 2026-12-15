@@ -2968,6 +2968,7 @@ authMode();boot();
 <style id="block-ecosystem-home-style">
 #blockEcosystemHome{position:fixed;inset:0;z-index:15000;display:grid;place-items:center;overflow:auto;padding:clamp(18px,4vw,42px);background:radial-gradient(ellipse at 12% 0%,#243b68 0,transparent 36%),radial-gradient(ellipse at 100% 90%,#26315b 0,transparent 34%),#080d18;color:#f4f7ff;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 #blockEcosystemHome *{box-sizing:border-box}
+#blockEcosystemHome .block-portal-card{pointer-events:auto;touch-action:manipulation;cursor:pointer;position:relative;z-index:1}
 .block-portal-wrap{width:min(1040px,100%);margin:auto}
 .block-portal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}
 .block-portal-brand{display:flex;align-items:center;gap:13px;font-size:24px;font-weight:950;letter-spacing:2px}
@@ -3255,7 +3256,26 @@ authMode();boot();
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
- portal.addEventListener('click',event=>{const card=event.target.closest('[data-block-app]');if(card)openApp(card.dataset.blockApp);if(event.target.closest('[data-block-home]'))showHome()});
+ // Direct tile bindings make taps reliable on mobile browsers.
+  portal.querySelectorAll('[data-block-app]').forEach(card=>{
+   card.type='button';card.style.pointerEvents='auto';
+   card.addEventListener('click',event=>{
+    event.preventDefault();
+    const key=card.getAttribute('data-block-app');
+    try{openApp(key)}catch(error){
+     console.error('[BLOCK app launch]',key,error);
+     home.style.display='none';detail.style.display='block';
+     const title=document.getElementById('blockPortalDetailTitle');
+     const status=document.getElementById('blockPortalDetailStatus');
+     if(title)title.textContent=apps[key]?.title||'BLOCK';
+     if(status)status.textContent='ОШИБКА ЗАПУСКА';
+     let box=detail.querySelector('.block-app-shell');
+     if(!box){box=document.createElement('div');box.className='block-app-shell';detail.appendChild(box)}
+     box.textContent='Не удалось открыть приложение: '+(error?.message||String(error));
+    }
+   });
+  });
+  portal.querySelectorAll('[data-block-home]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();showHome()}));if(card)openApp(card.dataset.blockApp);if(event.target.closest('[data-block-home]'))showHome()});
  homeButton.addEventListener('click',()=>{
   if(window.blockLeaveCall)window.blockLeaveCall();
   if(window.blockDirectDispose)Promise.resolve(window.blockDirectDispose()).finally(showHome);
