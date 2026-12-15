@@ -3176,7 +3176,7 @@ authMode();boot();
   const sourceSupportsGta6=(question,item)=>{
    if(!isGta6Search(question))return true;
    const title=String(item?.title||''),snippet=String(item?.snippet||item?.content||'');
-   const titleHasGame=/(?:\b(?:gta|гта)\s*(?:6|vi)\b|\bgrand theft auto\s*(?:6|vi)\b)/i.test(title);
+   const titleHasGame=/(?:\\bgta\\s*(?:6|vi)\\b|гта\\s*(?:6|vi)\\b|\\bgrand theft auto\\s*(?:6|vi)\\b)/i.test(title);
    const bodyHasGame=/(?:\bgta\s*(?:6|vi)\b|гта\s*(?:6|vi)\b|\bgrand theft auto\s*(?:6|vi)\b|\brockstar(?:\s+games)?\b)/i.test(snippet);
    return titleHasGame&&bodyHasGame;
   };
