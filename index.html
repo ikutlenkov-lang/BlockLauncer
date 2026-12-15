@@ -722,7 +722,7 @@ button{min-width:0;max-width:100%}
 @keyframes blockSplashTextIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes blockSplashLive{0%{box-shadow:0 0 0 0 #77b5ff88}75%,100%{box-shadow:0 0 0 8px #77b5ff00}}
 @keyframes blockSplashDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-@keyframes blockSplashDepart{to{opacity:0;transform:translateY(-8px) scale(.97);filter:blur(4px)}}
+@keyframes blockSplashDepart{to{opacity:0;transform:none;filter:blur(4px)}}
 
 /* Home screen: slow aurora, lively app tiles and tactile icon motion */
 #blockEcosystemHome{isolation:isolate}
@@ -3999,6 +3999,12 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 </script>
 
 <style id="block-liquid-pointer-trail-v2">
+/* Keep the emblem geometrically centred for the entire loading lifecycle. */
+#blockStartupSplash .splash-inner{transform:none!important;animation-name:blockSplashFadeOnly!important}
+#blockStartupSplash .splash-stage{left:50vw!important;top:50vh!important;transform:translate3d(-50%,-50%,0)!important}
+#blockStartupSplash.is-leaving .splash-inner{animation:blockSplashFadeOnly .38s ease both!important}
+@keyframes blockSplashFadeOnly{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(4px)}}
+@media(max-height:640px){#blockStartupSplash .splash-stage{transform:translate3d(-50%,-50%,0)!important}}
 /* Reliable splash positioning: keep the BLOCK emblem at the viewport centre. */
 #blockStartupSplash{overflow:hidden}
 #blockStartupSplash .splash-inner{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important}
