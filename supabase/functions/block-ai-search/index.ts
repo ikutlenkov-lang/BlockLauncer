@@ -150,7 +150,7 @@ function querySubjectProfile(query) {
   const taskWords = new Set(("как почему зачем где когда что кто можно ли хочу надо нужно пожалуйста " +
     "играть поиграть запускать запустить скачать скачивать установить установка инструкцию инструкция " +
     "подробно пошагово дай покажи расскажи объясни подскажи сделать сделать ли " +
-    "today current latest now").split(/\\s+/));
+    "today current latest now").split(/\s+/));
   const terms = queryTokens(query).filter(word => {
     if (taskWords.has(word)) return false;
     if (entity && taskAndPlatform.has(word)) return false;
