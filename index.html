@@ -676,16 +676,145 @@ button{min-width:0;max-width:100%}
  .profile-actions>button,.tool-actions>button,.game-actions>button,.group-poll-actions>button{flex-basis:100%}
 }
 </style>
+
+<style id="block-delight-motion">
+/* BLOCK DELIGHT MOTION — expressive details, lightweight on mobile */
+#blockStartupSplash{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 40%,#1d3d6b 0%,#101e35 34%,#080e1b 72%,#060a12 100%)}
+#blockStartupSplash:before,#blockStartupSplash:after{content:"";position:absolute;inset:-18%;pointer-events:none}
+#blockStartupSplash:before{background:radial-gradient(ellipse at 30% 35%,#4b91ff20 0,transparent 38%),radial-gradient(ellipse at 76% 64%,#7a62ff18 0,transparent 35%);animation:blockSplashBackdrop 13s ease-in-out infinite alternate}
+#blockStartupSplash:after{inset:0;opacity:.22;background-image:linear-gradient(#b5d4ff09 1px,transparent 1px),linear-gradient(90deg,#b5d4ff09 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 76%)}
+#blockStartupSplash .splash-inner{position:relative;z-index:1}
+#blockStartupSplash .splash-stage{position:relative;display:grid;place-items:center;width:184px;height:184px;margin:0 auto 2px;isolation:isolate}
+#blockStartupSplash .splash-core-halo{position:absolute;width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,#75b6ff35 0%,#528dff16 45%,transparent 72%);box-shadow:0 0 48px #4d91ff27;animation:blockSplashHalo 3.2s ease-in-out infinite}
+#blockStartupSplash .splash-orbit{position:absolute;border:1px solid #9bcaff42;border-radius:50%;pointer-events:none}
+#blockStartupSplash .splash-orbit i{position:absolute;display:block;width:7px;height:7px;border-radius:50%;background:#e0f2ff;box-shadow:0 0 12px 3px #7eb8ffb8}
+#blockStartupSplash .splash-orbit-a{width:145px;height:145px;border-top-color:#b6dcff;border-right-color:#70aaff80;animation:blockSplashOrbitA 8.5s linear infinite}
+#blockStartupSplash .splash-orbit-a i{left:20px;top:17px}
+#blockStartupSplash .splash-orbit-b{width:166px;height:126px;border-color:#927fff35;border-left-color:#a9a0ffad;border-bottom-color:#8bbaff78;animation:blockSplashOrbitB 11s linear infinite}
+#blockStartupSplash .splash-orbit-b i{right:22px;bottom:15px;width:5px;height:5px;background:#c9bdff;box-shadow:0 0 11px 3px #9c83ff99}
+#blockStartupSplash .splash-mark{position:relative;z-index:2;width:82px;height:82px;border:1px solid #d6eaff75;border-radius:26px;display:grid;place-items:center;overflow:hidden;font-size:46px;font-weight:950;letter-spacing:-5px;color:#f7fbff;background:linear-gradient(145deg,#9bcfff 0%,#528cf2 53%,#715fe9 100%);box-shadow:0 13px 46px #4b91ff70,0 0 0 8px #8abaff0b,inset 0 1px 0 #ffffffa8;animation:blockSplashCore 2.5s ease-in-out infinite}
+#blockStartupSplash .splash-mark:before{content:"";position:absolute;inset:-45% auto -45% -65%;width:42%;background:linear-gradient(90deg,transparent,#ffffff90,transparent);transform:rotate(25deg);animation:blockSplashShine 3.6s ease-in-out infinite}
+#blockStartupSplash .splash-mark:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff38;border-radius:20px;pointer-events:none}
+#blockStartupSplash .splash-star{position:absolute;width:4px;height:4px;border-radius:50%;background:#d9ecff;box-shadow:0 0 12px 3px #72adff88;animation:blockSplashStar 2.8s ease-in-out infinite}
+#blockStartupSplash .splash-star-a{left:17px;top:54px}
+#blockStartupSplash .splash-star-b{right:18px;top:47px;width:3px;height:3px;animation-delay:.6s}
+#blockStartupSplash .splash-star-c{right:43px;bottom:13px;width:4px;height:4px;animation-delay:1.2s}
+#blockStartupSplash .splash-name{margin-top:10px;animation:blockSplashTextIn .7s .08s both}
+#blockStartupSplash .splash-caption{animation:blockSplashTextIn .7s .16s both}
+#blockStartupSplash .splash-track{width:204px;height:4px;margin-top:27px;background:#ffffff16;box-shadow:0 0 0 1px #ffffff08}
+#blockStartupSplash .splash-progress{width:38%;background:linear-gradient(90deg,#6aa5ff,#d4edff,#8e9aff);box-shadow:0 0 18px #74b7ff;animation:blockSplashProgress 1.6s cubic-bezier(.5,0,.35,1) infinite}
+#blockStartupSplash .splash-status-row{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;min-height:15px}
+#blockStartupSplash .splash-status{margin:0;color:#9aafce;font-size:10px;font-weight:800;letter-spacing:1.15px}
+#blockStartupSplash .splash-live-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#8fc5ff;box-shadow:0 0 0 0 #77b5ff88;animation:blockSplashLive 1.7s ease-out infinite}
+#blockStartupSplash .splash-loading-dots{display:inline-flex;gap:3px;align-items:center}
+#blockStartupSplash .splash-loading-dots i{width:3px;height:3px;border-radius:50%;background:#b5d8ff;opacity:.35;animation:blockSplashDot 1s ease-in-out infinite}
+#blockStartupSplash .splash-loading-dots i:nth-child(2){animation-delay:.16s}
+#blockStartupSplash .splash-loading-dots i:nth-child(3){animation-delay:.32s}
+#blockStartupSplash.is-leaving .splash-inner{animation:blockSplashDepart .38s cubic-bezier(.4,0,.7,.2) both}
+@keyframes blockSplashBackdrop{from{transform:translate3d(-2%,1%,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.06)}}
+@keyframes blockSplashOrbitA{to{transform:rotate(360deg)}}
+@keyframes blockSplashOrbitB{from{transform:rotate(36deg)}to{transform:rotate(-324deg)}}
+@keyframes blockSplashCore{0%,100%{transform:translateY(0) scale(1);box-shadow:0 13px 46px #4b91ff70,0 0 0 8px #8abaff0b,inset 0 1px 0 #ffffffa8}50%{transform:translateY(-3px) scale(1.045);box-shadow:0 18px 58px #559eff91,0 0 0 14px #8abaff0c,inset 0 1px 0 #ffffffc4}}
+@keyframes blockSplashHalo{0%,100%{transform:scale(.88);opacity:.65}50%{transform:scale(1.16);opacity:1}}
+@keyframes blockSplashShine{0%,24%{transform:translateX(0) rotate(25deg);opacity:0}38%{opacity:1}62%,100%{transform:translateX(320%) rotate(25deg);opacity:0}}
+@keyframes blockSplashStar{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.35)}}
+@keyframes blockSplashTextIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blockSplashLive{0%{box-shadow:0 0 0 0 #77b5ff88}75%,100%{box-shadow:0 0 0 8px #77b5ff00}}
+@keyframes blockSplashDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes blockSplashDepart{to{opacity:0;transform:translateY(-8px) scale(.97);filter:blur(4px)}}
+
+/* Home screen: slow aurora, lively app tiles and tactile icon motion */
+#blockEcosystemHome{isolation:isolate}
+#blockEcosystemHome:before{content:"";position:absolute;z-index:0;inset:-12%;pointer-events:none;background:radial-gradient(ellipse at 18% 22%,#5795ff16 0,transparent 38%),radial-gradient(ellipse at 82% 75%,#876cff13 0,transparent 34%);animation:blockHomeAurora 18s ease-in-out infinite alternate}
+#blockEcosystemHome .block-portal-wrap{position:relative;z-index:1}
+.block-portal-mark{position:relative;overflow:hidden;animation:blockBrandFloat 4.8s ease-in-out infinite}
+.block-portal-mark:after{content:"";position:absolute;inset:-60% auto -60% -75%;width:55%;background:linear-gradient(90deg,transparent,#ffffff85,transparent);transform:rotate(25deg);animation:blockBrandShine 5s ease-in-out infinite}
+.block-portal-hero{animation:blockPortalHeroIn .65s cubic-bezier(.2,.8,.2,1) both}
+.block-portal-hero:after{animation:blockHeroOrb 12s ease-in-out infinite alternate}
+.block-portal-card{isolation:isolate;transform:translateZ(0);transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .28s ease,box-shadow .32s ease,background .28s ease;animation:blockPortalTileIn .55s cubic-bezier(.2,.8,.2,1) both}
+.block-portal-card:before{content:"";position:absolute;z-index:0;top:-65%;bottom:-65%;left:-65%;width:42%;pointer-events:none;transform:translateX(-180%) rotate(24deg);background:linear-gradient(90deg,transparent,#a9d1ff14,#ffffff21,#a9d1ff12,transparent)}
+.block-portal-card .block-portal-icon,.block-portal-card h3,.block-portal-card p,.block-portal-card .block-portal-arrow{position:relative;z-index:1}
+.block-portal-card .block-portal-icon{transform:translateZ(0);animation:blockPortalIconFloat 5.2s ease-in-out infinite;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease}
+.block-portal-card:nth-child(2) .block-portal-icon{animation-delay:-.8s}
+.block-portal-card:nth-child(3) .block-portal-icon{animation-delay:-1.6s}
+.block-portal-card:nth-child(4) .block-portal-icon{animation-delay:-2.4s}
+.block-portal-card:nth-child(5) .block-portal-icon{animation-delay:-3.2s}
+.block-portal-card:nth-child(6) .block-portal-icon{animation-delay:-4s}
+.block-portal-card:nth-child(2){animation-delay:.05s}
+.block-portal-card:nth-child(3){animation-delay:.1s}
+.block-portal-card:nth-child(4){animation-delay:.15s}
+.block-portal-card:nth-child(5){animation-delay:.2s}
+.block-portal-card:nth-child(6){animation-delay:.25s}
+.block-portal-card .block-portal-arrow{transition:transform .28s ease,color .28s ease}
+.block-portal-card.is-launching{animation:blockPortalTileTap .42s cubic-bezier(.2,.8,.2,1)}
+.block-portal-card.is-launching .block-portal-icon{animation:blockPortalIconPop .42s cubic-bezier(.2,.8,.2,1)}
+#blockPortalHome .block-portal-head{animation:blockPortalHeroIn .5s ease both}
+#blockPortalHome .block-portal-section-title{animation:blockPortalHeroIn .65s .08s ease both}
+@keyframes blockHomeAurora{from{transform:translate3d(-1.5%,1%,0) scale(1)}to{transform:translate3d(2%,-1.5%,0) scale(1.04)}}
+@keyframes blockBrandFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes blockBrandShine{0%,18%{transform:translateX(0) rotate(25deg);opacity:0}32%{opacity:.9}52%,100%{transform:translateX(330%) rotate(25deg);opacity:0}}
+@keyframes blockHeroOrb{from{transform:translate3d(0,0,0) scale(.92);opacity:.65}to{transform:translate3d(-25px,18px,0) scale(1.15);opacity:1}}
+@keyframes blockPortalHeroIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blockPortalTileIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes blockPortalIconFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-3deg)}}
+@keyframes blockPortalTileTap{0%{transform:scale(1)}38%{transform:scale(.965)}72%{transform:scale(1.018)}100%{transform:scale(1)}}
+@keyframes blockPortalIconPop{0%{transform:scale(1)}50%{transform:scale(1.2) rotate(-7deg)}100%{transform:scale(1)}}
+
+/* Small, readable scene transitions across the app */
+.block-delight-enter{animation:blockDelightSceneIn .4s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes blockDelightSceneIn{from{opacity:0;transform:translate3d(0,10px,0) scale(.995)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+#blockGlobalNav .block-global-tab{transition:background .28s ease,color .28s ease,border-color .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease}
+#blockGlobalNav .block-global-tab[aria-pressed="true"] .block-tab-icon{animation:blockGlobalIconPop .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes blockGlobalIconPop{0%{transform:scale(.85) rotate(-8deg)}65%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1.12) rotate(0)}}
+.workspace-panel:not(.hidden){animation:blockWorkspaceIn .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes blockWorkspaceIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast.show{animation:blockToastIn .26s cubic-bezier(.2,.8,.2,1) both}
+.topbar .logo{position:relative;animation:blockBrandFloat 4.8s ease-in-out infinite}
+
+/* Hover is an enhancement; tap feedback remains on touch screens */
+@media(hover:hover) and (pointer:fine){
+ .block-portal-card:hover{transform:translateY(-5px) scale(1.012);border-color:#8ab8ff;box-shadow:0 17px 42px #0007,0 0 0 1px #93c2ff18}
+ .block-portal-card:hover:before{animation:blockPortalCardShine .72s ease-out}
+ .block-portal-card:hover .block-portal-icon{transform:translateY(-3px) rotate(-5deg) scale(1.06);box-shadow:0 8px 22px #4c8eff38}
+ .block-portal-card:hover .block-portal-arrow{transform:translate(2px,-2px);color:#c5ddff}
+ .block-portal-mark:hover{transform:translateY(-2px) rotate(-3deg)}
+}
+@keyframes blockPortalCardShine{from{transform:translateX(-180%) rotate(24deg)}to{transform:translateX(480%) rotate(24deg)}}
+@media(hover:none){
+ .block-portal-card:active{transform:scale(.975);border-color:#80adf4;box-shadow:0 0 0 3px #70aaff1b,0 9px 24px #0005}
+ .block-portal-card:active .block-portal-icon{transform:scale(.9) rotate(-5deg)}
+}
+@media(max-width:700px){
+ #blockStartupSplash .splash-stage{width:168px;height:168px}
+ #blockStartupSplash .splash-orbit-a{width:133px;height:133px}
+ #blockStartupSplash .splash-orbit-b{width:151px;height:115px}
+ #blockStartupSplash .splash-mark{width:76px;height:76px;font-size:43px}
+ .block-portal-card{transition:transform .24s ease,border-color .2s ease,box-shadow .24s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ #blockStartupSplash:before,#blockStartupSplash .splash-inner,#blockStartupSplash .splash-mark,#blockStartupSplash .splash-orbit,#blockStartupSplash .splash-core-halo,#blockStartupSplash .splash-star,#blockStartupSplash .splash-name,#blockStartupSplash .splash-caption,#blockStartupSplash .splash-progress,#blockStartupSplash .splash-live-dot,#blockStartupSplash .splash-loading-dots i,
+ #blockEcosystemHome:before,.block-portal-mark,.block-portal-hero,.block-portal-hero:after,.block-portal-card,.block-portal-card .block-portal-icon,.block-portal-card.is-launching,#blockPortalHome .block-portal-head,#blockPortalHome .block-portal-section-title,.workspace-panel:not(.hidden),.block-delight-enter{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
 
 <div id="blockStartupSplash" role="status" aria-live="polite" aria-label="Загрузка BLOCK">
+  <div class="splash-ambience" aria-hidden="true"></div>
   <div class="splash-inner">
-    <div class="splash-mark" aria-hidden="true">B</div>
+    <div class="splash-stage" aria-hidden="true">
+      <div class="splash-core-halo"></div>
+      <div class="splash-orbit splash-orbit-a"><i></i></div>
+      <div class="splash-orbit splash-orbit-b"><i></i></div>
+      <i class="splash-star splash-star-a"></i>
+      <i class="splash-star splash-star-b"></i>
+      <i class="splash-star splash-star-c"></i>
+      <div class="splash-mark">B</div>
+    </div>
     <div class="splash-name">BLO<span>CK</span></div>
     <div class="splash-caption">Твоя платформа для общения</div>
     <div class="splash-track"><div class="splash-progress"></div></div>
-    <div class="splash-status" id="blockSplashStatus">ЗАПУСКАЕМ BLOCK</div>
+    <div class="splash-status-row"><span class="splash-live-dot"></span><div class="splash-status" id="blockSplashStatus">ЗАПУСКАЕМ BLOCK</div><span class="splash-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
   </div>
 </div>
 
@@ -3789,6 +3918,76 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 }
 </style>
 <script src="./block-ai-knowledge.js"></script>
+
+<script id="block-delight-motion-controller">
+(function(){
+ if(window.__blockDelightMotionInstalled)return;
+ window.__blockDelightMotionInstalled=true;
+ const reduce=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function replay(node){
+  if(!node||reduce())return;
+  node.classList.remove('block-delight-enter');
+  void node.offsetWidth;
+  node.classList.add('block-delight-enter');
+  const clear=()=>node.classList.remove('block-delight-enter');
+  node.addEventListener('animationend',clear,{once:true});
+  window.setTimeout(clear,700);
+ }
+ const pages=document.getElementById('blockGlobalPages');
+ const shell=document.querySelector('.shell');
+ const portal=document.getElementById('blockEcosystemHome');
+ const detail=document.getElementById('blockPortalDetail');
+ if(pages){
+  new MutationObserver(records=>{
+   if(records.some(r=>r.attributeName==='class'||r.attributeName==='style')&&pages.classList.contains('active')&&pages.style.display!=='none')replay(pages);
+  }).observe(pages,{attributes:true,attributeFilter:['class','style']});
+ }
+ if(shell){
+  let wasHidden=shell.style.display==='none';
+  new MutationObserver(()=>{
+   const hidden=shell.style.display==='none';
+   if(wasHidden&&!hidden)replay(shell);
+   wasHidden=hidden;
+  }).observe(shell,{attributes:true,attributeFilter:['style']});
+ }
+ if(portal){
+  let wasHidden=portal.style.display==='none';
+  new MutationObserver(()=>{
+   const hidden=portal.style.display==='none';
+   if(wasHidden&&!hidden)replay(portal.querySelector('#blockPortalHome')||portal);
+   wasHidden=hidden;
+  }).observe(portal,{attributes:true,attributeFilter:['style']});
+ }
+ if(detail){
+  let wasVisible=detail.style.display==='block';
+  new MutationObserver(()=>{
+   const visible=detail.style.display==='block';
+   if(!wasVisible&&visible)replay(detail);
+   wasVisible=visible;
+  }).observe(detail,{attributes:true,attributeFilter:['style']});
+ }
+ document.querySelectorAll('.workspace-panel,#authScreen,#pickScreen').forEach(panel=>{
+  new MutationObserver(records=>{
+   if(records.some(r=>r.attributeName==='class')&&!panel.classList.contains('hidden'))replay(panel);
+  }).observe(panel,{attributes:true,attributeFilter:['class']});
+ });
+ document.addEventListener('click',event=>{
+  const tile=event.target.closest&&event.target.closest('.block-portal-card');
+  if(tile&&!reduce()){
+   tile.classList.remove('is-launching');
+   void tile.offsetWidth;
+   tile.classList.add('is-launching');
+   window.setTimeout(()=>tile.classList.remove('is-launching'),480);
+  }
+  const tab=event.target.closest&&event.target.closest('#blockGlobalNav .block-global-tab');
+  if(tab&&!reduce()){
+   const icon=tab.querySelector('.block-tab-icon');
+   if(icon){icon.style.animation='none';void icon.offsetWidth;icon.style.animation='';}
+  }
+ },true);
+ window.addEventListener('block-live-open',()=>{if(pages&&pages.classList.contains('active'))replay(pages)});
+})();
+</script>
 </body>
 </html>
 
