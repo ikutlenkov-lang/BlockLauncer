@@ -2,6 +2,16 @@ name: Build BLOCK Android APK (manual)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "index.html"
+      - "native-notifications-entry.js"
+      - "android-native/**"
+      - "scripts/patch-android.mjs"
+      - "scripts/build-web.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/android-apk.yml"
 
 permissions:
   contents: read
