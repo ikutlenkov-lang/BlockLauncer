@@ -3654,7 +3654,7 @@ authMode();boot();
    setStatus('Ищем «'+value+'» в каталоге Jamendo…');
    showTracks([],'Ищем музыку…');
    try{
-    const data=await jamendoRequest({action:'search',query:value,limit:30});
+    const data=await jamendoRequest({action:'search',query:value,limit:100});
     if(id!==requestId)return;
     queue=Array.isArray(data.tracks)?data.tracks:[];
     queueIndex=-1;
