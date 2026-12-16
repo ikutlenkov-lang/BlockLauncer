@@ -864,48 +864,52 @@ button{min-width:0;max-width:100%}
 </style>
 
 <style id="block-snake-fullscreen-gameover">
-/* Tiny Snake game-over transition, visually consistent with BLOCK screen changes. */
+/* Snake uses the same compact glowing mark transition as BLOCK app navigation. */
 .block-snake-gameover{
  position:fixed!important;inset:0!important;z-index:999999!important;
  display:grid!important;place-items:center!important;
  width:100vw!important;height:100vh!important;height:100dvh!important;
  box-sizing:border-box!important;overflow:hidden!important;
- padding:16px!important;border-radius:0!important;
- background:rgba(5,10,20,.38)!important;
- backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  opacity:0;visibility:hidden;pointer-events:none;
- transition:opacity .16s ease,visibility 0s linear .16s,backdrop-filter .16s ease;
+ transition:opacity .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s!important;
 }
 .block-snake-gameover.is-visible{
  opacity:1;visibility:visible;
- transition:opacity .16s ease,visibility 0s,backdrop-filter .16s ease;
- backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+ transition:opacity .28s cubic-bezier(.2,.8,.2,1),visibility 0s!important;
 }
 .block-snake-gameover-card{
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- gap:9px;padding:22px 30px;text-align:center;
- border:1px solid rgba(168,198,255,.2);border-radius:25px;
- background:linear-gradient(145deg,rgba(28,48,78,.94),rgba(9,17,31,.96));
- box-shadow:0 18px 55px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.1);
- transform:translateY(12px) scale(.88);opacity:0;
- transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .14s ease;
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:10px;padding:0!important;margin:0!important;width:auto!important;max-width:none!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;text-align:center;
+ transform:translateY(8px) scale(.94);opacity:0;
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .24s ease!important;
+}
+.block-snake-gameover-card:before{
+ content:"";position:absolute;z-index:-1;left:50%;top:38%;width:170px;height:170px;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle,rgba(105,158,255,.32) 0%,rgba(83,137,255,.14) 35%,transparent 72%);
+ filter:blur(8px);opacity:0;transition:opacity .3s ease;
 }
 .block-snake-gameover.is-visible .block-snake-gameover-card{
  transform:translateY(0) scale(1);opacity:1;
 }
+.block-snake-gameover.is-visible .block-snake-gameover-card:before{opacity:1}
 .block-snake-gameover-icon{
- font-size:clamp(42px,9vw,62px);line-height:1;
- filter:drop-shadow(0 5px 15px rgba(111,166,255,.3));
- animation:blockSnakeQuickPop .32s cubic-bezier(.2,.8,.2,1) both;
+ font-size:clamp(43px,9vw,58px);line-height:1;
+ filter:drop-shadow(0 0 16px rgba(111,166,255,.55));
+ animation:blockSnakeQuickPop .34s cubic-bezier(.2,.8,.2,1) both;
 }
 .block-snake-gameover-title{
- color:#fff;font-size:clamp(16px,3.8vw,21px);font-weight:850;
- letter-spacing:1.5px;text-shadow:0 0 22px rgba(130,174,255,.25);
+ color:#fff;font-size:clamp(14px,3.5vw,18px);font-weight:800;
+ letter-spacing:1.35px;text-shadow:0 0 20px rgba(130,174,255,.42);
 }
 @keyframes blockSnakeQuickPop{
- 0%{transform:scale(.55) rotate(-12deg);opacity:0}
- 65%{transform:scale(1.12) rotate(5deg);opacity:1}
- 100%{transform:scale(1) rotate(0);opacity:1}
+ 0%{transform:scale(.72);opacity:0}
+ 65%{transform:scale(1.12);opacity:1}
+ 100%{transform:scale(1);opacity:1}
 }
 @media(prefers-reduced-motion:reduce){
  .block-snake-gameover,.block-snake-gameover-card{transition:none!important}
@@ -3657,7 +3661,7 @@ authMode();boot();
   const paint=()=>{ctx.clearRect(0,0,320,320);ctx.fillStyle='#0b1a2b';ctx.fillRect(0,0,320,320);ctx.strokeStyle='#14263b';for(let i=1;i<N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(320,i*C);ctx.stroke()}ctx.fillStyle='#ff7c8d';ctx.beginPath();ctx.arc(food.x*C+10,food.y*C+10,7,0,Math.PI*2);ctx.fill();snake.forEach((p,i)=>{ctx.fillStyle=i===0?'#8fc1ff':'#4d86d6';ctx.fillRect(p.x*C+2,p.y*C+2,C-4,C-4)});};
   const updateSnakeMeta=()=>{snakeScore.textContent=points;snakeBest.textContent='Рекорд: '+(localStorage.getItem(bestSnakeKey)||0)};
   const stopSnake=message=>{clearInterval(snakeTimer);snakeTimer=null;playing=false;if(message)snakeStatus.textContent=message};
-  const showSnakeGameOver=()=>{stopSnake('Игра окончена!');clearTimeout(gameOverHideTimer);gameOver.setAttribute('aria-hidden','false');gameOver.classList.add('is-visible');gameOverHideTimer=setTimeout(()=>{gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');gameOverHideTimer=null},100);};
+  const showSnakeGameOver=()=>{stopSnake('Игра окончена!');clearTimeout(gameOverHideTimer);gameOver.setAttribute('aria-hidden','false');gameOver.classList.add('is-visible');gameOverHideTimer=setTimeout(()=>{gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');gameOverHideTimer=null},420);};
   const stepSnake=()=>{dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)){paint();showSnakeGameOver();return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){points++;food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};while(snake.some(p=>p.x===food.x&&p.y===food.y))food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};const old=Number(localStorage.getItem(bestSnakeKey)||0);if(points>old)localStorage.setItem(bestSnakeKey,points);updateSnakeMeta()}else snake.pop();paint()};
   const setDir=name=>{const d={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[name];if(d&&!(d.x===-dir.x&&d.y===-dir.y))next=d};
   const startSnake=()=>{stopSnake();clearTimeout(gameOverHideTimer);gameOverHideTimer=null;gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');snake=[{x:5,y:8},{x:4,y:8},{x:3,y:8}];food={x:10,y:8};dir={x:1,y:0};next={x:1,y:0};points=0;playing=true;snakeStatus.textContent='Игра идёт!';updateSnakeMeta();paint();snakeTimer=setInterval(stepSnake,135)};
