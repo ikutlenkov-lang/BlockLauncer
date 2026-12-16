@@ -3359,6 +3359,20 @@ authMode();boot();
 @media(prefers-reduced-motion:reduce){#blockEcosystemHome *,#blockPortalHomeButton{animation:none!important;transition:none!important}}
 </style>
 
+<style id="block-utilities-style">
+.block-utility-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#91baff}
+.block-utility-label{display:block;margin:13px 0 6px;color:#aebfda;font-size:11px;font-weight:750}
+.block-utility-count-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:17px}
+.block-utility-count-grid>div{min-width:0;padding:13px 5px;border:1px solid #334d72;border-radius:14px;background:linear-gradient(155deg,#1a3150,#101d31);text-align:center;box-shadow:inset 0 1px #ffffff0b}
+.block-utility-count-grid strong{display:block;color:#f4f8ff;font-size:clamp(23px,6vw,34px);font-weight:850;line-height:1.1;font-variant-numeric:tabular-nums}
+.block-utility-count-grid span{display:block;margin-top:6px;color:#9eb3d2;font-size:10px}
+.block-utility-qr{display:flex;justify-content:center;align-items:center;min-height:12px;margin-top:13px}
+.block-utility-qr img,.block-utility-qr canvas{max-width:100%;height:auto!important;padding:9px;border-radius:12px;background:#fff}
+.block-utility-text-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.block-utility-text-stats span{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #2e425f;border-radius:11px;background:#111f33;color:#9fb1ce;font-size:11px}
+.block-utility-text-stats strong{color:#f2f6ff;font-variant-numeric:tabular-nums}
+@media(max-width:390px){.block-utility-count-grid{gap:5px}.block-utility-count-grid>div{padding:11px 3px}.block-utility-count-grid strong{font-size:22px}}
+</style>
 <style id="block-mini-apps-style">
 #blockPortalDetail{width:min(900px,100%);max-height:calc(100dvh - 36px);overflow:auto}
 .block-app-shell{margin-top:18px}
@@ -3415,7 +3429,7 @@ authMode();boot();
  <div class="block-portal-wrap" id="blockPortalHome">
   <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark">B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
   <section class="block-portal-hero"><div class="block-portal-eyebrow">ТВОЯ ЦИФРОВАЯ ЭКОСИСТЕМА</div><h1>Всё нужное.<br>В одном BLOCK.</h1><p>Общайся, делись моментами, находи интересное и открывай новые сервисы. Выбери приложение, с которого хочешь начать.</p></section>
-  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>7 сервисов BLOCK</span></div>
+  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>8 сервисов BLOCK</span></div>
   <div class="block-portal-grid">
    <button class="block-portal-card" type="button" data-block-app="messenger"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">💬</div><h3>BLOCK MESSENGER</h3><p>Личные сообщения и общение с друзьями.</p></button>
    <button class="block-portal-card" type="button" data-block-app="live"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✦</div><h3>BLOCK LIVE</h3><p>Социальная лента, публикации и фотографии.</p></button>
@@ -3423,6 +3437,7 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Автономный помощник: диалог, базовые знания и история без внешних API.</p></button>
    <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>
   </div>
   
   <section class="block-projects-section" aria-label="Проекты BLOCK">
@@ -3455,11 +3470,12 @@ authMode();boot();
   ai:{icon:'🧠',title:'BLOCK AI',status:'ЛОКАЛЬНЫЙ ПОМОЩНИК · БЕЗ API'},
   cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'ЛИЧНОЕ ХРАНИЛИЩЕ ЭТОГО БРАУЗЕРА'},
   arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'МИНИ-ИГРЫ И РЕКОРДЫ'},
+  utilities:{icon:'⏳',title:'BLOCK UTILITIES',status:'ПОЛЕЗНЫЕ ИНСТРУМЕНТЫ'},
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'}
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='none'}
- function showHome(){if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';window.scrollTo({top:0,behavior:'auto'})}
+ function showHome(){if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';window.scrollTo({top:0,behavior:'auto'})}
  function detailBase(key,body){
   const a=apps[key];home.style.display='none';detail.style.display='block';
   document.getElementById('blockPortalDetailIcon').textContent=a.icon;
@@ -3469,6 +3485,75 @@ authMode();boot();
   let old=detail.querySelector('.block-app-shell');if(old)old.remove();
   const wrap=document.createElement('div');wrap.className='block-app-shell';wrap.innerHTML=body;detail.appendChild(wrap);
   return wrap;
+ }
+ function openUtilities(){
+  const w=detailBase('utilities',`
+   <div class="block-app-panel block-utility-countdown">
+    <div class="block-utility-eyebrow">ВАЖНОЕ СОБЫТИЕ · LIVE COUNTDOWN</div>
+    <h3 style="margin:5px 0 7px;font-size:21px">⏳ Обратный отсчёт</h3>
+    <p class="block-app-muted">Выбери дату и время — BLOCK будет каждую секунду показывать, сколько осталось.</p>
+    <label class="block-utility-label" for="blockUtilityEventName">Название события</label>
+    <input class="block-app-input" id="blockUtilityEventName" maxlength="60" placeholder="Например, Новый год">
+    <label class="block-utility-label" for="blockUtilityDate">Дата и время события</label>
+    <input class="block-app-input" id="blockUtilityDate" type="datetime-local">
+    <div class="block-utility-count-grid" aria-live="polite">
+     <div><strong id="blockUtilityDays">—</strong><span>дней</span></div>
+     <div><strong id="blockUtilityHours">—</strong><span>часов</span></div>
+     <div><strong id="blockUtilityMinutes">—</strong><span>минут</span></div>
+     <div><strong id="blockUtilitySeconds">—</strong><span>секунд</span></div>
+    </div>
+    <div class="block-app-muted" id="blockUtilityCountdownStatus" style="text-align:center;margin-top:12px">Выбери событие, чтобы запустить отсчёт.</div>
+    <div class="block-app-row"><button class="block-app-btn primary" id="blockUtilitySave">Запустить отсчёт</button><button class="block-app-btn" id="blockUtilityNewYear">До Нового года 🎄</button></div>
+   </div>
+   <div class="block-app-panel" style="margin-top:13px">
+    <h3 style="margin:0 0 6px">▦ Генератор QR-кодов</h3>
+    <p class="block-app-muted">Создай QR-код для ссылки, текста или названия сервера.</p>
+    <input class="block-app-input" id="blockUtilityQrInput" placeholder="Вставь ссылку или текст">
+    <div class="block-app-row"><button class="block-app-btn primary" id="blockUtilityQrMake">Создать QR-код</button></div>
+    <div id="blockUtilityQrOutput" class="block-utility-qr" aria-live="polite"></div>
+   </div>
+   <div class="block-app-panel" style="margin-top:13px">
+    <h3 style="margin:0 0 6px">✍️ Счётчик текста</h3>
+    <p class="block-app-muted">Количество символов, слов и строк — удобно для описаний и сообщений.</p>
+    <textarea class="block-app-textarea" id="blockUtilityText" placeholder="Вставь или напиши текст…"></textarea>
+    <div class="block-utility-text-stats"><span>Символов <strong id="blockUtilityChars">0</strong></span><span>Без пробелов <strong id="blockUtilityCharsNoSpace">0</strong></span><span>Слов <strong id="blockUtilityWords">0</strong></span><span>Строк <strong id="blockUtilityLines">0</strong></span></div>
+   </div>`);
+  const $=id=>w.querySelector('#'+id);
+  const name=$('blockUtilityEventName'),date=$('blockUtilityDate'),status=$('blockUtilityCountdownStatus');
+  let target=0,timer=null;
+  const pad=n=>String(n).padStart(2,'0');
+  const localValue=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,16)};
+  const render=()=>{
+   if(!target){['Days','Hours','Minutes','Seconds'].forEach(k=>$( 'blockUtility'+k).textContent='—');return}
+   const diff=target-Date.now();
+   if(diff<=0){['Days','Hours','Minutes','Seconds'].forEach(k=>$('blockUtility'+k).textContent='00');status.textContent='🎉 '+(name.value.trim()||'Событие')+' уже наступило!';clearInterval(timer);timer=null;return}
+   let sec=Math.floor(diff/1000),days=Math.floor(sec/86400);sec%=86400;
+   const hours=Math.floor(sec/3600);sec%=3600;const minutes=Math.floor(sec/60);sec%=60;
+   $('blockUtilityDays').textContent=String(days);
+   $('blockUtilityHours').textContent=pad(hours);
+   $('blockUtilityMinutes').textContent=pad(minutes);
+   $('blockUtilitySeconds').textContent=pad(sec);
+   status.textContent='Осталось до события: '+(name.value.trim()||'без названия');
+  };
+  const start=(ms)=>{
+   target=ms;clearInterval(timer);timer=null;
+   if(!Number.isFinite(target)||target<=Date.now()){target=0;status.textContent='Выбери дату и время в будущем.';render();return}
+   try{localStorage.setItem('block_utilities_event_v1',JSON.stringify({name:name.value,date:date.value}))}catch{}
+   render();timer=setInterval(render,1000);
+  };
+  try{const saved=JSON.parse(localStorage.getItem('block_utilities_event_v1')||'null');if(saved){name.value=saved.name||'';date.value=saved.date||'';if(date.value)start(new Date(date.value).getTime())}}catch{}
+  $('blockUtilitySave').onclick=()=>{if(!date.value){status.textContent='Сначала выбери дату и время.';return}start(new Date(date.value).getTime())};
+  $('blockUtilityNewYear').onclick=()=>{const now=new Date(),year=now.getFullYear()+(now.getMonth()===11&&now.getDate()===31&&now.getHours()>=0?1:1);name.value='Новый год '+year;const d=new Date(year,0,1,0,0,0,0);date.value=localValue(d);start(d.getTime())};
+  $('blockUtilityQrMake').onclick=()=>{
+   const value=$('blockUtilityQrInput').value.trim(),out=$('blockUtilityQrOutput');out.innerHTML='';
+   if(!value){out.textContent='Сначала введи текст или ссылку.';return}
+   if(typeof QRCode==='undefined'){out.textContent='Генератор QR-кодов сейчас недоступен. Проверь подключение к интернету.';return}
+   new QRCode(out,{text:value,width:190,height:190,colorDark:'#10203a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  };
+  const textInput=$('blockUtilityText');
+  const updateText=()=>{const v=textInput.value;$('blockUtilityChars').textContent=v.length;$('blockUtilityCharsNoSpace').textContent=v.replace(/\s/g,'').length;$('blockUtilityWords').textContent=(v.trim().match(/\S+/g)||[]).length;$('blockUtilityLines').textContent=v? v.split(/\r\n|\r|\n/).length:0};
+  textInput.addEventListener('input',updateText);updateText();
+  window.__blockUtilitiesStop=()=>{clearInterval(timer);timer=null};
  }
  function openAI(){
   const w=detailBase('ai',`
@@ -3675,8 +3760,9 @@ authMode();boot();
  }
  function openApp(key){
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
+  if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=detail.querySelector('[data-block-home]');if(back){back.innerHTML='← <span>Назад</span>';back.setAttribute('aria-label','Назад в BLOCK')}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
-  if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}
+  if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='utilities'){openUtilities();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
@@ -3705,7 +3791,7 @@ authMode();boot();
   if(window.blockDirectDispose)Promise.resolve(window.blockDirectDispose()).finally(showHome);
   else showHome();
  });
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&portal.style.display!=='none'&&detail.style.display==='block'){home.style.display='block';detail.style.display='none'}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&portal.style.display!=='none'&&detail.style.display==='block'){if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}home.style.display='block';detail.style.display='none'}});
  hideApps();portal.style.display='grid';
 })();
 </script>
