@@ -3569,7 +3569,7 @@ authMode();boot();
   const playlistKey='block_music_playlists_v1_'+playlistOwner;
   let playlists=[];try{playlists=JSON.parse(localStorage.getItem(playlistKey)||'[]');if(!Array.isArray(playlists))playlists=[]}catch{playlists=[]}
   let activePlaylistId=null;
-  const savePlaylists=()=>localStorage.setItem(playlistKey,JSON.stringify(playlists));
+
 
   function ensurePlaylistStyles(){
    if(app.querySelector('#bmPlaylistCss'))return;
