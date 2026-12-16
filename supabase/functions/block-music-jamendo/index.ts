@@ -83,14 +83,14 @@ Deno.serve(async (req: Request) => {
       const cached = searchCache.get(cacheKey);
       if (cached && Date.now() - cached.time < 90000) return reply({ ok: true, tracks: cached.tracks, cached: true, clientIdMode: Deno.env.get("JAMENDO_CLIENT_ID") ? "configured" : "temporary-test" });
       const results = await jamendoTracks({ search: query, limit: String(limit) });
-      const tracks = results.map(normalizeTrack).filter((track: any) => /^\\d{1,20}$/.test(track.id));
+      const tracks = results.map(normalizeTrack).filter((track: any) => /^\d{1,20}$/.test(track.id));
       searchCache.set(cacheKey, { time: Date.now(), tracks });
       if (searchCache.size > 100) { const firstKey = searchCache.keys().next().value; if (firstKey) searchCache.delete(firstKey); }
       return reply({ ok: true, tracks, total: tracks.length, clientIdMode: Deno.env.get("JAMENDO_CLIENT_ID") ? "configured" : "temporary-test" });
     }
     if (action === "stream") {
       const trackId = String(payload?.trackId || "").trim();
-      if (!/^\\d{1,20}$/.test(trackId)) return reply({ error: "Некорректный номер композиции." }, 400);
+      if (!/^\d{1,20}$/.test(trackId)) return reply({ error: "Некорректный номер композиции." }, 400);
       const results = await jamendoTracks({ id: trackId, limit: "1" });
       const streamUrl = safeHttps(results[0]?.audio);
       if (!streamUrl) return reply({ error: "Jamendo не предоставил аудиопоток для этой композиции." }, 403);
