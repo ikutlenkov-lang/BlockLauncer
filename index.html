@@ -3495,7 +3495,7 @@ authMode();boot();
 @media(prefers-reduced-motion:reduce){.block-anim-page *,.block-anim-page *:before,.block-anim-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style><div id="blockEcosystemHome" role="main" aria-label="Главное меню экосистемы BLOCK">
  <div class="block-portal-wrap" id="blockPortalHome">
-  <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark">B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
+  <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark"><span class="block-winter-hat" aria-hidden="true">🎅</span>B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
   <section class="block-portal-hero"><div class="block-portal-eyebrow">ТВОЯ ЦИФРОВАЯ ЭКОСИСТЕМА</div><h1>Всё нужное.<br>В одном BLOCK.</h1><p>Общайся, делись моментами, находи интересное и открывай новые сервисы. Выбери приложение, с которого хочешь начать.</p></section>
   <div class="block-portal-section-title"><h2>Твои приложения</h2><span>9 сервисов BLOCK</span></div>
   <div class="block-portal-grid">
@@ -5402,6 +5402,33 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 #blockEcosystemHome.block-winter .block-portal-section-title span{color:#b9d9f2}
 #blockEcosystemHome.block-winter .block-portal-card .block-portal-icon{
  filter:drop-shadow(0 4px 9px #9bdcff35);
+}
+#blockEcosystemHome.block-winter .block-portal-card{
+ position:relative;overflow:hidden;
+ border-top-color:#f1fbff!important;
+ background-image:
+  radial-gradient(ellipse at 12% 0%,#f5fcff 0 2px,transparent 3px),
+  radial-gradient(ellipse at 78% 0%,#e7f7ff 0 1.5px,transparent 2.5px),
+  linear-gradient(180deg,#eaf8ff 0,#d8efff 4px,transparent 11px),
+  linear-gradient(145deg,#1d3854ee,#12283feF)!important;
+ background-size:52px 16px,73px 18px,100% 13px,100% 100%!important;
+ background-repeat:repeat-x,repeat-x,no-repeat,no-repeat!important;
+}
+#blockEcosystemHome.block-winter .block-portal-card .block-portal-icon{
+ position:relative;
+ filter:drop-shadow(0 4px 9px #9bdcff35);
+}
+#blockEcosystemHome.block-winter .block-portal-card .block-portal-icon:before{
+ content:"";position:absolute;left:8%;right:8%;top:-3px;height:5px;
+ border-radius:8px 8px 3px 3px;
+ background:linear-gradient(180deg,#fff 0%,#d9f1ff 100%);
+ box-shadow:0 1px 3px #9bdcff88;pointer-events:none;
+}
+#blockEcosystemHome.block-winter .block-portal-mark .block-winter-hat{
+ position:absolute;z-index:3;top:-10px;right:-8px;
+ display:block;font-size:19px;line-height:1;
+ transform:rotate(19deg);filter:drop-shadow(0 2px 2px #07142688);
+ pointer-events:none;
 }
 @media(prefers-reduced-motion:reduce){#blockEcosystemHome.block-winter:before{display:none}}
 </style>
