@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
     if (action === "search") {
       const query = String(payload?.query || "").trim().slice(0, 100);
       if (query.length < 2) return reply({ error: "Введи название песни или исполнителя." }, 400);
-      const limit = Math.max(1, Math.min(30, Number(payload?.limit) || 24));
+      const limit = Math.max(1, Math.min(100, Number(payload?.limit) || 100));
       const cacheKey = query.toLocaleLowerCase() + "|" + limit;
       const cached = searchCache.get(cacheKey);
       if (cached && Date.now() - cached.time < 90000) return reply({ ok: true, tracks: cached.tracks, cached: true, clientIdMode: "configured" });
