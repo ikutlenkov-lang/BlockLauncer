@@ -3651,7 +3651,7 @@ authMode();boot();
    const id=++requestId;
    $('bmHeading').textContent='Результаты поиска';
    $('bmSectionTitle').textContent='Найденные композиции';
-   setStatus('Ищем «'+value+'» в каталоге Jamendoа…');
+   setStatus('Ищем «'+value+'» в каталоге Jamendo…');
    showTracks([],'Ищем музыку…');
    try{
     const data=await jamendoRequest({action:'search',query:value,limit:30});
@@ -3718,13 +3718,13 @@ authMode();boot();
    }else{
     $('bmHeading').textContent='Найди свою музыку';$('bmSectionTitle').textContent='Поиск по музыке';
     showTracks([],'Введи название песни или исполнителя в поле поиска выше.');
-    setStatus('Поиск по каталогу Jamendoа. Результаты появятся прямо здесь.');
+    setStatus('Поиск по каталогу Jamendo. Результаты появятся прямо здесь.');
    }
   }
   app.querySelectorAll('[data-bm-tab]').forEach(button=>button.addEventListener('click',()=>openTab(button.dataset.bmTab)));
   $('bmSearchButton').addEventListener('click',searchTracks);
   query.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchTracks()}});
-  $('bmSearchClear').addEventListener('click',()=>{query.value='';query.focus();requestId++;queue=[];showTracks([],'Введи название песни или исполнителя в поле поиска выше.');setStatus('Поиск по каталогу Jamendoа.')});
+  $('bmSearchClear').addEventListener('click',()=>{query.value='';query.focus();requestId++;queue=[];showTracks([],'Введи название песни или исполнителя в поле поиска выше.');setStatus('Поиск по каталогу Jamendo.')});
   $('bmHomeButton').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showHome()});
   $('bmMiniOpen').addEventListener('click',()=>player.classList.remove('hidden'));
   $('bmPlayerClose').addEventListener('click',()=>player.classList.add('hidden'));
