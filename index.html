@@ -3558,24 +3558,82 @@ authMode();boot();
   window.__blockUtilitiesStop=()=>{clearInterval(timer);timer=null};
  }
  function openMusic(){
-  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><div class="block-music-hero"><div><div class="block-music-kicker">OPEN MUSIC CATALOG</div><h3>Твоя музыка.<br><span>В одном месте.</span></h3><p>Ищи независимых исполнителей, открывай новые треки и собирай своё избранное.</p></div><div class="block-music-orb">♫</div></div><div class="block-music-tabs" role="tablist" aria-label="Разделы BLOCK MUSIC"><button type="button" class="active" data-music-tab="home">⌂ <span>Главная</span></button><button type="button" data-music-tab="liked">♡ <span>Мне нравится</span></button><button type="button" data-music-tab="search">⌕ <span>Поиск</span></button></div><section class="block-music-search hidden" id="blockMusicSearch"><input id="blockMusicQuery" type="search" maxlength="100" placeholder="Название песни или исполнитель…" autocomplete="off"><button type="button" id="blockMusicSearchButton">Найти</button></section><div class="block-music-status" id="blockMusicStatus" aria-live="polite">Подключаем музыкальный каталог…</div><div class="block-music-list" id="blockMusicList"></div><div class="block-music-player"><div class="block-music-now"><img id="blockMusicCover" alt="Обложка трека" src=""/><div><strong id="blockMusicTitle">Выбери композицию</strong><span id="blockMusicArtist">BLOCK MUSIC</span></div></div><audio id="blockMusicAudio" controls preload="none"></audio></div><div class="block-music-footnote">Каталог Audius: музыка, опубликованная исполнителями. Наличие конкретной песни зависит от каталога и прав автора.</div></div>');
-  const app=w.querySelector('#blockMusicApp'),list=app.querySelector('#blockMusicList'),status=app.querySelector('#blockMusicStatus'),audio=app.querySelector('#blockMusicAudio'),query=app.querySelector('#blockMusicQuery'),searchPanel=app.querySelector('#blockMusicSearch');
-  const API='https://api.audius.co/v1',APP_NAME='BLOCK_MUSIC';
-  const favKey='block_music_favorites_v1';let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favKey)||'[]');if(!Array.isArray(favorites))favorites=[]}catch{favorites=[]}
-  let currentTab='home',requestId=0,currentTrack=null;
-  const coverOf=t=>t?.artwork?.['480x480']||t?.artwork?.['150x150']||t?.user?.profile_picture?.['150x150']||'';
+  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC</div><h2 id="bmHeading">Для тебя</h2></div><div class="bm-brand">♫</div></header><main class="bm-content" id="bmContent"><section class="bm-search hidden" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="100" placeholder="Трек, исполнитель или альбом" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Найти музыку</button></section><div class="bm-section-head"><div><span class="bm-eyebrow" id="bmEyebrow">ПОДБОРКА ДНЯ</span><h3 id="bmSectionTitle">Популярное сейчас</h3></div><span class="bm-live-dot"></span></div><div class="bm-status" id="bmStatus" aria-live="polite">Загружаем музыку…</div><div class="bm-list" id="bmList"></div></main><div class="bm-mini hidden" id="bmMini"><button type="button" class="bm-mini-open" id="bmMiniOpen"><img id="bmMiniCover" alt=""><span><strong id="bmMiniTitle">Выбери трек</strong><small id="bmMiniArtist">BLOCK MUSIC</small></span></button><button type="button" class="bm-mini-control" id="bmMiniPlay" aria-label="Воспроизвести">▶</button><div class="bm-mini-progress"><i id="bmMiniProgress"></i></div></div><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="home"><span>⌂</span><small>Главная</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Мне нравится</small></button><button type="button" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button></nav><section class="bm-player hidden" id="bmPlayer" aria-label="Полноэкранный плеер"><div class="bm-player-head"><button type="button" id="bmPlayerClose" aria-label="Свернуть плеер">⌄</button><div><small>СЕЙЧАС ИГРАЕТ</small><strong>BLOCK MUSIC</strong></div><button type="button" id="bmPlayerMore" aria-label="Добавить в избранное">♡</button></div><div class="bm-player-art-wrap"><img id="bmPlayerCover" alt="Обложка композиции"><div class="bm-art-glow"></div></div><div class="bm-player-meta"><div><strong id="bmPlayerTitle">Выбери композицию</strong><span id="bmPlayerArtist">BLOCK MUSIC</span></div><button type="button" id="bmPlayerLike" aria-label="Мне нравится">♡</button></div><div class="bm-seek-wrap"><input id="bmSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка композиции"><div class="bm-times"><span id="bmElapsed">0:00</span><span id="bmRemaining">−0:00</span></div></div><div class="bm-controls"><button type="button" id="bmPrev" aria-label="Предыдущий трек">⏮</button><button type="button" id="bmStop" aria-label="Остановить">■</button><button type="button" class="bm-main-play" id="bmPlay" aria-label="Воспроизвести">▶</button><button type="button" id="bmNext" aria-label="Следующий трек">⏭</button></div><div class="bm-player-bottom"><span>♫</span><span id="bmPlayerHint">Музыка из открытого каталога Audius</span><span>♪</span></div></section><audio id="bmAudio" preload="none"></audio></div>');
+  const app=w.querySelector('#blockMusicApp'),list=app.querySelector('#bmList'),status=app.querySelector('#bmStatus'),audio=app.querySelector('#bmAudio'),query=app.querySelector('#bmQuery'),searchPanel=app.querySelector('#bmSearch'),player=app.querySelector('#bmPlayer');
+  const API='https://api.audius.co/v1',APP_NAME='BLOCK_MUSIC',favKey='block_music_favorites_v1';
+  let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favKey)||'[]');if(!Array.isArray(favorites))favorites=[]}catch{}
+  let currentTab='home',requestId=0,currentTrack=null,queue=[],queueIndex=-1,isSeeking=false;
+  const $=id=>app.querySelector('#'+id);
+  const coverOf=t=>t?.artwork?.['1000x1000']||t?.artwork?.['480x480']||t?.artwork?.['150x150']||t?.user?.profile_picture?.['480x480']||t?.user?.profile_picture?.['150x150']||'';
   const durationOf=n=>{n=Math.max(0,Number(n)||0);return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};
   const saveFav=()=>{try{localStorage.setItem(favKey,JSON.stringify(favorites))}catch{}};
-  const isFav=t=>favorites.some(x=>String(x.id)===String(t.id));
+  const isFav=t=>favorites.some(x=>String(x.id)===String(t?.id));
   function setStatus(v){status.textContent=v;status.classList.toggle('hidden',!v)}
-  function trackRow(t){const row=document.createElement('article');row.className='block-music-track';const img=document.createElement('img');img.className='block-music-track-cover';img.alt='';img.loading='lazy';img.src=coverOf(t)||'';const info=document.createElement('button');info.type='button';info.className='block-music-track-info';const title=document.createElement('strong');title.textContent=t.title||'Без названия';const artist=document.createElement('span');artist.textContent=t.user?.name||'Неизвестный исполнитель';const meta=document.createElement('small');meta.textContent=durationOf(t.duration);info.append(title,artist,meta);info.addEventListener('click',()=>playTrack(t));const fav=document.createElement('button');fav.type='button';fav.className='block-music-fav'+(isFav(t)?' liked':'');fav.textContent=isFav(t)?'♥':'♡';fav.setAttribute('aria-label',isFav(t)?'Убрать из избранного':'Добавить в избранное');fav.addEventListener('click',()=>{if(isFav(t))favorites=favorites.filter(x=>String(x.id)!==String(t.id));else favorites.unshift({id:t.id,title:t.title||'Без названия',artist:t.user?.name||'Неизвестный исполнитель',artwork:coverOf(t),duration:t.duration});saveFav();fav.classList.toggle('liked',isFav(t));fav.textContent=isFav(t)?'♥':'♡';fav.setAttribute('aria-label',isFav(t)?'Убрать из избранного':'Добавить в избранное');if(currentTab==='liked')loadFavorites()});const play=document.createElement('button');play.type='button';play.className='block-music-play';play.textContent='▶';play.setAttribute('aria-label','Слушать');play.addEventListener('click',()=>playTrack(t));row.append(img,info,fav,play);return row}
-  function showTracks(items,emptyText){list.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='block-music-empty';empty.textContent=emptyText;list.append(empty);return}items.forEach(t=>list.append(trackRow(t)))}
-  async function api(path){const r=await fetch(API+path+(path.includes('?')?'&':'?')+'app_name='+encodeURIComponent(APP_NAME),{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Музыкальный каталог ответил: '+r.status);const j=await r.json();if(j?.status==='error')throw new Error(j?.message||'Ошибка Audius');return j.data||[]}
-  async function loadHome(){const id=++requestId;setStatus('Загружаем популярные композиции…');try{const data=await api('/tracks/trending?limit=24');if(id!==requestId)return;showTracks(data,'Пока каталог не вернул композиции. Попробуй обновить страницу.');setStatus(data.length?'Популярное в Audius':'В каталоге пока нет треков.')}catch(e){if(id===requestId){showTracks([],'Не удалось загрузить музыку. Проверь подключение и попробуй ещё раз.');setStatus(e.message)}}}
-  function loadFavorites(){requestId++;setStatus('Твоё избранное хранится на этом устройстве.');showTracks(favorites.map(x=>({id:x.id,title:x.title,duration:x.duration,artwork:x.artwork?{'480x480':x.artwork}:null,user:{name:x.artist}})),'Здесь пока пусто. Нажми ♡ рядом с понравившимся треком.')}
-  async function searchTracks(){const q=query.value.trim();if(!q){setStatus('Введи название песни или исполнителя.');query.focus();return}const id=++requestId;setStatus('Ищем «'+q+'»…');list.replaceChildren();try{const data=await api('/tracks/search?query='+encodeURIComponent(q)+'&limit=30');if(id!==requestId)return;showTracks(data,'Ничего не найдено. Попробуй другое название или имя исполнителя.');setStatus('Результаты поиска: '+data.length)}catch(e){if(id===requestId){showTracks([],'Поиск сейчас недоступен. Попробуй ещё раз чуть позже.');setStatus(e.message)}}}
-  async function playTrack(t){currentTrack=t;app.querySelector('#blockMusicTitle').textContent=t.title||'Без названия';app.querySelector('#blockMusicArtist').textContent=t.user?.name||'Неизвестный исполнитель';app.querySelector('#blockMusicCover').src=coverOf(t)||'';setStatus('Подключаем воспроизведение…');try{audio.pause();audio.src=API+'/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+encodeURIComponent(APP_NAME);await audio.play();setStatus('Сейчас играет: '+(t.title||'трек'))}catch(e){setStatus('Не удалось запустить этот трек. Возможно, он недоступен для воспроизведения. Попробуй другой.');console.warn('[BLOCK MUSIC playback]',e)}}
-  app.querySelectorAll('[data-music-tab]').forEach(b=>b.addEventListener('click',()=>{currentTab=b.dataset.musicTab;app.querySelectorAll('[data-music-tab]').forEach(x=>x.classList.toggle('active',x===b));searchPanel.classList.toggle('hidden',currentTab!=='search');if(currentTab==='home')loadHome();else if(currentTab==='liked')loadFavorites();else{setStatus('Введи название песни или исполнителя.');query.focus({preventScroll:true})}}));app.querySelector('#blockMusicSearchButton').addEventListener('click',searchTracks);query.addEventListener('keydown',e=>{if(e.key==='Enter')searchTracks()});audio.addEventListener('error',()=>{if(currentTrack)setStatus('Поток не загрузился. Попробуй другой трек или повтори позже.')});window.__blockMusicStop=()=>{audio.pause();audio.removeAttribute('src');audio.load()};loadHome();
+  function setImage(img,url,trackId){img.dataset.trackId=String(trackId||'');img.classList.remove('loaded');img.onerror=()=>{img.onerror=null;img.removeAttribute('src');img.classList.add('no-art')};img.onload=()=>img.classList.add('loaded');img.classList.remove('no-art');img.removeAttribute('src');if(url){requestAnimationFrame(()=>{if(img.isConnected&&img.dataset.trackId===String(trackId||''))img.src=url})}else img.classList.add('no-art')}
+  function updateLikeButtons(){const liked=isFav(currentTrack);$('bmPlayerLike').textContent=liked?'♥':'♡';$('bmPlayerLike').classList.toggle('liked',liked);$('bmPlayerMore').textContent=liked?'♥':'♡'}
+  function updatePlayButtons(){const playing=!audio.paused&&!audio.ended;$('bmPlay').textContent=playing?'Ⅱ':'▶';$('bmMiniPlay').textContent=playing?'Ⅱ':'▶';$('bmPlay').setAttribute('aria-label',playing?'Пауза':'Воспроизвести')}
+  function updateCurrentUI(){
+    if(!currentTrack)return;
+    $('bmMini').classList.remove('hidden');
+    $('bmMiniTitle').textContent=currentTrack.title||'Без названия';$('bmMiniArtist').textContent=currentTrack.user?.name||'Неизвестный исполнитель';
+    $('bmPlayerTitle').textContent=currentTrack.title||'Без названия';$('bmPlayerArtist').textContent=currentTrack.user?.name||'Неизвестный исполнитель';
+    const url=coverOf(currentTrack);setImage($('bmMiniCover'),url,currentTrack.id);setImage($('bmPlayerCover'),url,currentTrack.id);updateLikeButtons();updatePlayButtons();
+  }
+  function toggleFavorite(){
+    if(!currentTrack)return;
+    if(isFav(currentTrack))favorites=favorites.filter(x=>String(x.id)!==String(currentTrack.id));
+    else favorites.unshift({id:currentTrack.id,title:currentTrack.title||'Без названия',artist:currentTrack.user?.name||'Неизвестный исполнитель',artwork:coverOf(currentTrack),duration:currentTrack.duration});
+    saveFav();updateLikeButtons();
+    if(currentTab==='liked')loadFavorites();
+  }
+  function trackRow(t){
+    const row=document.createElement('article');row.className='bm-track'+(String(currentTrack?.id)===String(t.id)?' playing':'');
+    const cover=document.createElement('img');cover.className='bm-track-cover';cover.alt='';cover.loading='lazy';const coverUrl=coverOf(t);if(coverUrl)cover.src=coverUrl;else cover.classList.add('no-art');
+    const info=document.createElement('button');info.type='button';info.className='bm-track-info';
+    const title=document.createElement('strong');title.textContent=t.title||'Без названия';const artist=document.createElement('span');artist.textContent=t.user?.name||t.artist||'Неизвестный исполнитель';const meta=document.createElement('small');meta.textContent=durationOf(t.duration);
+    info.append(title,artist,meta);info.addEventListener('click',()=>playTrack(t,true));
+    const fav=document.createElement('button');fav.type='button';fav.className='bm-track-like'+(isFav(t)?' liked':'');fav.textContent=isFav(t)?'♥':'♡';fav.setAttribute('aria-label','Добавить или убрать из избранного');fav.addEventListener('click',()=>{if(isFav(t))favorites=favorites.filter(x=>String(x.id)!==String(t.id));else favorites.unshift({id:t.id,title:t.title||'Без названия',artist:t.user?.name||'Неизвестный исполнитель',artwork:coverUrl,duration:t.duration});saveFav();fav.classList.toggle('liked',isFav(t));fav.textContent=isFav(t)?'♥':'♡';if(currentTab==='liked'&&!isFav(t))loadFavorites()});
+    const play=document.createElement('button');play.type='button';play.className='bm-track-play';play.textContent='▶';play.setAttribute('aria-label','Слушать');play.addEventListener('click',()=>playTrack(t,true));
+    row.append(cover,info,fav,play);return row;
+  }
+  function showTracks(items,emptyText){list.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='bm-empty';empty.textContent=emptyText;list.append(empty);return}items.forEach(t=>list.append(trackRow(t)))}
+  async function api(path){const r=await fetch(API+path+(path.includes('?')?'&':'?')+'app_name='+encodeURIComponent(APP_NAME),{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Каталог ответил: '+r.status);const j=await r.json();if(j?.status==='error')throw new Error(j?.message||'Ошибка Audius');return j.data||[]}
+  async function loadHome(){const id=++requestId;$('bmHeading').textContent='Для тебя';$('bmEyebrow').textContent='ПОДБОРКА ДНЯ';$('bmSectionTitle').textContent='Популярное сейчас';setStatus('Загружаем музыку…');try{const data=await api('/tracks/trending?limit=30');if(id!==requestId)return;queue=data;showTracks(data,'В каталоге пока нет композиций.');setStatus(data.length?'Популярное в Audius':'')}catch(e){if(id===requestId){showTracks([],'Не удалось загрузить каталог. Проверь подключение и попробуй ещё раз.');setStatus(e.message)}}}
+  function loadFavorites(){requestId++;$('bmHeading').textContent='Избранное';$('bmEyebrow').textContent='ТВОЯ КОЛЛЕКЦИЯ';$('bmSectionTitle').textContent='Мне нравится';queue=favorites.map(x=>({id:x.id,title:x.title,duration:x.duration,artwork:x.artwork?{'480x480':x.artwork}:null,user:{name:x.artist}}));showTracks(queue,'Здесь пока пусто. Нажми ♡ рядом с понравившимся треком.');setStatus(favorites.length?'Сохранено на этом устройстве':'')}
+  async function searchTracks(){const q=query.value.trim();if(!q){setStatus('Введи название трека или исполнителя.');query.focus();return}const id=++requestId;$('bmHeading').textContent='Поиск';$('bmEyebrow').textContent='ПОИСК ПО КАТАЛОГУ';$('bmSectionTitle').textContent='Результаты';setStatus('Ищем «'+q+'»…');list.replaceChildren();try{const data=await api('/tracks/search?query='+encodeURIComponent(q)+'&limit=30');if(id!==requestId)return;queue=data;showTracks(data,'Ничего не найдено. Попробуй другое название.');setStatus(data.length?'Найдено композиций: '+data.length:'')}catch(e){if(id===requestId){showTracks([],'Поиск временно недоступен. Попробуй ещё раз.');setStatus(e.message)}}}
+  async function playTrack(t,openPlayer){
+    const same=String(currentTrack?.id)===String(t.id);
+    currentTrack=t;queueIndex=queue.findIndex(x=>String(x.id)===String(t.id));if(queueIndex<0){queue=[t];queueIndex=0}
+    updateCurrentUI();if(openPlayer)player.classList.remove('hidden');
+    if(same&&audio.src){try{await audio.play();updatePlayButtons();return}catch{}}
+    setStatus('');audio.pause();audio.removeAttribute('src');audio.load();
+    audio.src=API+'/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+encodeURIComponent(APP_NAME);
+    try{await audio.play();updateCurrentUI();updatePlayButtons();}catch(e){updatePlayButtons();setStatus('Этот поток не удалось запустить. Попробуй другой трек.');console.warn('[BLOCK MUSIC]',e)}
+  }
+  async function nextTrack(direction){if(!queue.length)return;let next=queueIndex+direction;if(next<0)next=queue.length-1;if(next>=queue.length)next=0;await playTrack(queue[next],true)}
+  function openTab(tab){
+    currentTab=tab;app.querySelectorAll('[data-bm-tab]').forEach(b=>b.classList.toggle('active',b.dataset.bmTab===tab));
+    searchPanel.classList.toggle('hidden',tab!=='search');$('bmContent').scrollTop=0;
+    if(tab==='home')loadHome();else if(tab==='liked')loadFavorites();else{$('bmHeading').textContent='Поиск';$('bmEyebrow').textContent='НАЙДИ СВОЮ МУЗЫКУ';$('bmSectionTitle').textContent='Что будем слушать?';queue=[];showTracks([],'Введи название композиции или исполнителя в строку поиска.');setStatus('')}
+  }
+  app.querySelectorAll('[data-bm-tab]').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.bmTab)));
+  $('bmSearchButton').addEventListener('click',searchTracks);query.addEventListener('keydown',e=>{if(e.key==='Enter')searchTracks()});
+  $('bmSearchClear').addEventListener('click',()=>{query.value='';query.focus()});
+  $('bmMiniOpen').addEventListener('click',()=>player.classList.remove('hidden'));
+  $('bmPlayerClose').addEventListener('click',()=>player.classList.add('hidden'));
+  $('bmMiniPlay').addEventListener('click',async()=>{if(!currentTrack)return;try{if(audio.paused)await audio.play();else audio.pause()}catch{}updatePlayButtons()});
+  $('bmPlay').addEventListener('click',async()=>{if(!currentTrack)return;try{if(audio.paused)await audio.play();else audio.pause()}catch{}updatePlayButtons()});
+  $('bmStop').addEventListener('click',()=>{audio.pause();audio.currentTime=0;updatePlayButtons()});
+  $('bmPrev').addEventListener('click',()=>nextTrack(-1));$('bmNext').addEventListener('click',()=>nextTrack(1));
+  $('bmPlayerLike').addEventListener('click',toggleFavorite);$('bmPlayerMore').addEventListener('click',toggleFavorite);
+  $('bmSeek').addEventListener('input',()=>{isSeeking=true;const d=audio.duration||0;const t=d*(Number($('bmSeek').value)/1000);$('bmElapsed').textContent=durationOf(t);$('bmRemaining').textContent='−'+durationOf(Math.max(0,d-t))});
+  $('bmSeek').addEventListener('change',()=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*(Number($('bmSeek').value)/1000);isSeeking=false});
+  audio.addEventListener('timeupdate',()=>{const d=audio.duration||0,t=audio.currentTime||0;if(!isSeeking)$('bmSeek').value=d?Math.round(t/d*1000):0;$('bmElapsed').textContent=durationOf(t);$('bmRemaining').textContent='−'+durationOf(Math.max(0,d-t));$('bmMiniProgress').style.width=(d?Math.min(100,t/d*100):0)+'%'});
+  audio.addEventListener('play',updatePlayButtons);audio.addEventListener('pause',updatePlayButtons);audio.addEventListener('ended',()=>nextTrack(1));
+  audio.addEventListener('error',()=>{if(currentTrack)setStatus('Не удалось загрузить аудиопоток. Выбери другой трек или повтори позже.')});
+  player.addEventListener('click',e=>{if(e.target===player)player.classList.add('hidden')});
+  window.__blockMusicStop=()=>{audio.pause();audio.removeAttribute('src');audio.load();player.classList.add('hidden')};
+  openTab('home');
  }
  function openAI(){ 
   const w=detailBase('ai',`
@@ -4805,43 +4863,87 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 
 
 <style id="block-music-style">
-#blockPortalDetail:has(#blockMusicApp){width:min(980px,100%);padding:clamp(12px,2.4vw,24px)}
-#blockMusicApp{width:100%;min-width:0;color:#f4f7ff}
-#blockMusicApp .block-music-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;overflow:hidden;padding:clamp(20px,4vw,34px);border:1px solid #38577f;border-radius:23px;background:radial-gradient(circle at 85% 20%,#568de94c,transparent 35%),linear-gradient(130deg,#1d3556,#101a2d 68%,#111b2b)}
-#blockMusicApp .block-music-kicker{font-size:10px;font-weight:850;letter-spacing:1.8px;color:#a8caff}
-#blockMusicApp .block-music-hero h3{margin:10px 0 8px;font-size:clamp(25px,5vw,39px);line-height:1.04;letter-spacing:-1.3px}
-#blockMusicApp .block-music-hero h3 span{color:#8ab9ff}
-#blockMusicApp .block-music-hero p{max-width:470px;margin:0;color:#aebed5;font-size:12px;line-height:1.6}
-#blockMusicApp .block-music-orb{width:clamp(76px,15vw,126px);height:clamp(76px,15vw,126px);flex:none;display:grid;place-items:center;border:1px solid #c5dcff6b;border-radius:50%;background:radial-gradient(circle at 32% 25%,#c2e0ff,#679cf2 36%,#2d5da9 72%,#142c51);box-shadow:0 0 55px #4e8ce86b,inset 0 2px 15px #ffffff77;color:#102448;font-size:clamp(38px,7vw,65px);font-weight:900}
-#blockMusicApp .block-music-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0;padding:6px;border:1px solid #293d5a;border-radius:17px;background:#0b1423}
-#blockMusicApp .block-music-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:12px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:#9eafca;font-size:13px;font-weight:750}
-#blockMusicApp .block-music-tabs button.active{border-color:#5b8edc66;background:linear-gradient(140deg,#397bd2,#2856a0);color:white;box-shadow:0 5px 16px #2462b633}
-#blockMusicApp .block-music-search{display:flex;gap:8px;margin:0 0 13px}
-#blockMusicApp .block-music-search input{flex:1;min-width:0;width:100%;padding:13px 14px;border:1px solid #304564;border-radius:13px;background:#0a1424;color:white;font-size:16px}
-#blockMusicApp .block-music-search button{padding:0 18px;border:0;border-radius:13px;background:linear-gradient(135deg,#83baff,#3978e8);color:#071323;font-size:12px;font-weight:850}
-#blockMusicApp .block-music-status{padding:8px 2px;color:#91a7c7;font-size:11px}
-#blockMusicApp .block-music-list{display:grid;gap:7px;min-width:0}
-#blockMusicApp .block-music-track{display:flex;align-items:center;gap:11px;min-width:0;padding:9px;border:1px solid #263a57;border-radius:15px;background:linear-gradient(120deg,#17263b,#101a2b);transition:border-color .18s,transform .18s}
-#blockMusicApp .block-music-track:active{transform:scale(.995)}
-#blockMusicApp .block-music-track-cover{width:54px;height:54px;flex:none;border-radius:10px;object-fit:cover;background:#243550}
-#blockMusicApp .block-music-track-info{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;padding:2px 0;border:0;background:transparent;text-align:left}
-#blockMusicApp .block-music-track-info strong{max-width:100%;overflow:hidden;color:#f2f6ff;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
-#blockMusicApp .block-music-track-info span{max-width:100%;overflow:hidden;color:#a4b5cf;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
-#blockMusicApp .block-music-track-info small{color:#7186a5;font-size:10px}
-#blockMusicApp .block-music-fav,#blockMusicApp .block-music-play{width:36px;height:36px;flex:none;border:1px solid #344a68;border-radius:50%;background:#1c2d45;color:#d9e8ff;font-size:20px}
-#blockMusicApp .block-music-fav.liked{color:#ff8fa9;border-color:#a34e70;background:#462338}
-#blockMusicApp .block-music-play{font-size:13px;background:#2c5eaa;border-color:#5289d7}
-#blockMusicApp .block-music-empty{padding:25px 15px;border:1px dashed #344967;border-radius:15px;color:#8fa3c0;text-align:center;font-size:12px;line-height:1.5}
-#blockMusicApp .block-music-player{position:sticky;bottom:8px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:15px;padding:12px;border:1px solid #45638b;border-radius:17px;background:#101d30f2;box-shadow:0 12px 30px #0005;backdrop-filter:blur(16px)}
-#blockMusicApp .block-music-now{display:flex;align-items:center;gap:10px;min-width:0}
-#blockMusicApp .block-music-now img{width:42px;height:42px;flex:none;border-radius:9px;background:#263a56;object-fit:cover}
-#blockMusicApp .block-music-now div{display:flex;min-width:0;flex-direction:column;gap:3px}
-#blockMusicApp .block-music-now strong{overflow:hidden;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
-#blockMusicApp .block-music-now span{color:#94a9c7;font-size:10px}
-#blockMusicApp .block-music-player audio{display:block;width:100%;height:38px}
-#blockMusicApp .block-music-footnote{margin-top:11px;color:#7185a3;font-size:10px;line-height:1.5}
-@media(max-width:600px){#blockPortalDetail:has(#blockMusicApp){width:calc(100vw - 12px);max-width:calc(100vw - 12px);padding:10px 8px}#blockMusicApp .block-music-hero{padding:18px 15px;border-radius:18px}#blockMusicApp .block-music-hero p{max-width:250px;font-size:11px}#blockMusicApp .block-music-tabs{gap:4px;padding:4px}#blockMusicApp .block-music-tabs button{gap:5px;padding:11px 3px;font-size:11px}#blockMusicApp .block-music-track{gap:8px;padding:7px}#blockMusicApp .block-music-track-cover{width:46px;height:46px}#blockMusicApp .block-music-fav,#blockMusicApp .block-music-play{width:32px;height:32px}#blockMusicApp .block-music-search button{padding:0 12px}}
-@media(prefers-reduced-motion:reduce){#blockMusicApp *{transition:none!important}}
+#blockPortalDetail:has(#blockMusicApp){width:min(980px,100%);max-width:100%;padding:0!important;overflow:hidden!important}
+#blockMusicApp{--bm-bg:#080d17;--bm-panel:#111b2b;--bm-muted:#9baac0;position:relative;display:flex;flex-direction:column;width:100%;height:calc(100dvh - 125px);min-height:520px;max-height:1000px;overflow:hidden;border:1px solid #263750;border-radius:24px;background:radial-gradient(ellipse at 50% -15%,#29466c 0,transparent 48%),var(--bm-bg);color:#f5f7fb}
+#blockMusicApp *{box-sizing:border-box}
+#blockMusicApp button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#blockMusicApp .bm-top{display:flex;align-items:center;justify-content:space-between;flex:none;padding:22px 24px 12px}
+#blockMusicApp .bm-kicker,.bm-player-head small{color:#8eadd9;font-size:10px;font-weight:850;letter-spacing:1.8px}
+#blockMusicApp .bm-top h2{margin:5px 0 0;font-size:clamp(25px,4vw,34px);letter-spacing:-1px}
+#blockMusicApp .bm-brand{display:grid;width:43px;height:43px;place-items:center;border:1px solid #7099d355;border-radius:15px;background:linear-gradient(145deg,#4b80c8,#1b3458);box-shadow:0 6px 24px #3573c333;color:#fff;font-size:25px}
+#blockMusicApp .bm-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 24px 24px;scrollbar-width:thin;scrollbar-color:#405779 transparent}
+#blockMusicApp .bm-section-head{display:flex;align-items:end;justify-content:space-between;margin:16px 0 12px}
+#blockMusicApp .bm-eyebrow{color:#8299b8;font-size:9px;font-weight:850;letter-spacing:1.5px}
+#blockMusicApp .bm-section-head h3{margin:5px 0 0;font-size:20px;letter-spacing:-.4px}
+#blockMusicApp .bm-live-dot{width:8px;height:8px;margin:0 4px 5px 0;border-radius:50%;background:#76d8a2;box-shadow:0 0 14px #76d8a2}
+#blockMusicApp .bm-status{margin:6px 0;color:#8296b4;font-size:11px}
+#blockMusicApp .bm-list{display:grid;gap:6px}
+#blockMusicApp .bm-track{display:flex;align-items:center;gap:12px;min-width:0;padding:8px;border:1px solid transparent;border-radius:14px;background:#ffffff06;transition:background .16s,border-color .16s}
+#blockMusicApp .bm-track.playing{border-color:#5c8acb55;background:#24416b66}
+#blockMusicApp .bm-track-cover{width:54px;height:54px;flex:none;border-radius:10px;background:linear-gradient(135deg,#263d5e,#101827);object-fit:cover}
+#blockMusicApp .bm-track-cover.no-art:after{content:'♫'}
+#blockMusicApp .bm-track-info{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;padding:2px 0;border:0;background:transparent;text-align:left}
+#blockMusicApp .bm-track-info strong{max-width:100%;overflow:hidden;color:#f4f6fb;font-size:13px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+#blockMusicApp .bm-track-info span{max-width:100%;overflow:hidden;color:#9eacc2;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+#blockMusicApp .bm-track-info small{color:#7285a2;font-size:10px}
+#blockMusicApp .bm-track-like,#blockMusicApp .bm-track-play{width:35px;height:35px;flex:none;border:0;border-radius:50%;background:transparent;color:#9caec8;font-size:20px}
+#blockMusicApp .bm-track-like.liked{color:#ff8ca8}
+#blockMusicApp .bm-track-play{background:#ffffff10;color:#e5efff;font-size:12px}
+#blockMusicApp .bm-empty{padding:30px 18px;border:1px dashed #344967;border-radius:16px;color:#91a2bc;text-align:center;font-size:12px;line-height:1.6}
+#blockMusicApp .bm-search{display:grid;gap:10px;margin:4px 0 18px}
+#blockMusicApp .bm-searchbox{display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #425a7a;border-radius:15px;background:#ffffff0b}
+#blockMusicApp .bm-searchbox>span{color:#9ebce7;font-size:24px}
+#blockMusicApp .bm-searchbox input{width:100%;min-width:0;padding:15px 0;border:0;outline:0;background:transparent;color:#fff;font-size:15px}
+#blockMusicApp .bm-searchbox input::placeholder{color:#8292aa}
+#blockMusicApp .bm-searchbox button{border:0;background:transparent;color:#9baac0;font-size:22px}
+#blockMusicApp .bm-search-submit{padding:13px;border:0;border-radius:13px;background:linear-gradient(120deg,#80b6ff,#4382dc);color:#071326;font-size:12px;font-weight:850}
+#blockMusicApp .bm-mini{position:relative;display:flex;align-items:center;gap:12px;flex:none;margin:0 12px 8px;padding:9px 12px;border:1px solid #5274a0;border-radius:14px;background:linear-gradient(110deg,#1c3455f5,#111c2ef5);box-shadow:0 8px 24px #0005}
+#blockMusicApp .bm-mini-open{display:flex;flex:1;align-items:center;gap:10px;min-width:0;padding:0;border:0;background:transparent;text-align:left}
+#blockMusicApp .bm-mini-open img{width:42px;height:42px;flex:none;border-radius:8px;background:#263a56;object-fit:cover}
+#blockMusicApp .bm-mini-open span{display:flex;min-width:0;flex-direction:column;gap:4px}
+#blockMusicApp .bm-mini-open strong{overflow:hidden;color:#fff;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+#blockMusicApp .bm-mini-open small{overflow:hidden;color:#a6b8d2;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+#blockMusicApp .bm-mini-control{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:#e8f1ff;color:#152a49;font-size:14px}
+#blockMusicApp .bm-mini-progress{position:absolute;right:13px;bottom:0;left:13px;height:2px;overflow:hidden;border-radius:3px;background:#ffffff20}
+#blockMusicApp .bm-mini-progress i{display:block;width:0;height:100%;border-radius:3px;background:#8fc0ff}
+#blockMusicApp .bm-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:none;padding:8px 10px max(9px,env(safe-area-inset-bottom));border-top:1px solid #ffffff12;background:#0d1523}
+#blockMusicApp .bm-bottom button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:5px 2px;border:0;background:transparent;color:#8293ac}
+#blockMusicApp .bm-bottom button span{font-size:23px;line-height:1.1}
+#blockMusicApp .bm-bottom button small{font-size:10px;font-weight:650}
+#blockMusicApp .bm-bottom button.active{color:#a9ceff}
+#blockMusicApp .bm-bottom button.active span{filter:drop-shadow(0 0 7px #65a2ff99)}
+#blockMusicApp .bm-player{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) max(22px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(22px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 20%,#2b4770 0,#121e32 48%,#080d17 100%);color:#fff;animation:bmPlayerIn .24s ease-out}
+#blockMusicApp .bm-player-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;flex:none}
+#blockMusicApp .bm-player-head>div{display:flex;align-items:center;flex-direction:column;gap:4px}
+#blockMusicApp .bm-player-head strong{font-size:11px;letter-spacing:1px}
+#blockMusicApp .bm-player-head button{width:42px;height:42px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff10;color:white;font-size:25px}
+#blockMusicApp .bm-player-head button:last-child{justify-self:end}
+#blockMusicApp .bm-player-art-wrap{position:relative;display:grid;place-items:center;width:min(78vw,420px);aspect-ratio:1;margin:auto;flex:none}
+#blockMusicApp .bm-player-art-wrap img{position:relative;z-index:1;width:100%;height:100%;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(145deg,#334d73,#111c2d);box-shadow:0 24px 70px #0008;object-fit:cover}
+#blockMusicApp .bm-player-art-wrap img.no-art:before{content:'♫';display:grid;place-items:center;height:100%;font-size:100px;color:#c5dcff}
+#blockMusicApp .bm-art-glow{position:absolute;inset:12%;border-radius:50%;background:#6299e5;filter:blur(55px);opacity:.28}
+#blockMusicApp .bm-player-meta{display:flex;align-items:center;justify-content:space-between;gap:15px;flex:none;margin:22px 0 14px}
+#blockMusicApp .bm-player-meta>div{display:flex;min-width:0;flex-direction:column;gap:7px}
+#blockMusicApp .bm-player-meta strong{overflow:hidden;font-size:clamp(18px,4vw,24px);text-overflow:ellipsis;white-space:nowrap}
+#blockMusicApp .bm-player-meta span{overflow:hidden;color:#a8b8d0;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+#blockMusicApp .bm-player-meta button{width:46px;height:46px;flex:none;border:1px solid #ffffff25;border-radius:50%;background:#ffffff0c;color:#fff;font-size:25px}
+#blockMusicApp .bm-player-meta button.liked{color:#ff91ad}
+#blockMusicApp .bm-seek-wrap{flex:none}
+#blockMusicApp .bm-seek-wrap input{display:block;width:100%;height:24px;margin:0;appearance:none;background:transparent;cursor:pointer}
+#blockMusicApp .bm-seek-wrap input::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(90deg,#9ac8ff,#477fc8);box-shadow:0 0 12px #5794e555}
+#blockMusicApp .bm-seek-wrap input::-moz-range-track{height:5px;border-radius:8px;background:#477fc8}
+#blockMusicApp .bm-seek-wrap input::-webkit-slider-thumb{width:15px;height:15px;margin-top:-5px;appearance:none;border:2px solid #fff;border-radius:50%;background:#a9d0ff;box-shadow:0 0 10px #80baff}
+#blockMusicApp .bm-seek-wrap input::-moz-range-thumb{width:12px;height:12px;border:2px solid #fff;border-radius:50%;background:#a9d0ff;box-shadow:0 0 10px #80baff}
+#blockMusicApp .bm-times{display:flex;justify-content:space-between;color:#91a5c1;font-size:10px;font-variant-numeric:tabular-nums}
+#blockMusicApp .bm-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin:18px 0}
+#blockMusicApp .bm-controls button{width:48px;height:48px;border:0;border-radius:50%;background:#ffffff0d;color:#e7f0ff;font-size:20px}
+#blockMusicApp .bm-controls .bm-main-play{width:66px;height:66px;background:#e8f2ff;color:#142744;font-size:23px;box-shadow:0 8px 30px #6aa9ff40}
+#blockMusicApp .bm-player-bottom{display:flex;justify-content:space-between;margin-top:auto;padding-top:10px;color:#7f95b5;font-size:10px}
+@keyframes bmPlayerIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:700px){#blockMusicApp .bm-player-art-wrap{width:min(48vh,390px)}#blockMusicApp .bm-player{align-items:center}#blockMusicApp .bm-player-head,#blockMusicApp .bm-player-meta,#blockMusicApp .bm-seek-wrap,#blockMusicApp .bm-controls,#blockMusicApp .bm-player-bottom{width:min(100%,520px)}}
+@media(max-width:600px){#blockPortalDetail:has(#blockMusicApp){width:calc(100vw - 12px);max-width:calc(100vw - 12px);padding:0!important}#blockMusicApp{height:calc(100dvh - 115px);min-height:460px;border-radius:20px}#blockMusicApp .bm-top{padding:17px 17px 9px}#blockMusicApp .bm-content{padding:7px 14px 20px}#blockMusicApp .bm-track{gap:9px;padding:7px 5px}#blockMusicApp .bm-track-cover{width:47px;height:47px}#blockMusicApp .bm-track-like,#blockMusicApp .bm-track-play{width:32px;height:32px}#blockMusicApp .bm-player{justify-content:space-between;padding-top:calc(env(safe-area-inset-top) + 10px)}#blockMusicApp .bm-player-art-wrap{width:min(78vw,43vh);max-height:43vh}#blockMusicApp .bm-player-meta{margin:15px 0 9px}#blockMusicApp .bm-controls{margin:12px 0}#blockMusicApp .bm-controls button{width:43px;height:43px}#blockMusicApp .bm-controls .bm-main-play{width:62px;height:62px}}
+@media(max-height:700px) and (max-width:600px){#blockMusicApp .bm-player-art-wrap{width:min(58vw,34vh);max-height:34vh}#blockMusicApp .bm-player-meta{margin:9px 0 4px}#blockMusicApp .bm-controls{margin:6px 0}#blockMusicApp .bm-controls button{width:39px;height:39px}#blockMusicApp .bm-controls .bm-main-play{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){#blockMusicApp *{animation:none!important;transition:none!important}}
 </style>
 
 </body>
