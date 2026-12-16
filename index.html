@@ -813,6 +813,55 @@ button{min-width:0;max-width:100%}
  #blockStartupSplash .splash-status-row{top:calc(50% + 173px)}
 }
 </style>
+
+<style id="block-quick-navigation-motion">
+/* Fast, polished transitions: keep navigation responsive without removing its character. */
+@keyframes blockViewIn{
+ from{opacity:0;transform:translate3d(0,7px,0) scale(.996);filter:none}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:none}
+}
+@keyframes blockWorkspaceIn{
+ from{opacity:0;transform:translate3d(0,5px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes blockDelightSceneIn{
+ from{opacity:0;transform:translate3d(0,7px,0) scale(.997)}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes blockGlobalIconPop{
+ 0%{transform:scale(.94) rotate(-4deg)}
+ 65%{transform:scale(1.13) rotate(3deg)}
+ 100%{transform:scale(1.12) rotate(0)}
+}
+.view-enter:not(.hidden){animation:blockViewIn .22s cubic-bezier(.2,.8,.2,1) both}
+.workspace-panel:not(.hidden){animation:blockWorkspaceIn .18s cubic-bezier(.2,.8,.2,1) both}
+.block-delight-enter{animation:blockDelightSceneIn .22s cubic-bezier(.2,.8,.2,1) both!important}
+#blockGlobalPages{transition:opacity .16s ease-out}
+#blockGlobalNav .block-global-tab{
+ transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease
+}
+#blockGlobalNav .block-global-tab[aria-pressed="true"] .block-tab-icon{animation:blockGlobalIconPop .2s cubic-bezier(.2,.8,.2,1)}
+.block-portal-hero{animation-duration:.28s}
+.block-portal-card{animation-duration:.28s;transition-duration:.18s}
+.block-portal-card:nth-child(2){animation-delay:.025s}
+.block-portal-card:nth-child(3){animation-delay:.05s}
+.block-portal-card:nth-child(4){animation-delay:.075s}
+.block-portal-card:nth-child(5){animation-delay:.1s}
+.block-portal-card:nth-child(6){animation-delay:.125s}
+#blockPortalHome .block-portal-head{animation-duration:.24s}
+#blockPortalHome .block-portal-section-title{animation-duration:.28s;animation-delay:.03s}
+.block-coming-card{animation-duration:.26s}
+@media(max-width:700px){
+ .block-portal-card{transition-duration:.16s}
+}
+@media(prefers-reduced-motion:reduce){
+ .view-enter:not(.hidden),.workspace-panel:not(.hidden),.block-delight-enter,
+ .block-portal-hero,.block-portal-card,#blockPortalHome .block-portal-head,
+ #blockPortalHome .block-portal-section-title,.block-coming-card{
+  animation:none!important;transition:none!important
+ }
+}
+</style>
 </head>
 <body>
 
