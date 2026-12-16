@@ -3625,7 +3625,7 @@ authMode();boot();
    $('bmPlayerTitle').textContent=currentTrack.title;
    $('bmPlayerArtist').textContent=currentTrack.artist;
    $('bmPlayerCover').src=currentTrack.artwork||'';
-   $('bmPlayerHint').textContent='Аудиопоток · Audius';
+   $('bmPlayerHint').textContent=currentTrack?.localId?'Локальный файл · без интернета':'Аудиопоток · Audius';
    updateLikeButtons();updatePlayButtons();
   }
   function toggleFavorite(){
