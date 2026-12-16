@@ -3439,7 +3439,7 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Автономный помощник: диалог, базовые знания и история без внешних API.</p></button>
    <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="music"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎵</div><h3>BLOCK MUSIC</h3><p>Поиск и прослушивание музыки Jamendo прямо в BLOCK.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="music"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎵</div><h3>BLOCK MUSIC</h3><p>Поиск и прослушивание музыки Audius прямо в BLOCK.</p></button>
    <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>
   </div>
   
@@ -3562,22 +3562,22 @@ authMode();boot();
  }
  function openMusic(){
   portal.classList.add('block-music-open');
-  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC · JAMENDO</div><h2 id="bmHeading">Найди свою музыку</h2></div><button type="button" class="bm-brand" id="bmHomeButton" aria-label="На главную BLOCK" title="На главную BLOCK">⌂</button></header><main class="bm-content" id="bmContent"><section class="bm-search" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="100" placeholder="Название песни или исполнитель" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Найти музыку</button></section><div class="bm-section-head"><div><span class="bm-eyebrow">КАТАЛОГ JAMENDO</span><h3 id="bmSectionTitle">Поиск по музыке</h3></div><span class="bm-live-dot"></span></div><div class="bm-status" id="bmStatus" aria-live="polite">Введи название песни или исполнителя. Результаты появятся прямо здесь.</div><div class="bm-list" id="bmList"></div></main><div class="bm-mini hidden" id="bmMini"><button type="button" class="bm-mini-open" id="bmMiniOpen"><img id="bmMiniCover" alt=""><span><strong id="bmMiniTitle">Выбери трек</strong><small id="bmMiniArtist">JAMENDO</small></span></button><button type="button" class="bm-mini-control" id="bmMiniPlay" aria-label="Воспроизвести">▶</button><div class="bm-mini-progress"><i id="bmMiniProgress"></i></div></div><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Избранное</small></button></nav><section class="bm-player hidden" id="bmPlayer" aria-label="Музыкальный плеер"><div class="bm-player-head"><button type="button" id="bmPlayerClose" aria-label="Свернуть плеер">⌄</button><div><small>СЕЙЧАС ИГРАЕТ</small><strong>BLOCK MUSIC · JAMENDO</strong></div><button type="button" id="bmPlayerLikeTop" aria-label="Добавить в избранное">♡</button></div><div class="bm-player-art-wrap"><img id="bmPlayerCover" alt="Обложка трека"></div><div class="bm-player-meta"><div><strong id="bmPlayerTitle">Выбери композицию</strong><span id="bmPlayerArtist">Jamendo</span></div><button type="button" id="bmPlayerLike" aria-label="Мне нравится">♡</button></div><div class="bm-seek-wrap"><input id="bmSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка композиции"><div class="bm-times"><span id="bmElapsed">0:00</span><span id="bmRemaining">−0:00</span></div></div><div class="bm-controls"><button type="button" id="bmPrev" aria-label="Предыдущий трек">⏮</button><button type="button" class="bm-main-play" id="bmPlay" aria-label="Воспроизвести">▶</button><button type="button" id="bmNext" aria-label="Следующий трек">⏭</button></div><div class="bm-player-bottom"><span>♫</span><span id="bmPlayerHint">Аудиопоток предоставляет Jamendo</span><span>♪</span></div><audio id="bmAudio" preload="none"></audio></section></div>');
+  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC · JAMENDO</div><h2 id="bmHeading">Найди свою музыку</h2></div><button type="button" class="bm-brand" id="bmHomeButton" aria-label="На главную BLOCK" title="На главную BLOCK">⌂</button></header><main class="bm-content" id="bmContent"><section class="bm-search" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="100" placeholder="Название песни или исполнитель" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Найти музыку</button></section><div class="bm-section-head"><div><span class="bm-eyebrow">КАТАЛОГ JAMENDO</span><h3 id="bmSectionTitle">Поиск по музыке</h3></div><span class="bm-live-dot"></span></div><div class="bm-status" id="bmStatus" aria-live="polite">Введи название песни или исполнителя. Результаты появятся прямо здесь.</div><div class="bm-list" id="bmList"></div></main><div class="bm-mini hidden" id="bmMini"><button type="button" class="bm-mini-open" id="bmMiniOpen"><img id="bmMiniCover" alt=""><span><strong id="bmMiniTitle">Выбери трек</strong><small id="bmMiniArtist">JAMENDO</small></span></button><button type="button" class="bm-mini-control" id="bmMiniPlay" aria-label="Воспроизвести">▶</button><div class="bm-mini-progress"><i id="bmMiniProgress"></i></div></div><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Избранное</small></button></nav><section class="bm-player hidden" id="bmPlayer" aria-label="Музыкальный плеер"><div class="bm-player-head"><button type="button" id="bmPlayerClose" aria-label="Свернуть плеер">⌄</button><div><small>СЕЙЧАС ИГРАЕТ</small><strong>BLOCK MUSIC · JAMENDO</strong></div><button type="button" id="bmPlayerLikeTop" aria-label="Добавить в избранное">♡</button></div><div class="bm-player-art-wrap"><img id="bmPlayerCover" alt="Обложка трека"></div><div class="bm-player-meta"><div><strong id="bmPlayerTitle">Выбери композицию</strong><span id="bmPlayerArtist">Audius</span></div><button type="button" id="bmPlayerLike" aria-label="Мне нравится">♡</button></div><div class="bm-seek-wrap"><input id="bmSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка композиции"><div class="bm-times"><span id="bmElapsed">0:00</span><span id="bmRemaining">−0:00</span></div></div><div class="bm-controls"><button type="button" id="bmPrev" aria-label="Предыдущий трек">⏮</button><button type="button" class="bm-main-play" id="bmPlay" aria-label="Воспроизвести">▶</button><button type="button" id="bmNext" aria-label="Следующий трек">⏭</button></div><div class="bm-player-bottom"><span>♫</span><span id="bmPlayerHint">Аудиопоток предоставляет Audius</span><span>♪</span></div><audio id="bmAudio" preload="none"></audio></section></div>');
   const app=w.querySelector('#blockMusicApp'),list=app.querySelector('#bmList'),status=app.querySelector('#bmStatus'),query=app.querySelector('#bmQuery'),player=app.querySelector('#bmPlayer'),audio=app.querySelector('#bmAudio');
-  const $=id=>app.querySelector('#'+id),favKey='block_music_jamendo_favorites_v1';
+  const $=id=>app.querySelector('#'+id),favKey='block_music_audius_favorites_v1';
   let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favKey)||'[]');if(!Array.isArray(favorites))favorites=[]}catch{}
   let currentTab='search',currentTrack=null,queue=[],queueIndex=-1,requestId=0,streamRequestId=0,isSeeking=false,progressTimer=null;
   const durationOf=value=>{const n=Math.max(0,Number(value)||0);return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};
   const saveFavorites=()=>{try{localStorage.setItem(favKey,JSON.stringify(favorites))}catch{}};
   const isFavorite=track=>favorites.some(item=>String(item.id)===String(track?.id));
   function setStatus(message){status.textContent=message;status.classList.toggle('hidden',!message)}
-  async function jamendoRequest(body){
+  async function audiusRequest(body){
    const base=window.BLOCK_SUPABASE_URL||'https://bohnivogyrohzbawyxpe.supabase.co';
    const key=window.BLOCK_SUPABASE_ANON_KEY||'sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
    let response,data;
    try{
-    response=await fetch(base.replace(/\/+$/,'')+'/functions/v1/block-music-jamendo',{
+    response=await fetch(base.replace(/\/+$/,'')+'/functions/v1/block-music-audius',{
      method:'POST',mode:'cors',cache:'no-store',
      headers:{'Accept':'application/json','Content-Type':'application/json','apikey':key},
      body:JSON.stringify(body),signal:controller.signal
@@ -3585,7 +3585,7 @@ authMode();boot();
     data=await response.json().catch(()=>null);
    }catch(error){
     if(error?.name==='AbortError')throw new Error('Сервер BLOCK MUSIC не ответил за 18 секунд. Повтори поиск.');
-    console.warn('[BLOCK MUSIC] Jamendo request could not reach Supabase',error);
+    console.warn('[BLOCK MUSIC] Audius request could not reach Supabase',error);
     throw new Error('Не удалось связаться с сервером BLOCK MUSIC. Проверь подключение к интернету.');
    }finally{clearTimeout(timer)}
    if(!response.ok||!data?.ok)throw new Error(data?.error||('Ошибка музыкального сервера · HTTP '+response.status));
@@ -3614,7 +3614,7 @@ authMode();boot();
    $('bmPlayerTitle').textContent=currentTrack.title;
    $('bmPlayerArtist').textContent=currentTrack.artist;
    $('bmPlayerCover').src=currentTrack.artwork||'';
-   $('bmPlayerHint').textContent='Аудиопоток · Jamendo';
+   $('bmPlayerHint').textContent='Аудиопоток · Audius';
    updateLikeButtons();updatePlayButtons();
   }
   function toggleFavorite(){
@@ -3651,19 +3651,19 @@ authMode();boot();
    const id=++requestId;
    $('bmHeading').textContent='Результаты поиска';
    $('bmSectionTitle').textContent='Найденные композиции';
-   setStatus('Ищем «'+value+'» в каталоге Jamendo…');
+   setStatus('Ищем «'+value+'» в каталоге Audius…');
    showTracks([],'Ищем музыку…');
    try{
-    const data=await jamendoRequest({action:'search',query:value,limit:100});
+    const data=await audiusRequest({action:'search',query:value,limit:100});
     if(id!==requestId)return;
     queue=Array.isArray(data.tracks)?data.tracks:[];
     queueIndex=-1;
     showTracks(queue,'По этому запросу ничего не найдено. Попробуй другое название или исполнителя.');
-    setStatus('Найдено композиций: '+queue.length+' · Jamendo');
+    setStatus('Найдено композиций: '+queue.length+' · Audius');
    }catch(error){
     if(id!==requestId)return;
-    showTracks([],'Не удалось выполнить поиск в Jamendo. Попробуй ещё раз.');
-    setStatus('Ошибка Jamendo: '+(error?.message||'неизвестная ошибка'));
+    showTracks([],'Не удалось выполнить поиск в Audius. Попробуй ещё раз.');
+    setStatus('Ошибка Audius: '+(error?.message||'неизвестная ошибка'));
    }
   }
   function renderFavorites(){
@@ -3681,9 +3681,9 @@ authMode();boot();
    if(openPlayer)player.classList.remove('hidden');
    setStatus('Подключаем аудиопоток…');
    try{
-    const data=await jamendoRequest({action:'stream',trackId:track.id});
+    const data=await audiusRequest({action:'stream',trackId:track.id});
     if(id!==streamRequestId)return;
-    if(!data.url)throw new Error('Jamendo не вернул аудиопоток для этой композиции.');
+    if(!data.url)throw new Error('Audius не вернул аудиопоток для этой композиции.');
     audio.pause();audio.src=data.url;audio.load();
     try{await audio.play();setStatus('')}
     catch{setStatus('Трек загружен. Нажми ▶, чтобы начать воспроизведение.')}
@@ -3718,13 +3718,13 @@ authMode();boot();
    }else{
     $('bmHeading').textContent='Найди свою музыку';$('bmSectionTitle').textContent='Поиск по музыке';
     showTracks([],'Введи название песни или исполнителя в поле поиска выше.');
-    setStatus('Поиск по каталогу Jamendo. Результаты появятся прямо здесь.');
+    setStatus('Поиск по каталогу Audius. Результаты появятся прямо здесь.');
    }
   }
   app.querySelectorAll('[data-bm-tab]').forEach(button=>button.addEventListener('click',()=>openTab(button.dataset.bmTab)));
   $('bmSearchButton').addEventListener('click',searchTracks);
   query.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchTracks()}});
-  $('bmSearchClear').addEventListener('click',()=>{query.value='';query.focus();requestId++;queue=[];showTracks([],'Введи название песни или исполнителя в поле поиска выше.');setStatus('Поиск по каталогу Jamendo.')});
+  $('bmSearchClear').addEventListener('click',()=>{query.value='';query.focus();requestId++;queue=[];showTracks([],'Введи название песни или исполнителя в поле поиска выше.');setStatus('Поиск по каталогу Audius.')});
   $('bmHomeButton').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showHome()});
   $('bmMiniOpen').addEventListener('click',()=>player.classList.remove('hidden'));
   $('bmPlayerClose').addEventListener('click',()=>player.classList.add('hidden'));
