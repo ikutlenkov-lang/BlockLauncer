@@ -3520,7 +3520,7 @@ authMode();boot();
   return wrap;
  }
  function openAnimations(){
-  const w=detailBase('animations',\`
+  const w=detailBase('animations',`
    <div class="block-anim-page">
     <div class="block-anim-intro"><span class="block-anim-kicker">BLOCK CREATIVE LAB</span><h2>Поиграй с движением<span> ✦</span></h2><p>Нажимай на объекты, запускай эффекты и собирай своё настроение. Всё работает прямо на телефоне.</p></div>
     <section class="block-anim-feature"><div class="block-anim-feature-copy"><span class="block-anim-tag">01 · INTERACTIVE</span><h3>Живой BLOCK</h3><p>Нажми на логотип — он отреагирует на касание.</p></div><button class="block-anim-logo-stage" id="blockAnimLogo" type="button" aria-label="Запустить анимацию логотипа BLOCK"><span class="block-anim-orbit orbit-one"></span><span class="block-anim-orbit orbit-two"></span><span class="block-anim-logo">B</span><span class="block-anim-tap-hint">TAP TO PLAY</span></button></section>
@@ -3536,7 +3536,7 @@ authMode();boot();
      <button class="block-anim-card" data-effect="glass" type="button"><span class="block-anim-demo glass-demo">GLASS</span><strong>Liquid glass</strong><small>Стеклянный блик</small></button>
     </div>
     <div class="block-anim-bottom"><span class="block-anim-live-dot"></span><span id="blockAnimStatus" aria-live="polite">Выбери любой эффект — можно нажимать сколько угодно.</span></div><p class="block-anim-footnote">Анимации адаптированы под касания и учитывают настройку уменьшения движения на устройстве.</p>
-   </div>\`);
+   </div>`);
   const $=id=>w.querySelector('#'+id),logo=$('blockAnimLogo'),status=$('blockAnimStatus');
   const names={glow:'Neon glow запущен',flip:'3D flip запущен',wave:'Sound wave запущен',magnetic:'Magnetic запущен',gradient:'Liquid color запущен',orbit:'Orbit запущен',bounce:'Soft bounce запущен',glass:'Liquid glass запущен'};
   function replay(node,cls){node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls)}
@@ -4639,8 +4639,8 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  overlay.innerHTML='<div class="block-module-transition-core"><div class="block-module-transition-icon"></div><div class="block-module-transition-label">BLOCK</div></div>';
  document.body.appendChild(overlay);
  const glyph=overlay.querySelector('.block-module-transition-icon'),caption=overlay.querySelector('.block-module-transition-label');
- const icons={messenger:'💬',live:'✦',settings:'⚙️',vita:'🛍️',ai:'🧠',cloud:'☁️',arcade:'🎮',music:'🎵',utilities:'⏳',calls:'🎙️',home:'◈'};
- const labels={messenger:'BLOCK MESSENGER',live:'BLOCK LIVE',settings:'НАСТРОЙКИ',vita:'BLOVITO',ai:'BLOCK AI',cloud:'BLOCK CLOUD',arcade:'BLOCK ARCADE',music:'BLOCK MUSIC',utilities:'BLOCK UTILITIES',calls:'BLOCK CALLS',home:'BLOCK HOME'};
+ const icons={messenger:'💬',live:'✦',settings:'⚙️',vita:'🛍️',ai:'🧠',cloud:'☁️',arcade:'🎮',music:'🎵',utilities:'⏳',calls:'🎙️',animations:'✨',home:'◈'};
+ const labels={messenger:'BLOCK MESSENGER',live:'BLOCK LIVE',settings:'НАСТРОЙКИ',vita:'BLOVITO',ai:'BLOCK AI',cloud:'BLOCK CLOUD',arcade:'BLOCK ARCADE',music:'BLOCK MUSIC',utilities:'BLOCK UTILITIES',calls:'BLOCK CALLS',animations:'BLOCK ANIMATIONS',home:'BLOCK HOME'};
  let timer=0,lastLaunch='';
  function play(key,source){
   if(reduced())return;
