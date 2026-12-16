@@ -5358,10 +5358,12 @@ body.block-winter .topbar::before{content:"";position:absolute;left:12px;right:1
 body.block-winter .logo,body.block-winter .splash-mark{position:relative}
 body.block-winter .logo::after,body.block-winter .splash-mark::after{content:"";position:absolute;z-index:4;right:-5px;top:-11px;width:25px;height:19px;background:radial-gradient(circle at 88% 13%,#fff 0 3px,transparent 3.5px),linear-gradient(165deg,#fff 0 16%,#e9f5ff 17% 25%,#e94343 27% 100%);clip-path:polygon(7% 70%,86% 0,76% 77%,100% 86%,0 100%);filter:drop-shadow(0 2px 3px #0008);transform:rotate(8deg);pointer-events:none}
 body.block-winter .logo::before,body.block-winter .splash-mark::before{content:"";position:absolute;z-index:3;left:2px;right:2px;top:-2px;height:5px;border-radius:50%;background:linear-gradient(90deg,#dceeff,#fff,#dceeff);box-shadow:0 1px 4px #fff9;pointer-events:none}
-body.block-winter .brand{text-shadow:0 0 16px #b9ddff35}
+body.block-winter .brand{text-shadow:0 0 16px #b9ddff55}
+body.block-winter .topbar::after{content:"❄  ЗИМНИЙ РЕЖИМ";position:absolute;left:78px;bottom:5px;font-size:8px;font-weight:900;letter-spacing:1.5px;color:#cdeaff;text-shadow:0 0 9px #8ccaff;pointer-events:none}
+body.block-winter .logo::after,body.block-winter .splash-mark::after{content:"🎅";clip-path:none;background:none;width:auto;height:auto;font-size:19px;line-height:1;right:-7px;top:-13px;filter:drop-shadow(0 2px 3px #0009);transform:rotate(10deg)}
 #blockWinterSnow{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none;contain:strict}
-#blockWinterSnow i{position:absolute;top:-18px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#f4faff;opacity:var(--opacity);filter:drop-shadow(0 0 3px #d7edff);animation:blockSnowFall var(--duration) linear var(--delay) infinite;will-change:transform}
-@keyframes blockSnowFall{0%{transform:translate3d(0,-3vh,0) rotate(0)}50%{transform:translate3d(var(--sway),52vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--sway)*-.45),108vh,0) rotate(360deg)}}
+#blockWinterSnow i{position:absolute;top:-28px;left:var(--x);width:var(--size);height:var(--size);display:grid;place-items:center;color:#f5fbff;font-style:normal;font-size:var(--glyph);line-height:1;opacity:var(--opacity);text-shadow:0 0 5px #c8e7ff,0 0 10px #fff;animation:blockSnowFall var(--duration) linear var(--delay) infinite;will-change:transform}
+@keyframes blockSnowFall{0%{transform:translate3d(0,-4vh,0) rotate(0)}50%{transform:translate3d(var(--sway),52vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--sway)*-.45),108vh,0) rotate(360deg)}}
 body.block-winter .window{box-shadow:0 28px 100px #0008,0 0 35px #b8dcff0d}
 @media(prefers-reduced-motion:reduce){#blockWinterSnow{display:none!important}}
 
@@ -5382,10 +5384,12 @@ body.block-winter .window{box-shadow:0 28px 100px #0008,0 0 35px #b8dcff0d}
     snowLayer.id='blockWinterSnow';
     snowLayer.setAttribute('aria-hidden','true');
     const frag=document.createDocumentFragment();
-    for(let i=0;i<34;i++){
+    for(let i=0;i<52;i++){
       const flake=document.createElement('i');
       flake.style.setProperty('--x',(Math.random()*100)+'%');
-      flake.style.setProperty('--size',(2+Math.random()*4)+'px');
+      flake.style.setProperty('--size',(12+Math.random()*10)+'px');
+      flake.style.setProperty('--glyph',(10+Math.random()*10)+'px');
+      flake.textContent='❄';
       flake.style.setProperty('--opacity',(0.28+Math.random()*0.55).toFixed(2));
       flake.style.setProperty('--duration',(9+Math.random()*15)+'s');
       flake.style.setProperty('--delay',(-Math.random()*24)+'s');
