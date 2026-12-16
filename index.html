@@ -5432,20 +5432,22 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  filter:drop-shadow(0 4px 9px #9bdcff35);
 }
 #blockEcosystemHome.block-winter .block-portal-mark .block-winter-hat{
- position:absolute;z-index:4;top:1px;right:4px;
- display:block;width:19px;height:16px;
- transform:rotate(24deg);pointer-events:none;
+ position:absolute;z-index:4;top:-2px;left:-1px;
+ display:block;width:calc(100% + 2px);height:31px;
+ pointer-events:none;transform:rotate(-2deg);transform-origin:50% 100%;
 }
 #blockEcosystemHome.block-winter .block-portal-mark .block-winter-hat:before{
- content:"";position:absolute;left:2px;top:0;width:16px;height:13px;
- background:linear-gradient(145deg,#ff6666,#c91e35);
- clip-path:polygon(0 100%,100% 100%,73% 0);
- filter:drop-shadow(0 1px 1px #07142699);
+ content:"";position:absolute;left:1px;top:0;width:calc(100% - 2px);height:27px;
+ background:linear-gradient(145deg,#ff7777 0%,#ed354c 48%,#b81732 100%);
+ clip-path:polygon(0 100%,18% 54%,39% 22%,61% 5%,82% 18%,100% 100%);
+ filter:drop-shadow(0 2px 2px #07142699);
 }
 #blockEcosystemHome.block-winter .block-portal-mark .block-winter-hat:after{
- content:"";position:absolute;left:0;bottom:0;width:19px;height:4px;
- border-radius:5px;background:linear-gradient(180deg,#fff,#d9eaff);
- box-shadow:9px -11px 0 -1px #fff;
+ content:"";position:absolute;left:-1px;bottom:0;width:calc(100% + 2px);height:8px;
+ border-radius:8px;background:
+  radial-gradient(circle at 91% 0%,#fff 0 6px,transparent 6.5px),
+  linear-gradient(180deg,#fff 0%,#e3f2ff 100%);
+ box-shadow:0 2px 4px #07142666;
 }
 @media(prefers-reduced-motion:reduce){#blockEcosystemHome.block-winter:before{display:none}}
 </style>
