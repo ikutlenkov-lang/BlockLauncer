@@ -4199,6 +4199,20 @@ authMode();boot();
   const keyHandler=e=>{if(!w.isConnected)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setDir(({ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'})[e.key])}};
   document.addEventListener('keydown',keyHandler);
   const oldStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{stopSnake();clearTimeout(gameOverHideTimer);gameOverHideTimer=null;gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');if(gameOverHome&&gameOver.parentNode===document.body)gameOverHome.insertBefore(gameOver,gameOverAnchor&&gameOverAnchor.parentNode===gameOverHome?gameOverAnchor:null);document.removeEventListener('keydown',keyHandler);if(oldStop)oldStop()};
+  // Add a consistent expand/collapse control to every playable Arcade panel.
+  const arcadeStyle=document.createElement('style');arcadeStyle.id='block-arcade-fullscreen-style';arcadeStyle.textContent=`
+   #blockPortalDetail .block-app-panel.block-game-fullscreen{position:fixed!important;inset:10px!important;z-index:100050!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;border-radius:22px!important;background:#0b1728!important;box-shadow:0 20px 90px #000b!important;padding:22px!important}
+   #blockPortalDetail .block-game-fullscreen .block-game-fullscreen-toggle{position:sticky;float:right;top:0;z-index:5;margin:-8px -8px 8px 12px}
+   .block-game-fullscreen-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:36px;padding:0 10px;border:1px solid #ffffff35;border-radius:11px;background:#1b3550;color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px #0003}
+   .block-game-fullscreen-toggle:hover{background:#2b5277}
+   @media(max-width:600px){#blockPortalDetail .block-app-panel.block-game-fullscreen{inset:4px!important;padding:14px!important;border-radius:16px!important}}
+  `;document.head.appendChild(arcadeStyle);
+  let fullscreenPanel=null;
+  const exitArcadeFullscreen=()=>{if(fullscreenPanel){fullscreenPanel.classList.remove('block-game-fullscreen');const b=fullscreenPanel.querySelector('.block-game-fullscreen-toggle');if(b){b.textContent='⛶';b.setAttribute('aria-label','На весь экран');b.title='На весь экран'}fullscreenPanel=null}};
+  const arcadeEscape=e=>{if(e.key==='Escape')exitArcadeFullscreen()};
+  document.addEventListener('keydown',arcadeEscape);
+  const gameSelectors=['#blockTttBoard','#blockReactionStart','#blockClickButton','#blockSnakeCanvas','#blockSnowCanvas'];
+  gameSelectors.forEach(sel=>{const node=w.querySelector(sel),panel=node?.closest('.block-app-panel');if(!panel||panel.querySelector('.block-game-fullscreen-toggle'))return;panel.style.position='relative';const b=document.createElement('button');b.type='button';b.className='block-game-fullscreen-toggle';b.textContent='⛶';b.title='На весь экран';b.setAttribute('aria-label','На весь экран');b.addEventListener('click',()=>{if(fullscreenPanel===panel){exitArcadeFullscreen();return}exitArcadeFullscreen();fullscreenPanel=panel;panel.classList.add('block-game-fullscreen');b.textContent='↙';b.title='Свернуть';b.setAttribute('aria-label','Свернуть');panel.scrollTop=0});panel.insertBefore(b,panel.firstChild)});
   updateSnakeMeta();paint();
   // Snow Yard: a lightweight depth-map simulation with gradual wind drift.
   const snowCanvas=w.querySelector('#blockSnowCanvas'),snowCtx=snowCanvas.getContext('2d');
@@ -4208,23 +4222,22 @@ authMode();boot();
   const seedSnow=()=>{for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const edge=Math.min(x,SW-1-x,y,SH-1-y);snowDepth[snowIndex(x,y)]=Math.max(.18,Math.min(1,.66+Math.random()*.31+(Math.sin(x*.11+y*.07)*.07)+(edge<3?-.12:0))) }};
   const snowScene=()=>{
    const cw=snowCanvas.width,ch=snowCanvas.height;
-   const sky=snowCtx.createLinearGradient(0,0,0,ch);sky.addColorStop(0,'#9bc9e8');sky.addColorStop(.56,'#d9edf8');sky.addColorStop(1,'#f3f9fc');snowCtx.fillStyle=sky;snowCtx.fillRect(0,0,cw,ch);
-   // Distant winter houses and fences.
-   snowCtx.fillStyle='#526f89';snowCtx.fillRect(0,174,cw,105);
-   for(let i=0;i<7;i++){const x=i*150-25; snowCtx.fillStyle=i%2?'#607f99':'#496b87';snowCtx.fillRect(x,115,112,100);snowCtx.fillStyle='#3d5a73';snowCtx.beginPath();snowCtx.moveTo(x-12,118);snowCtx.lineTo(x+56,68);snowCtx.lineTo(x+124,118);snowCtx.fill();snowCtx.fillStyle='#ffe9a8';snowCtx.fillRect(x+19,145,18,24);snowCtx.fillRect(x+70,145,18,24)}
-   snowCtx.fillStyle='#38566b';snowCtx.fillRect(0,248,cw,9);
-   // Yard ground and subtle paving.
-   snowCtx.fillStyle='#829bad';snowCtx.fillRect(0,257,cw,ch-257);
-   snowCtx.strokeStyle='#6c8799';snowCtx.globalAlpha=.35;snowCtx.lineWidth=2;
-   for(let x=0;x<cw;x+=75){snowCtx.beginPath();snowCtx.moveTo(x,260);snowCtx.lineTo(x-35,ch);snowCtx.stroke()}
-   for(let y=295;y<ch;y+=48){snowCtx.beginPath();snowCtx.moveTo(0,y);snowCtx.lineTo(cw,y+8);snowCtx.stroke()}snowCtx.globalAlpha=1;
-   // Snow piles are drawn from the editable depth grid.
+   // Close-up, top-down asphalt yard — no skyline, houses or horizon.
+   const asphalt=snowCtx.createLinearGradient(0,0,cw,ch);asphalt.addColorStop(0,'#343b43');asphalt.addColorStop(.5,'#252d35');asphalt.addColorStop(1,'#3a4249');snowCtx.fillStyle=asphalt;snowCtx.fillRect(0,0,cw,ch);
+   // Asphalt grain and tiny stones.
+   for(let i=0;i<1150;i++){const x=(i*193.7)%cw,y=(i*97.3)%ch,alpha=.06+(i%5)*.018;snowCtx.fillStyle=i%3?'#d4dde3':'#090f15';snowCtx.globalAlpha=alpha;snowCtx.fillRect(x,y,1+(i%3),1+(i%2))}
+   snowCtx.globalAlpha=1;
+   // Cracks and faint worn parking/yard markings.
+   snowCtx.strokeStyle='#aeb9c2';snowCtx.globalAlpha=.18;snowCtx.lineWidth=3;snowCtx.setLineDash([20,17]);snowCtx.beginPath();snowCtx.moveTo(35,20);snowCtx.lineTo(35,ch-20);snowCtx.moveTo(cw-38,20);snowCtx.lineTo(cw-38,ch-20);snowCtx.stroke();snowCtx.setLineDash([]);snowCtx.globalAlpha=1;
+   snowCtx.strokeStyle='#111820';snowCtx.globalAlpha=.48;snowCtx.lineWidth=2;
+   for(let i=0;i<18;i++){const x=(i*71+23)%cw,y=(i*113+41)%ch;snowCtx.beginPath();snowCtx.moveTo(x,y);snowCtx.lineTo(x+5+(i%4)*3,y+3+(i%3)*5);snowCtx.lineTo(x+9+(i%5)*2,y+1);snowCtx.stroke()}snowCtx.globalAlpha=1;
+   // Uneven snow cover with soft edges and visible asphalt gaps.
    const cellW=cw/SW,cellH=ch/SH;
-   for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const d=snowDepth[snowIndex(x,y)];if(d<.035)continue;const wave=Math.sin(x*.23+y*.14)*2; snowCtx.fillStyle=d>.72?'#fff':'#e7f5fc';snowCtx.globalAlpha=.28+d*.7;snowCtx.fillRect(x*cellW,y*cellH-wave,cellW+1,cellH+1);snowCtx.globalAlpha=1}
-   // A few drifting snowflakes.
-   snowCtx.fillStyle='#fff';for(let i=0;i<42;i++){const x=(i*97+snowFrame*.42)%cw,y=(i*53+snowFrame*.8)%(ch-15);snowCtx.globalAlpha=.35+(i%4)*.12;snowCtx.beginPath();snowCtx.arc(x,y,1.2+(i%3)*.45,0,Math.PI*2);snowCtx.fill()}snowCtx.globalAlpha=1;
-   // Small shovel cursor marker.
-   if(snowPointer){snowCtx.strokeStyle='#31536d';snowCtx.lineWidth=3;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,25,0,Math.PI*2);snowCtx.stroke();snowCtx.strokeStyle='#ffffff';snowCtx.lineWidth=2;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,22,0,Math.PI*2);snowCtx.stroke()}
+   for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const d=snowDepth[snowIndex(x,y)];if(d<.035)continue;const wave=Math.sin(x*.23+y*.14)*1.7,alpha=Math.min(.98,.18+d*.82);snowCtx.fillStyle=d>.72?'#f9fdff':d>.38?'#e8f3f9':'#d8e8f1';snowCtx.globalAlpha=alpha;snowCtx.fillRect(x*cellW,y*cellH-wave,cellW+1,cellH+1);if(d>.55){snowCtx.fillStyle='#fff';snowCtx.globalAlpha=.24;snowCtx.fillRect(x*cellW,y*cellH-wave,cellW+1,Math.max(1,cellH*.28))}}
+   snowCtx.globalAlpha=1;
+   // Subtle windblown snow dust.
+   snowCtx.fillStyle='#fff';for(let i=0;i<36;i++){const x=(i*97+snowFrame*.42)%cw,y=(i*53+snowFrame*.8)%ch;snowCtx.globalAlpha=.28+(i%4)*.1;snowCtx.beginPath();snowCtx.arc(x,y,1.1+(i%3)*.4,0,Math.PI*2);snowCtx.fill()}snowCtx.globalAlpha=1;
+   if(snowPointer){snowCtx.strokeStyle='#1a354b';snowCtx.lineWidth=4;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,25,0,Math.PI*2);snowCtx.stroke();snowCtx.strokeStyle='#fff';snowCtx.lineWidth=2;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,22,0,Math.PI*2);snowCtx.stroke()}
   };
   const snowStats=()=>{let sum=0;for(const d of snowDepth)sum+=d;const cleared=Math.round((1-sum/snowDepth.length)*100);snowPercent.textContent=cleared+'%';snowStatus.textContent=cleared>=75?'Отличная работа! Двор почти чистый.':cleared>=35?'Уже заметно чище — продолжай!':'Снег ещё лежит толстым слоем.';};
   const shovelSnow=(px,py)=>{const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=8,ry=7;for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,dist=dx*dx+dy*dy;if(dist<1)snowDepth[snowIndex(x,y)]=Math.max(0,snowDepth[snowIndex(x,y)]-.24*(1-dist*.45))}};
@@ -4237,7 +4250,7 @@ authMode();boot();
   const startSnow=()=>{clearInterval(snowTimer);seedSnow();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}snowStats()}snowScene()},90)};
   w.querySelector('#blockSnowReset').onclick=startSnow;
   startSnow();
-  const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);if(oldArcadeStop)oldArcadeStop()};
+  const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
  }
  function openApp(key){
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
