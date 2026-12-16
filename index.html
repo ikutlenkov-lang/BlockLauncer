@@ -3568,7 +3568,7 @@ authMode();boot();
   function parseTrackUrl(raw){
    let u;try{u=new URL(raw.trim())}catch{return null}
    if(!/(^|\.)yandex\.(ru|com|by|kz|uz)$/.test(u.hostname))return null;
-   const raw=u.hash+' '+u.pathname;const m=raw.match(/track\/(\d+)(?:\/(\d+))?/);if(!m)return null;const albumMatch=raw.match(/album\/(\d+)\/track\/(\d+)/);const trackId=albumMatch?albumMatch[2]:m[1],albumId=albumMatch?albumMatch[1]:(m[2]||'');
+   const rawPath=u.hash+' '+u.pathname;const m=rawPath.match(/track\/(\d+)(?:\/(\d+))?/);if(!m)return null;const albumMatch=rawPath.match(/album\/(\d+)\/track\/(\d+)/);const trackId=albumMatch?albumMatch[2]:m[1],albumId=albumMatch?albumMatch[1]:(m[2]||'');
    return {track:trackId,album:albumId,url:u.href,title:'Трек '+trackId};
   }
   function renderFavorites(){
@@ -4322,12 +4322,11 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  #blockStartupSplash .splash-track{top:calc(50% + 153px)!important;width:180px}
  #blockStartupSplash .splash-status-row{top:calc(50% + 173px)!important}
 }
-/* Liquid cursor trail — desktop mouse only. */
+/* Soft cursor trail — tiny, restrained light specks instead of large glowing drops. */
 #blockLiquidTrailLayer{position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden;contain:strict}
-.block-liquid-drop{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 5%,#d9f1ff 13%,#75c2ff 36%,#398cff 68%,#2459d5 100%);box-shadow:0 0 8px 2px #8acbffdd,0 0 19px 5px #398cff99,0 0 32px 8px #276ce655;transform:translate3d(-50%,-50%,0) scale(.25);opacity:0;animation:blockLiquidDropFade .72s cubic-bezier(.16,.72,.24,1) forwards}
-.block-liquid-drop:nth-child(3n){width:7px;height:7px;animation-duration:.58s}
-.block-liquid-drop:nth-child(4n){width:13px;height:13px;filter:blur(.5px);animation-duration:.82s}
-@keyframes blockLiquidDropFade{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.2)}12%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1.12)}48%{opacity:.82;transform:translate3d(calc(-50% + var(--dx,0px)),calc(-50% - 5px),0) scale(.82)}100%{opacity:0;transform:translate3d(calc(-50% + var(--dx,0px)),calc(-50% - 23px),0) scale(.08);filter:blur(2px)}}
+.block-liquid-drop{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle,#f4fbff 0 18%,#b8e6ff 45%,#82c9ff 72%,transparent 100%);box-shadow:0 0 5px 1px #a9dcff66;transform:translate3d(-50%,-50%,0) scale(.55);opacity:0;animation:blockLiquidDropFade .42s ease-out forwards}
+.block-liquid-drop:nth-child(4n){width:3px;height:3px;animation-duration:.34s;box-shadow:0 0 4px 1px #c5e9ff55}
+@keyframes blockLiquidDropFade{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.35)}18%{opacity:.5;transform:translate3d(-50%,-50%,0) scale(1)}100%{opacity:0;transform:translate3d(calc(-50% + var(--dx,0px)),calc(-50% - 7px),0) scale(.35)}}
 /* Full-screen branded module transition. */
 #blockModuleTransition{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse at 50% 48%,#285da866 0,transparent 58%),rgba(4,10,22,.86);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
 #blockModuleTransition.is-active{visibility:visible;animation:blockModuleVeil .98s ease both}
@@ -4350,14 +4349,14 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  let last=0,count=0;
  function addDrop(x,y){
   const node=document.createElement('i');node.className='block-liquid-drop';
-  node.style.left=x+'px';node.style.top=y+'px';node.style.setProperty('--dx',(((count++%7)-3)*2.5)+'px');
+  node.style.left=x+'px';node.style.top=y+'px';node.style.setProperty('--dx',(((count++%5)-2)*1.2)+'px');
   layer.appendChild(node);
-  while(layer.childElementCount>26)layer.firstElementChild.remove();
+  while(layer.childElementCount>12)layer.firstElementChild.remove();
   node.addEventListener('animationend',()=>node.remove(),{once:true});
  }
  function move(e){
   if(reduced()||window.innerWidth<761||e.pointerType&&e.pointerType!=='mouse')return;
-  const now=performance.now();if(now-last<17)return;last=now;addDrop(e.clientX,e.clientY);
+  const now=performance.now();if(now-last<28)return;last=now;addDrop(e.clientX,e.clientY);
  }
  document.addEventListener('pointermove',move,{passive:true});
  document.addEventListener('mousemove',e=>{if(!window.PointerEvent)move(e)},{passive:true});
