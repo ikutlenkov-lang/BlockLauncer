@@ -4322,8 +4322,8 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  overlay.innerHTML='<div class="block-module-transition-core"><div class="block-module-transition-icon"></div><div class="block-module-transition-label">BLOCK</div></div>';
  document.body.appendChild(overlay);
  const glyph=overlay.querySelector('.block-module-transition-icon'),caption=overlay.querySelector('.block-module-transition-label');
- const icons={messenger:'💬',live:'✦',settings:'⚙️',vita:'🛍️',ai:'🧠',cloud:'☁️',arcade:'🎮',calls:'🎙️',home:'◈'};
- const labels={messenger:'BLOCK MESSENGER',live:'BLOCK LIVE',settings:'НАСТРОЙКИ',vita:'BLOVITO',ai:'BLOCK AI',cloud:'BLOCK CLOUD',arcade:'BLOCK ARCADE',calls:'BLOCK CALLS',home:'BLOCK HOME'};
+ const icons={messenger:'💬',live:'✦',settings:'⚙️',vita:'🛍️',ai:'🧠',cloud:'☁️',arcade:'🎮',utilities:'⏳',calls:'🎙️',home:'◈'};
+ const labels={messenger:'BLOCK MESSENGER',live:'BLOCK LIVE',settings:'НАСТРОЙКИ',vita:'BLOVITO',ai:'BLOCK AI',cloud:'BLOCK CLOUD',arcade:'BLOCK ARCADE',utilities:'BLOCK UTILITIES',calls:'BLOCK CALLS',home:'BLOCK HOME'};
  let timer=0,lastLaunch='';
  function play(key,source){
   if(reduced())return;
@@ -4739,6 +4739,46 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 .no-motion .game-catalog .game-tile,
 .no-motion .game-tile .game-tile-icon{animation:none!important;transition:none!important}
 </style>
+</style>
+
+
+<style id="block-utilities-mobile-fix">
+/* Keep the utilities screen inside the phone viewport. */
+#blockEcosystemHome{max-width:100%;overflow-x:clip}
+#blockPortalDetail{box-sizing:border-box;width:min(900px,100%);min-width:0;max-width:100%;overflow-x:hidden}
+#blockPortalDetail .block-app-shell,
+#blockPortalDetail .block-app-panel{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+#blockPortalDetail .block-app-input,
+#blockPortalDetail .block-app-textarea{box-sizing:border-box;min-width:0;max-width:100%;font-size:16px}
+#blockPortalDetail .block-app-row>*{min-width:0;max-width:100%}
+#blockPortalDetail .block-utility-count-grid>div{min-width:0}
+#blockPortalDetail .block-utility-text-stats span{min-width:0;overflow-wrap:anywhere}
+#blockPortalDetail .block-utility-qr{min-width:0;max-width:100%;overflow:hidden}
+@media(max-width:700px){
+ #blockEcosystemHome{width:100%;max-width:100vw;overflow-x:clip}
+ #blockPortalDetail{width:calc(100vw - 20px);max-width:calc(100vw - 20px);margin:0 auto;padding:16px 12px;border-radius:20px;max-height:calc(100dvh - 16px);overflow-x:hidden;overscroll-behavior:contain}
+ #blockPortalDetail .block-portal-icon{margin-bottom:12px}
+ #blockPortalDetail h2{font-size:25px;overflow-wrap:anywhere}
+ #blockPortalDetail .block-app-shell{margin-top:12px}
+ #blockPortalDetail .block-app-panel{padding:13px;border-radius:15px}
+ #blockPortalDetail .block-app-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #blockPortalDetail .block-app-row .block-app-btn{width:100%;padding:11px 8px;font-size:12px;white-space:normal}
+ #blockPortalDetail .block-utility-count-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #blockPortalDetail .block-utility-count-grid>div{padding:11px 2px}
+ #blockPortalDetail .block-utility-count-grid strong{font-size:clamp(19px,6.1vw,27px);letter-spacing:-.7px}
+ #blockPortalDetail .block-utility-count-grid span{font-size:9px}
+ #blockPortalDetail .block-utility-text-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #blockPortalDetail .block-utility-text-stats span{padding:9px 8px;font-size:10px}
+ #blockPortalDetail .block-utility-text-stats strong{font-size:11px}
+ #blockPortalDetail .block-utility-qr img,
+ #blockPortalDetail .block-utility-qr canvas{max-width:min(190px,100%);height:auto!important}
+}
+@media(max-width:360px){
+ #blockPortalDetail{width:calc(100vw - 12px);max-width:calc(100vw - 12px);padding:13px 9px}
+ #blockPortalDetail .block-app-panel{padding:11px}
+ #blockPortalDetail .block-utility-count-grid strong{font-size:19px}
+ #blockPortalDetail .block-app-row{grid-template-columns:1fr}
+}
 </style>
 
 </body>
