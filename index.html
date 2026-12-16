@@ -3439,7 +3439,7 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Автономный помощник: диалог, базовые знания и история без внешних API.</p></button>
    <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="music"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎵</div><h3>BLOCK MUSIC</h3><p>Поиск по каталогу Звука, воспроизведение треков и избранное прямо в BLOCK.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="music"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎵</div><h3>BLOCK MUSIC</h3><p>Поиск музыки и встроенный плеер Яндекс Музыки прямо в BLOCK.</p></button>
    <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>
   </div>
   
@@ -3473,7 +3473,7 @@ authMode();boot();
   ai:{icon:'🧠',title:'BLOCK AI',status:'ЛОКАЛЬНЫЙ ПОМОЩНИК · БЕЗ API'},
   cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'ЛИЧНОЕ ХРАНИЛИЩЕ ЭТОГО БРАУЗЕРА'},
   arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'МИНИ-ИГРЫ И РЕКОРДЫ'},
-  music:{icon:'🎵',title:'BLOCK MUSIC',status:'КАТАЛОГ ЗВУК · ПОИСК И ВОСПРОИЗВЕДЕНИЕ'},
+  music:{icon:'🎵',title:'BLOCK MUSIC',status:'ЯНДЕКС МУЗЫКА · ВСТРОЕННЫЙ ПЛЕЕР'},
   utilities:{icon:'⏳',title:'BLOCK UTILITIES',status:'ПОЛЕЗНЫЕ ИНСТРУМЕНТЫ'}, 
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'}
  };
@@ -3562,7 +3562,7 @@ authMode();boot();
  }
  function openMusic(){
   portal.classList.add('block-music-open');
-  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC · ЗВУК</div><h2 id="bmHeading">Найди свою музыку</h2></div><button type="button" class="bm-brand" id="bmHomeButton" aria-label="На главную BLOCK" title="На главную BLOCK">⌂</button></header><main class="bm-content" id="bmContent"><section class="bm-search" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="100" placeholder="Название песни или исполнитель" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Найти музыку</button></section><div class="bm-section-head"><div><span class="bm-eyebrow">КАТАЛОГ ЗВУК</span><h3 id="bmSectionTitle">Поиск по музыке</h3></div><span class="bm-live-dot"></span></div><div class="bm-status" id="bmStatus" aria-live="polite">Введи название песни или исполнителя. Результаты появятся прямо здесь.</div><div class="bm-list" id="bmList"></div></main><div class="bm-mini hidden" id="bmMini"><button type="button" class="bm-mini-open" id="bmMiniOpen"><img id="bmMiniCover" alt=""><span><strong id="bmMiniTitle">Выбери трек</strong><small id="bmMiniArtist">ЗВУК</small></span></button><button type="button" class="bm-mini-control" id="bmMiniPlay" aria-label="Воспроизвести">▶</button><div class="bm-mini-progress"><i id="bmMiniProgress"></i></div></div><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Избранное</small></button></nav><section class="bm-player hidden" id="bmPlayer" aria-label="Музыкальный плеер"><div class="bm-player-head"><button type="button" id="bmPlayerClose" aria-label="Свернуть плеер">⌄</button><div><small>СЕЙЧАС ИГРАЕТ</small><strong>BLOCK MUSIC · ЗВУК</strong></div><button type="button" id="bmPlayerLikeTop" aria-label="Добавить в избранное">♡</button></div><div class="bm-player-art-wrap"><img id="bmPlayerCover" alt="Обложка трека"></div><div class="bm-player-meta"><div><strong id="bmPlayerTitle">Выбери композицию</strong><span id="bmPlayerArtist">Звук</span></div><button type="button" id="bmPlayerLike" aria-label="Мне нравится">♡</button></div><div class="bm-seek-wrap"><input id="bmSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка композиции"><div class="bm-times"><span id="bmElapsed">0:00</span><span id="bmRemaining">−0:00</span></div></div><div class="bm-controls"><button type="button" id="bmPrev" aria-label="Предыдущий трек">⏮</button><button type="button" class="bm-main-play" id="bmPlay" aria-label="Воспроизвести">▶</button><button type="button" id="bmNext" aria-label="Следующий трек">⏭</button></div><div class="bm-player-bottom"><span>♫</span><span id="bmPlayerHint">Поток предоставляется сервисом Звук</span><span>♪</span></div><audio id="bmAudio" preload="none"></audio></section></div>');
+  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC · ЯНДЕКС МУЗЫКА</div><h2 id="bmHeading">Найди свою музыку</h2></div><button type="button" class="bm-brand" id="bmHomeButton" aria-label="На главную BLOCK" title="На главную BLOCK">⌂</button></header><main class="bm-content" id="bmContent"><section class="bm-search" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="100" placeholder="Название песни или исполнитель" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Найти музыку</button></section><div class="bm-section-head"><div><span class="bm-eyebrow">КАТАЛОГ ЗВУК</span><h3 id="bmSectionTitle">Поиск по музыке</h3></div><span class="bm-live-dot"></span></div><div class="bm-status" id="bmStatus" aria-live="polite">Введи название песни или исполнителя. Результаты появятся прямо здесь.</div><div class="bm-list" id="bmList"></div></main><div class="bm-mini hidden" id="bmMini"><button type="button" class="bm-mini-open" id="bmMiniOpen"><img id="bmMiniCover" alt=""><span><strong id="bmMiniTitle">Выбери трек</strong><small id="bmMiniArtist">ЗВУК</small></span></button><button type="button" class="bm-mini-control" id="bmMiniPlay" aria-label="Воспроизвести">▶</button><div class="bm-mini-progress"><i id="bmMiniProgress"></i></div></div><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Избранное</small></button></nav><section class="bm-player hidden" id="bmPlayer" aria-label="Музыкальный плеер"><div class="bm-player-head"><button type="button" id="bmPlayerClose" aria-label="Свернуть плеер">⌄</button><div><small>СЕЙЧАС ИГРАЕТ</small><strong>BLOCK MUSIC · ЯНДЕКС МУЗЫКА</strong></div><button type="button" id="bmPlayerLikeTop" aria-label="Добавить в избранное">♡</button></div><div class="bm-player-art-wrap"><img id="bmPlayerCover" alt="Обложка трека"></div><div class="bm-player-meta"><div><strong id="bmPlayerTitle">Выбери композицию</strong><span id="bmPlayerArtist">Звук</span></div><button type="button" id="bmPlayerLike" aria-label="Мне нравится">♡</button></div><div class="bm-seek-wrap"><input id="bmSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка композиции"><div class="bm-times"><span id="bmElapsed">0:00</span><span id="bmRemaining">−0:00</span></div></div><div class="bm-controls"><button type="button" id="bmPrev" aria-label="Предыдущий трек">⏮</button><button type="button" class="bm-main-play" id="bmPlay" aria-label="Воспроизвести">▶</button><button type="button" id="bmNext" aria-label="Следующий трек">⏭</button></div><div class="bm-player-bottom"><span>♫</span><span id="bmPlayerHint">Поток предоставляется сервисом Звук</span><span>♪</span></div><audio id="bmAudio" preload="none"></audio></section></div>');
   const app=w.querySelector('#blockMusicApp'),list=app.querySelector('#bmList'),status=app.querySelector('#bmStatus'),query=app.querySelector('#bmQuery'),player=app.querySelector('#bmPlayer'),audio=app.querySelector('#bmAudio');
   const $=id=>app.querySelector('#'+id),favKey='block_music_zvuk_favorites_v1';
   let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favKey)||'[]');if(!Array.isArray(favorites))favorites=[]}catch{}
@@ -3662,9 +3662,44 @@ authMode();boot();
     setStatus('Найдено композиций: '+queue.length+' · Звук');
    }catch(error){
     if(id!==requestId)return;
-    showTracks([],'Не удалось получить результаты поиска.');
-    setStatus('Ошибка поиска: '+error.message);
+    showTracks([],'Каталог Звука сейчас отклоняет автоматические запросы. Можно открыть поиск Яндекс Музыки и добавить найденный трек во встроенный плеер BLOCK.');
+    setStatus('Звук временно недоступен (HTTP 418). Переключаемся на встроенный плеер Яндекс Музыки.');
+    showYandexFallback(value);
    }
+  }
+  function showYandexFallback(searchText){
+   let panel=app.querySelector('#bmYandexFallback');
+   if(!panel){
+    panel=document.createElement('section');panel.id='bmYandexFallback';panel.className='bm-empty';panel.style.cssText='display:grid;gap:11px;text-align:left;margin:12px 0;padding:16px;border:1px solid #39577e;border-radius:16px;background:#101d30';
+    const heading=document.createElement('strong');heading.textContent='🎵 Яндекс Музыка — запасной плеер';
+    const note=document.createElement('p');note.textContent='Официальный встроенный плеер поддерживает воспроизведение треков и альбомов. Поиск откроется в Яндекс Музыке, а выбранную композицию можно будет добавить сюда по ссылке.';
+    note.style.cssText='margin:0;color:#aebed6;font-size:12px;line-height:1.5';
+    const search=document.createElement('button');search.type='button';search.className='bm-search-submit';search.textContent='Искать в Яндекс Музыке';
+    search.addEventListener('click',()=>window.open('https://music.yandex.ru/search?text='+encodeURIComponent(query.value.trim()),'_blank','noopener'));
+    const input=document.createElement('input');input.id='bmYandexShare';input.type='url';input.placeholder='Вставь ссылку на трек или альбом Яндекс Музыки';input.autocomplete='off';input.style.cssText='width:100%;padding:12px;border-radius:11px;border:1px solid #344966;background:#091322;color:#fff';
+    const add=document.createElement('button');add.type='button';add.className='bm-search-submit';add.textContent='Открыть во встроенном плеере';
+    const frameWrap=document.createElement('div');frameWrap.id='bmYandexFrameWrap';frameWrap.style.cssText='display:none;overflow:hidden;border-radius:14px;background:#080f1c';
+    add.addEventListener('click',()=>{
+     const raw=input.value.trim();let source=raw;
+     const embedded=raw.match(/src\\s*=\\s*["']([^"']+)["']/i);if(embedded)source=embedded[1];
+     let u;try{u=new URL(source)}catch{setStatus('Вставь корректную ссылку Яндекс Музыки или HTML-код её плеера.');return}
+     if(!/(^|\\.)music\\.yandex\\.ru$/i.test(u.hostname)){setStatus('Подходит только ссылка music.yandex.ru.');return}
+     let trackId='',albumId='';
+     const path=u.pathname.match(/\\/album\\/(\\d+)\\/track\\/(\\d+)/i);
+     if(path){albumId=path[1];trackId=path[2]}
+     if(!trackId){const t=u.pathname.match(/\\/track\\/(\\d+)/i);if(t)trackId=t[1]}
+     if(!trackId&&u.hash){const h=u.hash.match(/track\\/(\\d+)\\/(\\d+)/i);if(h){trackId=h[1];albumId=h[2]}}
+     let embedUrl='';
+     if(trackId&&albumId)embedUrl='https://music.yandex.ru/iframe/#track/'+trackId+'/'+albumId;
+     else if(trackId)embedUrl='https://music.yandex.ru/iframe/#track/'+trackId;
+     else {const playlist=u.pathname.match(/\\/users\\/([^/]+)\\/playlists\\/(\\d+)/i);if(playlist)embedUrl='https://music.yandex.ru/iframe/#playlist/'+encodeURIComponent(playlist[1])+'/'+playlist[2]}
+     if(!embedUrl){setStatus('Не удалось распознать трек. Открой меню композиции в Яндекс Музыке → Поделиться → HTML-код и вставь сюда код.');return}
+     const frame=document.createElement('iframe');frame.src=embedUrl;frame.title='Плеер Яндекс Музыки';frame.loading='lazy';frame.allow='autoplay; encrypted-media; clipboard-write';frame.style.cssText='display:block;width:100%;height:180px;border:0';
+     frameWrap.replaceChildren(frame);frameWrap.style.display='block';setStatus('Встроенный плеер Яндекс Музыки загружен. Воспроизведение запускается кнопкой внутри плеера.');
+    });
+    panel.append(heading,note,search,input,add,frameWrap);list.before(panel);
+   }
+   panel.querySelector('input').value='';
   }
   function renderFavorites(){
    queue=favorites.slice();queueIndex=-1;
