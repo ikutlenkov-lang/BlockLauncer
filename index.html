@@ -3575,7 +3575,7 @@ authMode();boot();
    const base=window.BLOCK_SUPABASE_URL;
    const key=window.BLOCK_SUPABASE_ANON_KEY;
    if(!base||!key)throw new Error('Не найдены настройки подключения к Supabase.');
-   const response=await fetch(base.replace(/\\/$/,'')+'/functions/v1/block-music-zvuk',{
+   const response=await fetch(base.replace(/\/+$/,'')+'/functions/v1/block-music-zvuk',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':key},
     body:JSON.stringify(body)
