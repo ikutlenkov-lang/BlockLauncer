@@ -4470,12 +4470,12 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 
 <style id="block-ios26-clock-glass-drag-v1">
 /* iOS 26 Clock-inspired long-press selection loupe for BLOCK navigation. */
-#blockGlobalNav{position:relative;isolation:isolate;touch-action:pan-y}
+#blockGlobalNav{position:fixed;isolation:isolate;touch-action:pan-y}
 #blockGlobalNav .block-nav-indicator{
   transform-origin:center;
 }
 #blockGlobalNav .block-nav-indicator.is-grabbed{
-  z-index:4;
+  z-index:0;
   border:1px solid rgba(232,244,255,.72);
   border-radius:21px;
   background:
