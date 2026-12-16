@@ -4946,6 +4946,71 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 @media(prefers-reduced-motion:reduce){#blockMusicApp *{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="block-music-fullscreen-layout-v2">
+/* BLOCK MUSIC: take the whole available screen instead of living inside the generic app card. */
+#blockEcosystemHome:has(#blockMusicApp) #blockPortalDetail{
+ position:fixed!important;inset:0!important;z-index:20000!important;
+ display:block!important;width:100vw!important;height:100dvh!important;
+ min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;border:0!important;border-radius:0!important;
+ background:#080d17!important;box-shadow:none!important;animation:none!important;
+}
+#blockPortalDetail:has(#blockMusicApp)>:not(.block-app-shell){display:none!important}
+#blockPortalDetail:has(#blockMusicApp)>.block-app-shell{
+ display:block!important;width:100%!important;height:100%!important;min-width:0!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;
+}
+#blockEcosystemHome:has(#blockMusicApp)~#blockPortalHomeButton{display:none!important}
+#blockMusicApp{
+ width:100%!important;height:100dvh!important;min-height:0!important;max-height:none!important;
+ border:0!important;border-radius:0!important;overflow:hidden!important;
+ display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;
+ padding-top:env(safe-area-inset-top)!important;
+ padding-bottom:0!important;
+}
+#blockMusicApp .bm-top{min-height:82px;padding:17px clamp(18px,4vw,34px) 12px!important}
+#blockMusicApp .bm-content{
+ min-height:0!important;height:auto!important;overflow-y:auto!important;
+ padding:8px clamp(16px,4vw,34px) 24px!important;
+ scrollbar-width:thin;overscroll-behavior:contain;
+}
+#blockMusicApp .bm-bottom{
+ min-height:76px!important;grid-row:4!important;
+ padding:9px 14px calc(10px + env(safe-area-inset-bottom))!important;
+ border-top:1px solid #ffffff16!important;
+ background:rgba(10,17,29,.98)!important;
+}
+#blockMusicApp .bm-bottom button{min-height:54px!important;gap:5px!important}
+#blockMusicApp .bm-bottom button span{font-size:25px!important}
+#blockMusicApp .bm-bottom button small{font-size:11px!important;letter-spacing:.1px}
+#blockMusicApp .bm-mini{
+ grid-row:3!important;margin:0 12px 7px!important;min-height:62px!important;
+ border-radius:14px!important;
+}
+#blockMusicApp .bm-mini.hidden{display:none!important}
+#blockMusicApp .bm-track{min-height:70px!important;padding:9px 10px!important}
+#blockMusicApp .bm-track-cover{width:52px!important;height:52px!important}
+#blockMusicApp .bm-search{margin:4px 0 20px!important}
+#blockMusicApp .bm-searchbox input{font-size:16px!important}
+#blockMusicApp .bm-player{position:fixed!important;inset:0!important;z-index:21000!important}
+@media(min-width:700px){
+ #blockMusicApp .bm-content{padding-left:clamp(28px,7vw,100px)!important;padding-right:clamp(28px,7vw,100px)!important}
+ #blockMusicApp .bm-list{max-width:980px;margin:0 auto}
+ #blockMusicApp .bm-section-head,#blockMusicApp .bm-search{max-width:980px;margin-left:auto;margin-right:auto}
+}
+@media(max-width:600px){
+ #blockMusicApp .bm-top{min-height:74px;padding:12px 18px 8px!important}
+ #blockMusicApp .bm-top h2{font-size:28px!important}
+ #blockMusicApp .bm-content{padding:7px 13px 18px!important}
+ #blockMusicApp .bm-bottom{min-height:74px!important;padding:7px 9px calc(8px + env(safe-area-inset-bottom))!important}
+ #blockMusicApp .bm-bottom button{min-height:55px!important}
+ #blockMusicApp .bm-mini{margin:0 8px 6px!important}
+ #blockMusicApp .bm-track{min-height:66px!important}
+}
+@media(prefers-reduced-motion:reduce){#blockMusicApp .bm-player{animation:none!important}}
+</style>
 </body>
 </html>
 
