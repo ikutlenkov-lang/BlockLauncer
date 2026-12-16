@@ -3491,7 +3491,7 @@ authMode();boot();
  <div class="block-portal-wrap" id="blockPortalHome">
   <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark">B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
   <section class="block-portal-hero"><div class="block-portal-eyebrow">ТВОЯ ЦИФРОВАЯ ЭКОСИСТЕМА</div><h1>Всё нужное.<br>В одном BLOCK.</h1><p>Общайся, делись моментами, находи интересное и открывай новые сервисы. Выбери приложение, с которого хочешь начать.</p></section>
-  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>8 сервисов BLOCK</span></div>
+  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>9 сервисов BLOCK</span></div>
   <div class="block-portal-grid">
    <button class="block-portal-card" type="button" data-block-app="messenger"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">💬</div><h3>BLOCK MESSENGER</h3><p>Личные сообщения и общение с друзьями.</p></button>
    <button class="block-portal-card" type="button" data-block-app="live"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✦</div><h3>BLOCK LIVE</h3><p>Социальная лента, публикации и фотографии.</p></button>
@@ -3500,7 +3500,7 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
    <button class="block-portal-card" type="button" data-block-app="music"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎵</div><h3>BLOCK MUSIC</h3><p>Поиск и прослушивание музыки Audius прямо в BLOCK.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>\n   <button class="block-portal-card" type="button" data-block-app="ideas"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">💡</div><h3>ИДЕИ BLOCK</h3><p>Предлагай новые функции и читай идеи других пользователей. Общая доска предложений.</p></button>
   </div>
   
   <section class="block-projects-section" aria-label="Проекты BLOCK">
@@ -3535,7 +3535,7 @@ authMode();boot();
   arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'МИНИ-ИГРЫ И РЕКОРДЫ'},
   music:{icon:'🎵',title:'BLOCK MUSIC',status:'AUDIUS · ПОИСК И ПЛЕЕР'},
   utilities:{icon:'⏳',title:'BLOCK UTILITIES',status:'ПОЛЕЗНЫЕ ИНСТРУМЕНТЫ'}, 
-  calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'}
+  calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'},\n  ideas:{icon:'💡',title:'ИДЕИ BLOCK',status:'ОБЩАЯ ДОСКА ПРЕДЛОЖЕНИЙ'}
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='none'}
@@ -4086,7 +4086,7 @@ authMode();boot();
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=detail.querySelector('[data-block-home]');if(back){back.innerHTML='← <span>Назад</span>';back.setAttribute('aria-label','Назад в BLOCK')}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
-  if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
+  if(key==='ideas'){portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';const ideasButton=document.querySelector('.nav-btn[data-view=\"ideasScreen\"]');if(ideasButton)ideasButton.click();const sidebar=document.getElementById('sidebar');if(sidebar)sidebar.classList.add('hidden');return}\n  if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
