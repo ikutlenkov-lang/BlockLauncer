@@ -916,6 +916,21 @@ button{min-width:0;max-width:100%}
  .block-snake-gameover-icon{animation:none!important}
 }
 </style>
+
+<style id="block-music-zvuk-ui">
+#blockMusicApp .bm-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}
+#blockMusicApp .bm-search{margin:5px 0 18px}
+#blockMusicApp .bm-search-submit{width:100%;min-height:44px;cursor:pointer}
+#blockMusicApp .bm-searchbox{min-height:50px}
+#blockMusicApp .bm-searchbox input{font:inherit}
+#blockMusicApp .bm-status{min-height:18px;line-height:1.55}
+#blockMusicApp .bm-track{min-height:62px}
+#blockMusicApp .bm-track-cover{object-fit:cover}
+#blockMusicApp .bm-player{z-index:100001}
+#blockMusicApp #bmAudio{display:none}
+#blockMusicApp .bm-player-art-wrap img{object-fit:cover}
+@media(max-width:480px){#blockMusicApp .bm-top{padding:15px 14px 8px}#blockMusicApp .bm-content{padding:6px 12px 18px}}
+</style>
 </head>
 <body>
 
@@ -3559,44 +3574,178 @@ authMode();boot();
   window.__blockUtilitiesStop=()=>{clearInterval(timer);timer=null};
  }
  function openMusic(){
-  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC · ЯНДЕКС МУЗЫКА</div><h2 id="bmHeading">Поиск музыки</h2></div><button type="button" class="bm-brand" id="bmHomeButton" aria-label="На главный экран BLOCK" title="На главный экран BLOCK">⌂</button></header><main class="bm-content" id="bmContent"><section class="bm-search" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="300" placeholder="Название песни или исполнитель" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Искать в Яндекс Музыке</button><p class="bm-search-note">Откроем официальный поиск Яндекс Музыки. Выбери трек и скопируй ссылку «Поделиться».</p></section><div class="bm-section-head"><div><span class="bm-eyebrow">ОФИЦИАЛЬНЫЙ ПЛЕЕР</span><h3 id="bmSectionTitle">Добавить композицию</h3></div></div><section class="bm-add-track"><input id="bmTrackUrl" type="url" placeholder="Вставь ссылку на трек из Яндекс Музыки"><button type="button" class="bm-search-submit" id="bmLoadTrack">Открыть трек</button></section><div class="bm-status" id="bmStatus" aria-live="polite">Поиск работает через официальный каталог Яндекс Музыки. Воспроизведение — через встроенный плеер сервиса.</div><div class="bm-list" id="bmList"></div><section class="bm-yandex-player hidden" id="bmYandexPlayer"><div class="bm-section-head"><div><span class="bm-eyebrow">ЯНДЕКС МУЗЫКА</span><h3 id="bmCurrentTitle">Выбранный трек</h3></div><button type="button" id="bmSaveTrack" class="bm-track-like" aria-label="Сохранить трек">♡</button></div><iframe id="bmYandexFrame" title="Плеер Яндекс Музыки" allow="autoplay; encrypted-media; fullscreen" frameborder="0" style="border:0;width:100%;height:180px;border-radius:16px;background:transparent"></iframe></section></main><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Избранное</small></button></nav></div>');
-  const app=w.querySelector('#blockMusicApp'),query=app.querySelector('#bmQuery'),status=app.querySelector('#bmStatus'),list=app.querySelector('#bmList'),player=app.querySelector('#bmYandexPlayer');
-  const $=id=>app.querySelector('#'+id),favKey='block_music_yandex_favorites_v1';
+  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC · ЗВУК</div><h2 id="bmHeading">Найди свою музыку</h2></div><button type="button" class="bm-brand" id="bmHomeButton" aria-label="На главную BLOCK" title="На главную BLOCK">⌂</button></header><main class="bm-content" id="bmContent"><section class="bm-search" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="100" placeholder="Название песни или исполнитель" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Найти музыку</button></section><div class="bm-section-head"><div><span class="bm-eyebrow">КАТАЛОГ ЗВУК</span><h3 id="bmSectionTitle">Поиск по музыке</h3></div><span class="bm-live-dot"></span></div><div class="bm-status" id="bmStatus" aria-live="polite">Введи название песни или исполнителя. Результаты появятся прямо здесь.</div><div class="bm-list" id="bmList"></div></main><div class="bm-mini hidden" id="bmMini"><button type="button" class="bm-mini-open" id="bmMiniOpen"><img id="bmMiniCover" alt=""><span><strong id="bmMiniTitle">Выбери трек</strong><small id="bmMiniArtist">ЗВУК</small></span></button><button type="button" class="bm-mini-control" id="bmMiniPlay" aria-label="Воспроизвести">▶</button><div class="bm-mini-progress"><i id="bmMiniProgress"></i></div></div><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Избранное</small></button></nav><section class="bm-player hidden" id="bmPlayer" aria-label="Музыкальный плеер"><div class="bm-player-head"><button type="button" id="bmPlayerClose" aria-label="Свернуть плеер">⌄</button><div><small>СЕЙЧАС ИГРАЕТ</small><strong>BLOCK MUSIC · ЗВУК</strong></div><button type="button" id="bmPlayerLikeTop" aria-label="Добавить в избранное">♡</button></div><div class="bm-player-art-wrap"><img id="bmPlayerCover" alt="Обложка трека"></div><div class="bm-player-meta"><div><strong id="bmPlayerTitle">Выбери композицию</strong><span id="bmPlayerArtist">Звук</span></div><button type="button" id="bmPlayerLike" aria-label="Мне нравится">♡</button></div><div class="bm-seek-wrap"><input id="bmSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка композиции"><div class="bm-times"><span id="bmElapsed">0:00</span><span id="bmRemaining">−0:00</span></div></div><div class="bm-controls"><button type="button" id="bmPrev" aria-label="Предыдущий трек">⏮</button><button type="button" class="bm-main-play" id="bmPlay" aria-label="Воспроизвести">▶</button><button type="button" id="bmNext" aria-label="Следующий трек">⏭</button></div><div class="bm-player-bottom"><span>♫</span><span id="bmPlayerHint">Поток предоставляется сервисом Звук</span><span>♪</span></div><audio id="bmAudio" preload="none"></audio></section></div>');
+  const app=w.querySelector('#blockMusicApp'),list=app.querySelector('#bmList'),status=app.querySelector('#bmStatus'),query=app.querySelector('#bmQuery'),player=app.querySelector('#bmPlayer'),audio=app.querySelector('#bmAudio');
+  const $=id=>app.querySelector('#'+id),favKey='block_music_zvuk_favorites_v1';
   let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favKey)||'[]');if(!Array.isArray(favorites))favorites=[]}catch{}
-  let current=null;
-  function setStatus(v){status.textContent=v;status.classList.toggle('hidden',!v)}
-  function parseTrackUrl(raw){
-   let u;try{u=new URL(raw.trim())}catch{return null}
-   if(!/(^|\.)yandex\.(ru|com|by|kz|uz)$/.test(u.hostname))return null;
-   const rawPath=u.hash+' '+u.pathname;const m=rawPath.match(/track\/(\d+)(?:\/(\d+))?/);if(!m)return null;const albumMatch=rawPath.match(/album\/(\d+)\/track\/(\d+)/);const trackId=albumMatch?albumMatch[2]:m[1],albumId=albumMatch?albumMatch[1]:(m[2]||'');
-   return {track:trackId,album:albumId,url:u.href,title:'Трек '+trackId};
+  let currentTab='search',currentTrack=null,queue=[],queueIndex=-1,requestId=0,streamRequestId=0,isSeeking=false,progressTimer=null;
+  const durationOf=value=>{const n=Math.max(0,Number(value)||0);return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};
+  const saveFavorites=()=>{try{localStorage.setItem(favKey,JSON.stringify(favorites))}catch{}};
+  const isFavorite=track=>favorites.some(item=>String(item.id)===String(track?.id));
+  function setStatus(message){status.textContent=message;status.classList.toggle('hidden',!message)}
+  async function zvukRequest(body){
+   const client=await ensureSupabaseClient();
+   const result=await client.functions.invoke('block-music-zvuk',{body});
+   if(result.error){
+    let message=result.error.message||'Не удалось обратиться к каталогу Звука.';
+    try{const details=await result.error.context?.json();if(details?.error)message=details.error}catch{}
+    throw new Error(message);
+   }
+   if(!result.data)throw new Error('Звук вернул пустой ответ.');
+   if(result.data.error)throw new Error(result.data.error);
+   return result.data;
+  }
+  function updateLikeButtons(){
+   const liked=isFavorite(currentTrack);
+   $('bmPlayerLike').textContent=liked?'♥':'♡';
+   $('bmPlayerLikeTop').textContent=liked?'♥':'♡';
+   $('bmPlayerLike').classList.toggle('liked',liked);
+   $('bmPlayerLikeTop').classList.toggle('liked',liked);
+  }
+  function updatePlayButtons(){
+   const playing=!audio.paused&&!audio.ended;
+   $('bmPlay').textContent=playing?'Ⅱ':'▶';
+   $('bmMiniPlay').textContent=playing?'Ⅱ':'▶';
+   $('bmPlay').setAttribute('aria-label',playing?'Пауза':'Продолжить');
+   $('bmMiniPlay').setAttribute('aria-label',playing?'Пауза':'Продолжить');
+  }
+  function updateCurrentUI(){
+   if(!currentTrack)return;
+   $('bmMini').classList.remove('hidden');
+   $('bmMiniTitle').textContent=currentTrack.title;
+   $('bmMiniArtist').textContent=currentTrack.artist;
+   $('bmMiniCover').src=currentTrack.artwork||'';
+   $('bmPlayerTitle').textContent=currentTrack.title;
+   $('bmPlayerArtist').textContent=currentTrack.artist;
+   $('bmPlayerCover').src=currentTrack.artwork||'';
+   $('bmPlayerHint').textContent='Аудиопоток · Звук';
+   updateLikeButtons();updatePlayButtons();
+  }
+  function toggleFavorite(){
+   if(!currentTrack)return;
+   if(isFavorite(currentTrack))favorites=favorites.filter(item=>String(item.id)!==String(currentTrack.id));
+   else favorites.unshift({...currentTrack});
+   saveFavorites();updateLikeButtons();
+   if(currentTab==='liked')renderFavorites();
+  }
+  function trackRow(track){
+   const row=document.createElement('article');row.className='bm-track'+(String(currentTrack?.id)===String(track.id)?' playing':'');
+   const cover=document.createElement('img');cover.className='bm-track-cover';cover.alt='';cover.loading='lazy';cover.src=track.artwork||'';
+   if(!track.artwork)cover.style.visibility='hidden';
+   const info=document.createElement('button');info.type='button';info.className='bm-track-info';
+   const title=document.createElement('strong');title.textContent=track.title||'Без названия';
+   const artist=document.createElement('span');artist.textContent=track.artist||'Неизвестный исполнитель';
+   const meta=document.createElement('small');meta.textContent='ЗВУК';
+   info.append(title,artist,meta);info.addEventListener('click',()=>playTrack(track,true));
+   const fav=document.createElement('button');fav.type='button';fav.className='bm-track-like'+(isFavorite(track)?' liked':'');
+   fav.textContent=isFavorite(track)?'♥':'♡';fav.setAttribute('aria-label','Добавить или убрать из избранного');
+   fav.addEventListener('click',()=>{if(isFavorite(track))favorites=favorites.filter(item=>String(item.id)!==String(track.id));else favorites.unshift({...track});saveFavorites();fav.classList.toggle('liked',isFavorite(track));fav.textContent=isFavorite(track)?'♥':'♡';if(currentTrack&&String(currentTrack.id)===String(track.id))updateLikeButtons();if(currentTab==='liked'&&!isFavorite(track))renderFavorites()});
+   const play=document.createElement('button');play.type='button';play.className='bm-track-play';play.textContent='▶';play.setAttribute('aria-label','Слушать');
+   play.addEventListener('click',()=>playTrack(track,true));
+   row.append(cover,info,fav,play);return row;
+  }
+  function showTracks(items,emptyMessage){
+   list.replaceChildren();
+   if(!items.length){const empty=document.createElement('div');empty.className='bm-empty';empty.textContent=emptyMessage;list.append(empty);return}
+   items.forEach(track=>list.append(trackRow(track)));
+  }
+  async function searchTracks(){
+   const value=query.value.trim();
+   if(value.length<2){setStatus('Введи хотя бы две буквы для поиска.');query.focus();return}
+   const id=++requestId;
+   $('bmHeading').textContent='Результаты поиска';
+   $('bmSectionTitle').textContent='Найденные композиции';
+   setStatus('Ищем «'+value+'» в каталоге Звука…');
+   showTracks([],'Ищем музыку…');
+   try{
+    const data=await zvukRequest({action:'search',query:value,limit:30});
+    if(id!==requestId)return;
+    queue=Array.isArray(data.tracks)?data.tracks:[];
+    queueIndex=-1;
+    showTracks(queue,'По этому запросу ничего не найдено. Попробуй другое название или исполнителя.');
+    setStatus('Найдено композиций: '+queue.length+' · Звук');
+   }catch(error){
+    if(id!==requestId)return;
+    showTracks([],'Не удалось получить результаты поиска.');
+    setStatus('Ошибка поиска: '+error.message);
+   }
   }
   function renderFavorites(){
-   list.replaceChildren();
-   if(!favorites.length){const e=document.createElement('div');e.className='bm-empty';e.textContent='Пока нет сохранённых треков. Добавь композицию через поиск.';list.append(e);return}
-   favorites.forEach(t=>{const row=document.createElement('article');row.className='bm-track';const info=document.createElement('button');info.type='button';info.className='bm-track-info';const title=document.createElement('strong');title.textContent=t.title||'Трек Яндекс Музыки';const artist=document.createElement('span');artist.textContent='Яндекс Музыка';info.append(title,artist);info.addEventListener('click',()=>loadTrack(t.url));const remove=document.createElement('button');remove.type='button';remove.className='bm-track-like liked';remove.textContent='♥';remove.setAttribute('aria-label','Удалить из избранного');remove.addEventListener('click',()=>{favorites=favorites.filter(x=>x.url!==t.url);save();renderFavorites()});row.append(info,remove);list.append(row)})
+   queue=favorites.slice();queueIndex=-1;
+   showTracks(queue,'Здесь пока пусто. Нажимай ♡ рядом с треками, чтобы сохранить их.');
+   setStatus(favorites.length?'Твои сохранённые композиции · '+favorites.length:'');
   }
-  function save(){try{localStorage.setItem(favKey,JSON.stringify(favorites))}catch{}}
-  function loadTrack(raw){
-   const t=parseTrackUrl(raw);if(!t){setStatus('Не получилось распознать ссылку. Нужна ссылка именно на трек Яндекс Музыки, а не на поиск или альбом.');return}
-   current=t;$('bmCurrentTitle').textContent=t.title;const embed='https://music.yandex.ru/iframe/#track/'+t.track+(t.album?'/'+t.album:'');
-   $('bmYandexFrame').src=embed;player.classList.remove('hidden');$('bmSaveTrack').textContent=favorites.some(x=>x.url===t.url)?'♥':'♡';$('bmSaveTrack').classList.toggle('liked',favorites.some(x=>x.url===t.url));setStatus('Трек открыт во встроенном плеере Яндекс Музыки. Доступность воспроизведения зависит от правил сервиса и аккаунта.')
+  async function playTrack(track,openPlayer){
+   if(!track?.id)return;
+   currentTrack=track;
+   queueIndex=queue.findIndex(item=>String(item.id)===String(track.id));
+   if(queueIndex<0){queue=[track];queueIndex=0}
+   const id=++streamRequestId;
+   updateCurrentUI();
+   if(openPlayer)player.classList.remove('hidden');
+   setStatus('Подключаем аудиопоток…');
+   try{
+    const data=await zvukRequest({action:'stream',trackId:track.id});
+    if(id!==streamRequestId)return;
+    if(!data.url)throw new Error('Звук не вернул аудиопоток для этой композиции.');
+    audio.pause();audio.src=data.url;audio.load();
+    try{await audio.play();setStatus('')}
+    catch{setStatus('Трек загружен. Нажми ▶, чтобы начать воспроизведение.')}
+    updatePlayButtons();updateCurrentUI();
+   }catch(error){
+    if(id!==streamRequestId)return;
+    setStatus('Не удалось включить трек: '+error.message);
+    updatePlayButtons();
+   }
   }
-  function searchYandex(){
-   const q=query.value.trim();if(!q){setStatus('Сначала введи название трека или исполнителя.');query.focus();return}
-   const url='https://music.yandex.ru/search?text='+encodeURIComponent(q);
-   window.open(url,'_blank','noopener');
-   setStatus('Открыли поиск Яндекс Музыки по запросу «'+q+'». Выбери композицию, нажми «Поделиться» → «Копировать ссылку» и вставь её в поле ниже.')
+  function updateProgress(){
+   const duration=Number(audio.duration)||0,elapsed=Number(audio.currentTime)||0;
+   if(!isSeeking)$('bmSeek').value=duration?Math.round(elapsed/duration*1000):0;
+   $('bmElapsed').textContent=durationOf(elapsed);
+   $('bmRemaining').textContent='−'+durationOf(Math.max(0,duration-elapsed));
+   $('bmMiniProgress').style.width=(duration?Math.min(100,elapsed/duration*100):0)+'%';
   }
-  $('bmSearchButton').addEventListener('click',searchYandex);query.addEventListener('keydown',e=>{if(e.key==='Enter')searchYandex()});
-  $('bmSearchClear').addEventListener('click',()=>{query.value='';query.focus()});
-  $('bmLoadTrack').addEventListener('click',()=>loadTrack($('bmTrackUrl').value));
-  $('bmTrackUrl').addEventListener('keydown',e=>{if(e.key==='Enter')loadTrack(e.target.value)});
-  $('bmSaveTrack').addEventListener('click',()=>{if(!current)return;const i=favorites.findIndex(x=>x.url===current.url);if(i>=0)favorites.splice(i,1);else favorites.unshift({...current});save();$('bmSaveTrack').textContent=i>=0?'♡':'♥';$('bmSaveTrack').classList.toggle('liked',i<0)});
-  app.querySelector('[data-bm-tab="search"]').addEventListener('click',()=>{app.querySelectorAll('[data-bm-tab]').forEach(x=>x.classList.toggle('active',x.dataset.bmTab==='search'));$('bmHeading').textContent='Поиск музыки';$('bmSectionTitle').textContent='Добавить композицию';list.replaceChildren();player.classList.add('hidden');setStatus('Введи запрос, найди трек в Яндекс Музыке и вставь ссылку на него.')});
-  app.querySelector('[data-bm-tab="liked"]').addEventListener('click',()=>{app.querySelectorAll('[data-bm-tab]').forEach(x=>x.classList.toggle('active',x.dataset.bmTab==='liked'));$('bmHeading').textContent='Избранное';$('bmSectionTitle').textContent='Сохранённые треки';player.classList.add('hidden');setStatus('Избранное хранится на этом устройстве.');renderFavorites()});
-  $('bmHomeButton').addEventListener('click',()=>{if(typeof window.blockReturnToEcosystemHome==='function'){window.blockReturnToEcosystemHome();return}const homeButton=document.getElementById('blockPortalHomeButton');if(homeButton)homeButton.click()});
-  window.__blockMusicStop=()=>{$('bmYandexFrame').src='about:blank';player.classList.add('hidden')};
+  function nextTrack(direction){
+   if(!queue.length)return;
+   let index=queueIndex+direction;
+   if(index<0)index=queue.length-1;
+   if(index>=queue.length)index=0;
+   if(queue[index])playTrack(queue[index],true);
+  }
+  function openTab(tab){
+   currentTab=tab;
+   app.querySelectorAll('[data-bm-tab]').forEach(button=>button.classList.toggle('active',button.dataset.bmTab===tab));
+   $('bmContent').scrollTop=0;
+   if(tab==='liked'){
+    $('bmHeading').textContent='Избранное';$('bmSectionTitle').textContent='Сохранённые композиции';
+    player.classList.add('hidden');renderFavorites();
+   }else{
+    $('bmHeading').textContent='Найди свою музыку';$('bmSectionTitle').textContent='Поиск по музыке';
+    showTracks([],'Введи название песни или исполнителя в поле поиска выше.');
+    setStatus('Поиск по каталогу Звука. Результаты появятся прямо здесь.');
+   }
+  }
+  app.querySelectorAll('[data-bm-tab]').forEach(button=>button.addEventListener('click',()=>openTab(button.dataset.bmTab)));
+  $('bmSearchButton').addEventListener('click',searchTracks);
+  query.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchTracks()}});
+  $('bmSearchClear').addEventListener('click',()=>{query.value='';query.focus();requestId++;queue=[];showTracks([],'Введи название песни или исполнителя в поле поиска выше.');setStatus('Поиск по каталогу Звука.')});
+  $('bmHomeButton').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showHome()});
+  $('bmMiniOpen').addEventListener('click',()=>player.classList.remove('hidden'));
+  $('bmPlayerClose').addEventListener('click',()=>player.classList.add('hidden'));
+  $('bmMiniPlay').addEventListener('click',()=>{if(audio.paused)audio.play().catch(()=>setStatus('Не удалось продолжить воспроизведение.'));else audio.pause();updatePlayButtons()});
+  $('bmPlay').addEventListener('click',()=>{if(audio.paused)audio.play().catch(()=>setStatus('Не удалось продолжить воспроизведение.'));else audio.pause();updatePlayButtons()});
+  $('bmPrev').addEventListener('click',()=>nextTrack(-1));$('bmNext').addEventListener('click',()=>nextTrack(1));
+  $('bmPlayerLike').addEventListener('click',toggleFavorite);$('bmPlayerLikeTop').addEventListener('click',toggleFavorite);
+  $('bmSeek').addEventListener('input',()=>{isSeeking=true;const duration=Number(audio.duration)||0,elapsed=duration*(Number($('bmSeek').value)/1000);$('bmElapsed').textContent=durationOf(elapsed);$('bmRemaining').textContent='−'+durationOf(Math.max(0,duration-elapsed))});
+  $('bmSeek').addEventListener('change',()=>{const duration=Number(audio.duration)||0;if(duration)audio.currentTime=duration*(Number($('bmSeek').value)/1000);isSeeking=false});
+  audio.addEventListener('play',updatePlayButtons);audio.addEventListener('pause',updatePlayButtons);
+  audio.addEventListener('loadedmetadata',updateProgress);audio.addEventListener('timeupdate',updateProgress);
+  audio.addEventListener('ended',()=>nextTrack(1));
+  audio.addEventListener('error',()=>{setStatus('Аудиопоток не загрузился. Попробуй выбрать другую композицию.');updatePlayButtons()});
+  player.addEventListener('click',event=>{if(event.target===player)player.classList.add('hidden')});
+  progressTimer=setInterval(updateProgress,500);
+  window.__blockMusicStop=()=>{streamRequestId++;try{audio.pause();audio.removeAttribute('src');audio.load()}catch{}clearInterval(progressTimer);progressTimer=null;player.classList.add('hidden')};
+  openTab('search');
  }
  function openAI(){ 
   const w=detailBase('ai',`
