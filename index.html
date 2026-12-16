@@ -4607,6 +4607,48 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  #blockGlobalNav .block-nav-indicator.is-grabbed{animation:none!important;transition:none!important}
 }
 .no-motion #blockGlobalNav .block-nav-indicator.is-grabbed{animation:none!important;transition:none!important}
+
+<style id="block-arcade-delight">
+/* Небольшая жизнь в каталоге Arcade: мягкий вход и отдельная реакция значка. */
+@keyframes blockArcadeTileEnter{
+  from{opacity:0;transform:translate3d(0,9px,0) scale(.985)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes blockArcadeIconNudge{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-3px) rotate(-7deg) scale(1.09)}
+  75%{transform:translateY(1px) rotate(4deg) scale(1.03)}
+  100%{transform:translateY(0) rotate(0) scale(1)}
+}
+.game-catalog .game-tile{
+  animation:blockArcadeTileEnter .34s cubic-bezier(.2,.8,.2,1) both;
+}
+.game-catalog .game-tile:nth-child(2){animation-delay:35ms}
+.game-catalog .game-tile:nth-child(3){animation-delay:70ms}
+.game-catalog .game-tile:nth-child(4){animation-delay:105ms}
+.game-catalog .game-tile:nth-child(5){animation-delay:140ms}
+.game-catalog .game-tile:nth-child(6){animation-delay:175ms}
+.game-tile:not(.game-tile-soon) .game-tile-icon{
+  transform:translateZ(0);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .game-tile:not(.game-tile-soon):hover .game-tile-icon{
+    transform:translateY(-2px) rotate(-4deg) scale(1.06);
+    box-shadow:0 7px 20px #6da7ff30;
+  }
+}
+.game-tile:not(.game-tile-soon):focus-visible .game-tile-icon{
+  animation:blockArcadeIconNudge .42s cubic-bezier(.2,.9,.25,1) both;
+}
+@media(prefers-reduced-motion:reduce){
+  .game-catalog .game-tile{animation:none!important}
+  .game-tile .game-tile-icon{transition:none!important}
+  .game-tile:focus-visible .game-tile-icon{animation:none!important}
+}
+.no-motion .game-catalog .game-tile,
+.no-motion .game-tile .game-tile-icon{animation:none!important;transition:none!important}
+</style>
 </style>
 
 </body>
