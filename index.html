@@ -864,108 +864,52 @@ button{min-width:0;max-width:100%}
 </style>
 
 <style id="block-snake-fullscreen-gameover">
-/* Full-screen Snake finale, matching BLOCK's quick scene transitions. */
+/* Tiny Snake game-over transition, visually consistent with BLOCK screen changes. */
 .block-snake-gameover{
  position:fixed!important;inset:0!important;z-index:999999!important;
  display:grid!important;place-items:center!important;
  width:100vw!important;height:100vh!important;height:100dvh!important;
  box-sizing:border-box!important;overflow:hidden!important;
- padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))!important;
- border-radius:0!important;background:
-  radial-gradient(ellipse at 18% 16%,rgba(53,104,181,.34),transparent 42%),
-  radial-gradient(ellipse at 84% 82%,rgba(139,54,94,.22),transparent 38%),
-  rgba(3,7,16,.91)!important;
+ padding:16px!important;border-radius:0!important;
+ background:rgba(5,10,20,.38)!important;
  backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);
  opacity:0;visibility:hidden;pointer-events:none;
- transition:opacity .28s ease,visibility .28s ease,backdrop-filter .38s ease;
+ transition:opacity .16s ease,visibility 0s linear .16s,backdrop-filter .16s ease;
 }
 .block-snake-gameover.is-visible{
- opacity:1;visibility:visible;pointer-events:auto;
- backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+ opacity:1;visibility:visible;
+ transition:opacity .16s ease,visibility 0s,backdrop-filter .16s ease;
+ backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
 }
-.block-snake-gameover:before,.block-snake-gameover:after{
- content:"";position:absolute;pointer-events:none;border-radius:50%;
- border:1px solid rgba(146,184,255,.13);
- width:min(90vw,760px);aspect-ratio:1;
- animation:blockSnakeBackdropPulse 6s ease-in-out infinite;
-}
-.block-snake-gameover:after{width:min(72vw,560px);border-color:rgba(255,132,158,.12);animation-delay:-2.5s}
 .block-snake-gameover-card{
- position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;
- width:min(760px,calc(100vw - 28px));min-height:min(80dvh,740px);max-height:calc(100dvh - 28px);
- box-sizing:border-box;overflow:hidden;text-align:center;
- padding:clamp(24px,5vw,54px) clamp(20px,5vw,52px);
- border:1px solid rgba(167,198,255,.27);border-radius:clamp(25px,4vw,38px);
- background:
-  radial-gradient(ellipse at 50% 0%,rgba(72,119,197,.25),transparent 48%),
-  linear-gradient(155deg,rgba(24,43,72,.97),rgba(9,17,31,.985) 70%);
- box-shadow:0 35px 110px rgba(0,0,0,.6),inset 0 1px rgba(255,255,255,.12),0 0 70px rgba(72,117,190,.12);
- transform:translateY(34px) scale(.91);opacity:0;
- transition:transform .48s cubic-bezier(.18,.84,.24,1),opacity .3s ease;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:9px;padding:22px 30px;text-align:center;
+ border:1px solid rgba(168,198,255,.2);border-radius:25px;
+ background:linear-gradient(145deg,rgba(28,48,78,.94),rgba(9,17,31,.96));
+ box-shadow:0 18px 55px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.1);
+ transform:translateY(12px) scale(.88);opacity:0;
+ transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .14s ease;
 }
-.block-snake-gameover.is-visible .block-snake-gameover-card{transform:translateY(0) scale(1);opacity:1}
-.block-snake-gameover-card:before{
- content:"";position:absolute;z-index:-1;top:-210px;left:50%;width:440px;height:440px;
- transform:translateX(-50%);border-radius:50%;
- background:radial-gradient(circle,rgba(91,145,232,.23),rgba(91,145,232,.04) 48%,transparent 70%);
-}
-.block-snake-gameover-orbit{
- position:absolute;top:clamp(25px,6vh,54px);left:50%;width:clamp(106px,18vw,148px);aspect-ratio:1;
- transform:translateX(-50%);border:1px solid rgba(153,193,255,.25);border-radius:50%;
- box-shadow:0 0 0 12px rgba(125,170,245,.035),0 0 0 26px rgba(125,170,245,.025),0 0 48px rgba(91,145,232,.17);
- animation:blockSnakeOrbitPulse 2.4s ease-in-out infinite;
+.block-snake-gameover.is-visible .block-snake-gameover-card{
+ transform:translateY(0) scale(1);opacity:1;
 }
 .block-snake-gameover-icon{
- position:relative;margin-top:clamp(18px,4vh,36px);font-size:clamp(66px,13vw,104px);line-height:1.15;
- filter:drop-shadow(0 10px 24px rgba(255,103,127,.23));
- animation:blockSnakeCrash .68s ease-in-out infinite alternate;
+ font-size:clamp(42px,9vw,62px);line-height:1;
+ filter:drop-shadow(0 5px 15px rgba(111,166,255,.3));
+ animation:blockSnakeQuickPop .32s cubic-bezier(.2,.8,.2,1) both;
 }
-.block-snake-gameover-eyebrow{margin-top:clamp(20px,4vh,34px);font-size:11px;letter-spacing:3.4px;font-weight:800;color:#8fb6f4}
 .block-snake-gameover-title{
- margin:12px 0 8px;color:#fff;font-size:clamp(27px,5.5vw,46px);line-height:1.08;font-weight:950;letter-spacing:1.2px;
- text-shadow:0 0 28px rgba(255,105,131,.2);
+ color:#fff;font-size:clamp(16px,3.8vw,21px);font-weight:850;
+ letter-spacing:1.5px;text-shadow:0 0 22px rgba(130,174,255,.25);
 }
-.block-snake-gameover-sub{max-width:440px;color:#c3d1e8;font-size:clamp(14px,2.4vw,17px);line-height:1.5}
-.block-snake-gameover-score-label{margin-top:clamp(22px,4vh,36px);font-size:10px;font-weight:850;letter-spacing:2.5px;color:#91a9cb}
-.block-snake-gameover-score{display:flex;align-items:baseline;gap:10px;margin:5px 0 12px;color:#fff}
-.block-snake-gameover-score strong{font-size:clamp(58px,12vw,86px);font-weight:950;line-height:1;letter-spacing:-3px;text-shadow:0 0 32px rgba(116,166,255,.32)}
-.block-snake-gameover-score span{font-size:15px;color:#b9c9e2}
-.block-snake-gameover-best{
- display:flex;gap:9px;align-items:center;justify-content:center;padding:9px 16px;
- border:1px solid rgba(143,177,230,.16);border-radius:999px;background:rgba(132,166,220,.08);
- color:#b6c8e5;font-size:13px;
-}
-.block-snake-gameover-best strong{color:#fff;font-size:15px}
-.block-snake-gameover-actions{display:flex;gap:10px;width:min(100%,390px);margin-top:clamp(24px,4vh,36px)}
-.block-snake-gameover-actions .block-app-btn{flex:1;min-height:48px;justify-content:center;border-radius:15px;font-size:14px}
-.block-snake-gameover-actions .block-app-btn.primary{box-shadow:0 9px 28px rgba(73,132,226,.27)}
-.block-snake-gameover-footer{margin-top:18px;color:#8195b4;font-size:11px;line-height:1.45}
-@keyframes blockSnakeCrash{from{transform:rotate(-9deg) scale(.96)}to{transform:rotate(9deg) scale(1.06)}}
-@keyframes blockSnakeOrbitPulse{0%,100%{scale:.96;opacity:.72}50%{scale:1.06;opacity:1}}
-@keyframes blockSnakeBackdropPulse{0%,100%{transform:scale(.94);opacity:.5}50%{transform:scale(1.05);opacity:1}}
-@media(max-width:600px){
- .block-snake-gameover{padding: max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important}
- .block-snake-gameover-card{width:calc(100vw - 20px);min-height:min(82dvh,720px);max-height:calc(100dvh - 20px);padding:24px 18px;border-radius:28px}
- .block-snake-gameover-orbit{top:26px;width:112px}
- .block-snake-gameover-icon{margin-top:24px}
- .block-snake-gameover-eyebrow{margin-top:18px}
- .block-snake-gameover-actions{gap:8px;width:100%;margin-top:23px}
- .block-snake-gameover-actions .block-app-btn{padding:11px 8px;font-size:13px}
-}
-@media(max-height:650px){
- .block-snake-gameover-card{min-height:0;padding:16px 20px;max-height:calc(100dvh - 20px)}
- .block-snake-gameover-orbit{top:12px;width:86px}
- .block-snake-gameover-icon{font-size:56px;margin-top:10px}
- .block-snake-gameover-eyebrow{margin-top:10px}
- .block-snake-gameover-title{font-size:25px;margin:7px 0 4px}
- .block-snake-gameover-score-label{margin-top:12px}
- .block-snake-gameover-score strong{font-size:54px}
- .block-snake-gameover-actions{margin-top:13px}
- .block-snake-gameover-footer{margin-top:8px}
+@keyframes blockSnakeQuickPop{
+ 0%{transform:scale(.55) rotate(-12deg);opacity:0}
+ 65%{transform:scale(1.12) rotate(5deg);opacity:1}
+ 100%{transform:scale(1) rotate(0);opacity:1}
 }
 @media(prefers-reduced-motion:reduce){
  .block-snake-gameover,.block-snake-gameover-card{transition:none!important}
- .block-snake-gameover-orbit,.block-snake-gameover-icon,.block-snake-gameover:before,.block-snake-gameover:after{animation:none!important}
+ .block-snake-gameover-icon{animation:none!important}
 }
 </style>
 </head>
@@ -3688,21 +3632,10 @@ authMode();boot();
     <div class="block-app-panel"><h3 style="margin:0 0 5px">🖱️ Кликер</h3><div class="block-app-muted">Набирай клики и побей свой рекорд.</div><div class="block-game-stat" style="margin-top:13px">Кликов<strong id="blockClickCount">0</strong></div><div class="block-app-row"><button class="block-app-btn primary" id="blockClickButton">+1 клик</button><button class="block-app-btn" id="blockClickReset">Сбросить</button></div><div class="block-app-muted" id="blockClickBest" style="margin-top:10px"></div></div>
     <div class="block-app-panel"><h3 style="margin:0 0 5px">🐍 Змейка</h3><div class="block-app-muted">Собирай точки, не врезайся в стены и в собственный хвост.</div><div class="block-game-stat" style="margin-top:10px">Очки<strong id="blockSnakeScore">0</strong></div><div class="block-snake-stage"><canvas id="blockSnakeCanvas" class="block-snake-canvas" width="320" height="320" aria-label="Игра Змейка"></canvas></div><div class="block-app-row"><button class="block-app-btn primary" id="blockSnakeStart">Начать / заново</button><button class="block-app-btn" id="blockSnakePause">Пауза</button></div><div class="block-snake-controls"><button data-dir="up" aria-label="Вверх">↑</button><button data-dir="left" aria-label="Влево">←</button><button data-dir="down" aria-label="Вниз">↓</button><button data-dir="right" aria-label="Вправо">→</button></div><div class="block-app-muted" id="blockSnakeStatus" style="text-align:center;margin-top:8px">Нажми «Начать» или используй стрелки.</div><div class="block-app-muted" id="blockSnakeBest" style="margin-top:5px"></div></div>
    </div>
-   <div class="block-snake-gameover" id="blockSnakeGameOver" aria-live="assertive" role="dialog" aria-modal="true" aria-labelledby="blockSnakeFinalTitle">
+   <div class="block-snake-gameover" id="blockSnakeGameOver" aria-live="assertive" aria-hidden="true">
     <div class="block-snake-gameover-card">
-     <div class="block-snake-gameover-orbit" aria-hidden="true"></div>
-     <div class="block-snake-gameover-icon" aria-hidden="true">💥</div>
-     <div class="block-snake-gameover-eyebrow">BLOCK ARCADE · SNAKE</div>
-     <div class="block-snake-gameover-title" id="blockSnakeFinalTitle">ИГРА ОКОНЧЕНА</div>
-     <div class="block-snake-gameover-sub">Змейка решила взять выходной 🐍</div>
-     <div class="block-snake-gameover-score-label">ТВОЙ РЕЗУЛЬТАТ</div>
-     <div class="block-snake-gameover-score"><strong id="blockSnakeFinalScore">0</strong><span>очков</span></div>
-     <div class="block-snake-gameover-best">Личный рекорд <strong id="blockSnakeFinalBest">0</strong></div>
-     <div class="block-snake-gameover-actions">
-      <button class="block-app-btn primary" id="blockSnakeRetry">↻ Играть снова</button>
-      <button class="block-app-btn" id="blockSnakeGameOverDismiss">Закрыть</button>
-     </div>
-     <div class="block-snake-gameover-footer">Ещё одна попытка — и новый рекорд может быть твоим.</div>
+     <div class="block-snake-gameover-icon" aria-hidden="true">🐍</div>
+     <div class="block-snake-gameover-title">ИГРА ОКОНЧЕНА</div>
     </div>
    </div>`);
   let board=Array(9).fill(''),turn='X',done=false,score=JSON.parse(localStorage.getItem('block_arcade_ttt_v1')||'{"X":0,"O":0,"D":0}');
@@ -3715,27 +3648,25 @@ authMode();boot();
   w.querySelector('#blockReactionStart').onclick=()=>{clearTimeout(reactionTimer);waiting=true;started=0;w.querySelector('#blockReactionHit').disabled=true;w.querySelector('#blockReactionStatus').textContent='Жди зелёный сигнал…';w.querySelector('#blockReactionTime').textContent='—';reactionTimer=setTimeout(()=>{started=performance.now();w.querySelector('#blockReactionStatus').textContent='ЖМИ СЕЙЧАС!';w.querySelector('#blockReactionHit').disabled=false},1200+Math.random()*2600)};
   w.querySelector('#blockReactionHit').onclick=()=>{if(!waiting)return;if(!started){w.querySelector('#blockReactionStatus').textContent='Слишком рано!';clearTimeout(reactionTimer)}else{const ms=Math.round(performance.now()-started);w.querySelector('#blockReactionTime').textContent=ms+' мс';w.querySelector('#blockReactionStatus').textContent='Отличная попытка!';const old=Number(localStorage.getItem('block_arcade_reaction_best')||0);if(!old||ms<old)localStorage.setItem('block_arcade_reaction_best',ms);bestEl.textContent='Лучший результат: '+localStorage.getItem('block_arcade_reaction_best')+' мс'}waiting=false;w.querySelector('#blockReactionHit').disabled=true};
   let clicks=0;const bestKey='block_arcade_click_best';const update=()=>{w.querySelector('#blockClickCount').textContent=clicks;w.querySelector('#blockClickBest').textContent='Рекорд: '+(localStorage.getItem(bestKey)||0)};w.querySelector('#blockClickButton').onclick=()=>{clicks++;const old=Number(localStorage.getItem(bestKey)||0);if(clicks>old)localStorage.setItem(bestKey,clicks);update()};w.querySelector('#blockClickReset').onclick=()=>{clicks=0;update()};update();
-  const canvas=w.querySelector('#blockSnakeCanvas'),ctx=canvas.getContext('2d'),snakeScore=w.querySelector('#blockSnakeScore'),snakeStatus=w.querySelector('#blockSnakeStatus'),snakeBest=w.querySelector('#blockSnakeBest'),gameOver=w.querySelector('#blockSnakeGameOver'),finalScore=w.querySelector('#blockSnakeFinalScore'),finalBest=w.querySelector('#blockSnakeFinalBest');
+  const canvas=w.querySelector('#blockSnakeCanvas'),ctx=canvas.getContext('2d'),snakeScore=w.querySelector('#blockSnakeScore'),snakeStatus=w.querySelector('#blockSnakeStatus'),snakeBest=w.querySelector('#blockSnakeBest'),gameOver=w.querySelector('#blockSnakeGameOver');
   const gameOverHome=gameOver.parentNode,gameOverAnchor=gameOver.nextSibling;
   /* Move the finale out of animated/overflow-clipped app panels so fixed positioning is truly viewport-wide. */
   document.body.appendChild(gameOver);
-  const N=16,C=20;let snake=[],food={x:10,y:8},dir={x:1,y:0},next={x:1,y:0},snakeTimer=null,playing=false,points=0;
+  const N=16,C=20;let snake=[],food={x:10,y:8},dir={x:1,y:0},next={x:1,y:0},snakeTimer=null,gameOverHideTimer=null,playing=false,points=0;
   const bestSnakeKey='block_arcade_snake_best';
   const paint=()=>{ctx.clearRect(0,0,320,320);ctx.fillStyle='#0b1a2b';ctx.fillRect(0,0,320,320);ctx.strokeStyle='#14263b';for(let i=1;i<N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(320,i*C);ctx.stroke()}ctx.fillStyle='#ff7c8d';ctx.beginPath();ctx.arc(food.x*C+10,food.y*C+10,7,0,Math.PI*2);ctx.fill();snake.forEach((p,i)=>{ctx.fillStyle=i===0?'#8fc1ff':'#4d86d6';ctx.fillRect(p.x*C+2,p.y*C+2,C-4,C-4)});};
   const updateSnakeMeta=()=>{snakeScore.textContent=points;snakeBest.textContent='Рекорд: '+(localStorage.getItem(bestSnakeKey)||0)};
   const stopSnake=message=>{clearInterval(snakeTimer);snakeTimer=null;playing=false;if(message)snakeStatus.textContent=message};
-  const showSnakeGameOver=()=>{stopSnake('Игра окончена!');finalScore.textContent=points;finalBest.textContent=localStorage.getItem(bestSnakeKey)||0;gameOver.classList.add('is-visible');};
+  const showSnakeGameOver=()=>{stopSnake('Игра окончена!');clearTimeout(gameOverHideTimer);gameOver.setAttribute('aria-hidden','false');gameOver.classList.add('is-visible');gameOverHideTimer=setTimeout(()=>{gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');gameOverHideTimer=null},100);};
   const stepSnake=()=>{dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)){paint();showSnakeGameOver();return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){points++;food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};while(snake.some(p=>p.x===food.x&&p.y===food.y))food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};const old=Number(localStorage.getItem(bestSnakeKey)||0);if(points>old)localStorage.setItem(bestSnakeKey,points);updateSnakeMeta()}else snake.pop();paint()};
   const setDir=name=>{const d={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[name];if(d&&!(d.x===-dir.x&&d.y===-dir.y))next=d};
-  const startSnake=()=>{stopSnake();gameOver.classList.remove('is-visible');snake=[{x:5,y:8},{x:4,y:8},{x:3,y:8}];food={x:10,y:8};dir={x:1,y:0};next={x:1,y:0};points=0;playing=true;snakeStatus.textContent='Игра идёт!';updateSnakeMeta();paint();snakeTimer=setInterval(stepSnake,135)};
+  const startSnake=()=>{stopSnake();clearTimeout(gameOverHideTimer);gameOverHideTimer=null;gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');snake=[{x:5,y:8},{x:4,y:8},{x:3,y:8}];food={x:10,y:8};dir={x:1,y:0};next={x:1,y:0};points=0;playing=true;snakeStatus.textContent='Игра идёт!';updateSnakeMeta();paint();snakeTimer=setInterval(stepSnake,135)};
   w.querySelector('#blockSnakeStart').onclick=startSnake;
-  gameOver.querySelector('#blockSnakeRetry').onclick=startSnake;
-  gameOver.querySelector('#blockSnakeGameOverDismiss').onclick=()=>{gameOver.classList.remove('is-visible');snakeStatus.textContent='Игра окончена. Нажми «Начать / заново», чтобы попробовать ещё раз.'};
   w.querySelector('#blockSnakePause').onclick=()=>{if(playing)stopSnake('Пауза. Нажми «Начать / заново», чтобы начать заново.');else snakeStatus.textContent='Нажми «Начать / заново», чтобы начать.'};
   w.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.dir)));
   const keyHandler=e=>{if(!w.isConnected)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setDir(({ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'})[e.key])}};
   document.addEventListener('keydown',keyHandler);
-  const oldStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{stopSnake();gameOver.classList.remove('is-visible');if(gameOverHome&&gameOver.parentNode===document.body)gameOverHome.insertBefore(gameOver,gameOverAnchor&&gameOverAnchor.parentNode===gameOverHome?gameOverAnchor:null);document.removeEventListener('keydown',keyHandler);if(oldStop)oldStop()};
+  const oldStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{stopSnake();clearTimeout(gameOverHideTimer);gameOverHideTimer=null;gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');if(gameOverHome&&gameOver.parentNode===document.body)gameOverHome.insertBefore(gameOver,gameOverAnchor&&gameOverAnchor.parentNode===gameOverHome?gameOverAnchor:null);document.removeEventListener('keydown',keyHandler);if(oldStop)oldStop()};
   updateSnakeMeta();paint();
  }
  function openApp(key){
