@@ -5403,18 +5403,30 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 #blockEcosystemHome.block-winter .block-portal-card .block-portal-icon{
  filter:drop-shadow(0 4px 9px #9bdcff35);
 }
-/* Snow has settled on only a few randomly scattered app tiles. */
-#blockEcosystemHome.block-winter .block-portal-card:nth-child(2),
+/* Uneven snowdrifts on a scattered selection of tiles — no repeated dotted stripe. */
+#blockEcosystemHome.block-winter .block-portal-card:nth-child(1),
+#blockEcosystemHome.block-winter .block-portal-card:nth-child(3),
 #blockEcosystemHome.block-winter .block-portal-card:nth-child(5),
 #blockEcosystemHome.block-winter .block-portal-card:nth-child(8){
  position:relative;overflow:hidden;
- border-top-color:#f1fbff!important;
+ border-top-color:#eaf8ff!important;
+ background-repeat:no-repeat!important;
  background-image:
-  radial-gradient(ellipse at 12% 0%,#f5fcff 0 2px,transparent 3px),
-  radial-gradient(ellipse at 78% 0%,#e7f7ff 0 1.5px,transparent 2.5px),
-  linear-gradient(180deg,#eaf8ff 0,#d8efff 4px,transparent 11px)!important;
- background-size:52px 16px,73px 18px,100% 13px!important;
- background-repeat:repeat-x,repeat-x,no-repeat!important;
+  radial-gradient(ellipse 25px 7px at 8% 0%,#f5fcff 0 68%,transparent 74%),
+  radial-gradient(ellipse 38px 8px at 43% 0%,#e7f7ff 0 62%,transparent 72%),
+  radial-gradient(ellipse 22px 6px at 91% 0%,#f5fcff 0 64%,transparent 75%),
+  linear-gradient(180deg,#e4f4ffb8 0,#d8efff66 3px,transparent 15px)!important;
+ background-size:54px 15px,82px 17px,47px 13px,100% 16px!important;
+ background-position:0 0,27px 0,calc(100% - 8px) 0,0 0!important;
+}
+#blockEcosystemHome.block-winter .block-portal-card:nth-child(3){
+ background-position:12px 0,55px 0,calc(100% - 19px) 0,0 0!important;
+}
+#blockEcosystemHome.block-winter .block-portal-card:nth-child(5){
+ background-position:3px 0,35px 0,calc(100% - 4px) 0,0 0!important;
+}
+#blockEcosystemHome.block-winter .block-portal-card:nth-child(8){
+ background-position:19px 0,48px 0,calc(100% - 13px) 0,0 0!important;
 }
 #blockEcosystemHome.block-winter .block-portal-card .block-portal-icon{
  filter:drop-shadow(0 4px 9px #9bdcff35);
