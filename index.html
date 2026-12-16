@@ -3524,6 +3524,29 @@ authMode();boot();
 @media(prefers-reduced-motion:reduce){.block-anim-trailer *{animation:none!important}.block-trailer-cube-wrap{transform:translate(-50%,-22px)}.block-trailer-copy,.block-trailer-endline{opacity:1;transform:none}}
 @media(max-width:700px){#blockPortalDetail:has(.block-anim-page){width:100%;max-height:100dvh;min-height:100dvh;padding:max(10px,env(safe-area-inset-top)) 12px 22px;border-radius:0}.block-anim-page{padding-bottom:calc(18px + env(safe-area-inset-bottom))}.block-anim-feature{grid-template-columns:1fr minmax(118px,38%);gap:8px;padding:15px;border-radius:19px}.block-anim-logo{width:76px;height:76px;border-radius:25px;font-size:45px}.block-anim-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.block-anim-card{padding:10px;border-radius:15px}.block-anim-demo{height:84px}.block-anim-card strong{font-size:12px}.block-anim-card small{font-size:10px}.block-anim-intro{padding-top:3px}.block-anim-intro p{font-size:13px}.block-anim-section-head{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){.block-anim-page *,.block-anim-page *:before,.block-anim-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+/* BLOCK ANIMATIONS — standalone creative studio */
+#blockPortalDetail:has(.block-anim-page){position:fixed!important;inset:0!important;z-index:1000!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow-x:hidden!important;overflow-y:auto!important;background:radial-gradient(ellipse at 12% 0%,#25224b 0,transparent 38%),radial-gradient(ellipse at 92% 82%,#123c4b 0,transparent 34%),#080f1c!important;box-shadow:none!important;overscroll-behavior:contain}
+#blockPortalDetail:has(.block-anim-page)>#blockPortalDetailIcon,#blockPortalDetail:has(.block-anim-page)>#blockPortalDetailTitle,#blockPortalDetail:has(.block-anim-page)>#blockPortalDetailStatus,#blockPortalDetail:has(.block-anim-page)>#blockPortalDetailText,#blockPortalDetail:has(.block-anim-page)>.block-portal-home-btn{display:none!important}
+#blockPortalDetail:has(.block-anim-page)>.block-app-shell{width:100%;min-height:100%;margin:0;padding:0}
+.block-anim-page{position:relative;width:min(1180px,100%);max-width:1180px;min-height:100dvh;margin:0 auto;padding:clamp(16px,3vw,34px) clamp(14px,3vw,32px) 38px}
+.block-anim-page:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 50% 0%,#8b7cff12,transparent 45%)}
+.block-anim-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:0 0 17px;border-bottom:1px solid #ffffff16}
+.block-anim-brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:950;letter-spacing:2px}
+.block-anim-brand-mark{position:relative;width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#b8caff,#7979ff 58%,#49d7d0);color:#0b1426;font-size:22px;box-shadow:0 8px 25px #7773ff45}
+.block-anim-brand small{display:block;margin-top:2px;color:#8f9db6;font-size:9px;font-weight:750;letter-spacing:1.5px}
+.block-anim-exit{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0a;color:#dbe7ff;font-size:12px;font-weight:800;transition:background .2s,border-color .2s}
+.block-anim-exit:hover{background:#ffffff14;border-color:#8d8aff80}
+.block-anim-trailer{margin-bottom:28px}
+.block-anim-intro{padding-top:5px}
+.block-anim-logo{isolation:isolate}
+.block-anim-logo:after,.block-portal-mark:after{content:var(--block-season-symbol,"❄️");position:absolute;z-index:5;right:-9px;top:-12px;width:29px;height:29px;display:grid;place-items:center;border:1px solid #ffffff60;border-radius:50%;background:linear-gradient(145deg,#ffffffed,#dce8ffdf);box-shadow:0 4px 13px #0005;font-size:16px;line-height:1;transform:rotate(12deg)}
+#blockEcosystemHome.block-season-winter{--block-season-symbol:"🎅"}
+#blockEcosystemHome.block-season-spring{--block-season-symbol:"🌸"}
+#blockEcosystemHome.block-season-summer{--block-season-symbol:"☀️"}
+#blockEcosystemHome.block-season-autumn{--block-season-symbol:"🍂"}
+.block-anim-logo:after{content:var(--block-season-symbol,"❄️");right:-8px;top:-10px;width:27px;height:27px;font-size:15px}
+@media(max-width:700px){#blockPortalDetail:has(.block-anim-page){padding:0!important}.block-anim-page{padding:max(12px,env(safe-area-inset-top)) 13px calc(24px + env(safe-area-inset-bottom))}.block-anim-header{margin-bottom:16px;padding-bottom:13px}.block-anim-brand{font-size:13px}.block-anim-brand-mark{width:34px;height:34px}.block-anim-exit{padding:9px 11px;font-size:11px}.block-anim-trailer{margin-bottom:21px}}
+@media(prefers-reduced-motion:reduce){.block-anim-exit{transition:none!important}}
 </style><div id="blockEcosystemHome" role="main" aria-label="Главное меню экосистемы BLOCK">
  <div class="block-portal-wrap" id="blockPortalHome">
   <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark"><span class="block-winter-hat" aria-hidden="true"></span>B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
@@ -3593,6 +3616,7 @@ authMode();boot();
  function openAnimations(){
   const w=detailBase('animations',`
    <div class="block-anim-page">
+    <header class="block-anim-header"><div class="block-anim-brand"><span class="block-anim-brand-mark">B</span><span>BLOCK<small>CREATIVE STUDIO</small></span></div><button class="block-anim-exit" id="blockAnimExit" type="button">⌂ <span>Главное меню</span></button></header>
     <section class="block-anim-trailer" id="blockAnimTrailer" aria-label="Пятиисекундный рекламный ролик BLOCK">
      <div class="block-trailer-sky"><span class="block-trailer-sun"></span><span class="block-trailer-cloud cloud-a"></span><span class="block-trailer-cloud cloud-b"></span><span class="block-trailer-star star-a">✦</span><span class="block-trailer-star star-b">✧</span></div>
      <div class="block-trailer-sea"><i></i><i></i><i></i></div><div class="block-trailer-sand"></div>
@@ -3624,6 +3648,7 @@ authMode();boot();
     <div class="block-anim-bottom"><span class="block-anim-live-dot"></span><span id="blockAnimStatus" aria-live="polite">Выбери любой эффект — можно нажимать сколько угодно.</span></div><p class="block-anim-footnote">Анимации адаптированы под касания и учитывают настройку уменьшения движения на устройстве.</p>
    </div>`);
   const $=id=>w.querySelector('#'+id),logo=$('blockAnimLogo'),status=$('blockAnimStatus');
+  $('blockAnimExit')?.addEventListener('click',()=>window.blockReturnToEcosystemHome?.());
   const names={glow:'Neon glow запущен',flip:'3D flip запущен',wave:'Sound wave запущен',magnetic:'Magnetic запущен',gradient:'Liquid color запущен',orbit:'Orbit запущен',bounce:'Soft bounce запущен',glass:'Liquid glass запущен',morph:'Liquid morph запущен',ripple:'Ripple запущен',prism:'Prism 3D запущен',scan:'Light scan запущен',jelly:'Jelly motion запущен',pulse:'Pulse glow запущен'};
   function replay(node,cls){node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls)}
   function burst(){for(let i=0;i<10;i++){const p=document.createElement('i');p.className='block-anim-particle';p.style.setProperty('--angle',(i*36)+'deg');logo.appendChild(p);setTimeout(()=>p.remove(),950)}replay(logo,'is-playing');status.textContent='BLOCK ожил ✨'}
@@ -5532,13 +5557,19 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 <script>
 /* Apply winter appearance to the actual main services screen, even if it mounts late. */
 (function(){
-  function isWinterSeason(date){
+  function seasonFor(date){
     const month=date.getMonth();
-    return month===11 || month===0 || month===1;
+    if(month===11 || month===0 || month===1) return 'winter';
+    if(month>=2 && month<=4) return 'spring';
+    if(month>=5 && month<=7) return 'summer';
+    return 'autumn';
   }
   function updateWinterMode(){
     const home=document.getElementById('blockEcosystemHome');
-    if(home) home.classList.toggle('block-winter',isWinterSeason(new Date()));
+    if(!home) return;
+    const season=seasonFor(new Date());
+    home.classList.toggle('block-winter',season==='winter');
+    ['winter','spring','summer','autumn'].forEach(name=>home.classList.toggle('block-season-'+name,name===season));
   }
   updateWinterMode();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',updateWinterMode,{once:true});
