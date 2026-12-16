@@ -9,3 +9,8 @@ verify_jwt = false
 [functions.block-ai-search]
 # The function validates the BLOCK project's public publishable key in its handler.
 verify_jwt = false
+
+[functions.block-music-zvuk]
+# Public catalog proxy validates the project's publishable key itself.
+verify_jwt = false
+
