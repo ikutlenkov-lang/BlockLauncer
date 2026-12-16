@@ -4151,6 +4151,17 @@ authMode();boot();
     <div class="block-app-panel"><h3 style="margin:0 0 5px">⭕ Крестики-нолики</h3><div class="block-app-muted" id="blockTttStatus">Играй против друга на одном устройстве.</div><div class="block-game-grid" id="blockTttBoard"></div><div class="block-app-row"><button class="block-app-btn" id="blockTttReset">Новая партия</button></div><div class="block-app-muted" id="blockTttScore" style="margin-top:10px"></div></div>
     <div class="block-app-panel"><h3 style="margin:0 0 5px">⚡ Проверка реакции</h3><div class="block-app-muted">Дождись сигнала и нажми кнопку как можно быстрее.</div><div class="block-game-stat" style="margin-top:13px"><span id="blockReactionStatus">Готов?</span><strong id="blockReactionTime">—</strong></div><div class="block-app-row"><button class="block-app-btn primary" id="blockReactionStart">Начать</button><button class="block-app-btn" id="blockReactionHit" disabled>ЖМИ!</button></div><div class="block-app-muted" id="blockReactionBest" style="margin-top:10px"></div></div>
     <div class="block-app-panel"><h3 style="margin:0 0 5px">🖱️ Кликер</h3><div class="block-app-muted">Набирай клики и побей свой рекорд.</div><div class="block-game-stat" style="margin-top:13px">Кликов<strong id="blockClickCount">0</strong></div><div class="block-app-row"><button class="block-app-btn primary" id="blockClickButton">+1 клик</button><button class="block-app-btn" id="blockClickReset">Сбросить</button></div><div class="block-app-muted" id="blockClickBest" style="margin-top:10px"></div></div>
+    <div class="block-app-panel" style="grid-column:1/-1">
+     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><h3 style="margin:0 0 5px">❄️ Снежный двор</h3><div class="block-app-muted">Управляй лопатой курсором или пальцем. Снег постепенно заметает очищенные места обратно.</div></div>
+      <div class="block-game-stat" style="min-width:130px">Очищено<strong id="blockSnowPercent">0%</strong></div>
+     </div>
+     <div style="position:relative;margin-top:12px;border-radius:18px;overflow:hidden;background:#10243a;border:1px solid #ffffff20">
+      <canvas id="blockSnowCanvas" width="900" height="440" aria-label="Двор, который нужно очистить от снега" style="display:block;width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>
+      <div id="blockSnowHint" style="position:absolute;left:12px;bottom:12px;padding:8px 12px;border-radius:999px;background:#071526bb;color:#eaf6ff;font-size:12px;pointer-events:none;backdrop-filter:blur(8px)">Веди курсором по сугробам, чтобы расчистить дорожку</div>
+     </div>
+     <div class="block-app-row" style="margin-top:11px"><button class="block-app-btn primary" id="blockSnowReset">Засыпать двор заново</button><span class="block-app-muted" id="blockSnowStatus" aria-live="polite">Двор ещё полностью заметён.</span></div>
+    </div>
     <div class="block-app-panel"><h3 style="margin:0 0 5px">🐍 Змейка</h3><div class="block-app-muted">Собирай точки, не врезайся в стены и в собственный хвост.</div><div class="block-game-stat" style="margin-top:10px">Очки<strong id="blockSnakeScore">0</strong></div><div class="block-snake-stage"><canvas id="blockSnakeCanvas" class="block-snake-canvas" width="320" height="320" aria-label="Игра Змейка"></canvas></div><div class="block-app-row"><button class="block-app-btn primary" id="blockSnakeStart">Начать / заново</button><button class="block-app-btn" id="blockSnakePause">Пауза</button></div><div class="block-snake-controls"><button data-dir="up" aria-label="Вверх">↑</button><button data-dir="left" aria-label="Влево">←</button><button data-dir="down" aria-label="Вниз">↓</button><button data-dir="right" aria-label="Вправо">→</button></div><div class="block-app-muted" id="blockSnakeStatus" style="text-align:center;margin-top:8px">Нажми «Начать» или используй стрелки.</div><div class="block-app-muted" id="blockSnakeBest" style="margin-top:5px"></div></div>
    </div>
    <div class="block-snake-gameover" id="blockSnakeGameOver" aria-live="assertive" aria-hidden="true">
@@ -4189,6 +4200,44 @@ authMode();boot();
   document.addEventListener('keydown',keyHandler);
   const oldStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{stopSnake();clearTimeout(gameOverHideTimer);gameOverHideTimer=null;gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');if(gameOverHome&&gameOver.parentNode===document.body)gameOverHome.insertBefore(gameOver,gameOverAnchor&&gameOverAnchor.parentNode===gameOverHome?gameOverAnchor:null);document.removeEventListener('keydown',keyHandler);if(oldStop)oldStop()};
   updateSnakeMeta();paint();
+  // Snow Yard: a lightweight depth-map simulation with gradual wind drift.
+  const snowCanvas=w.querySelector('#blockSnowCanvas'),snowCtx=snowCanvas.getContext('2d');
+  const SW=180,SH=88;let snowDepth=new Float32Array(SW*SH),snowTimer=null,snowFrame=0,snowPointer=null,snowLastPaint=0,snowCleared=0;
+  const snowStatus=w.querySelector('#blockSnowStatus'),snowPercent=w.querySelector('#blockSnowPercent'),snowHint=w.querySelector('#blockSnowHint');
+  const snowIndex=(x,y)=>y*SW+x;
+  const seedSnow=()=>{for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const edge=Math.min(x,SW-1-x,y,SH-1-y);snowDepth[snowIndex(x,y)]=Math.max(.18,Math.min(1,.66+Math.random()*.31+(Math.sin(x*.11+y*.07)*.07)+(edge<3?-.12:0))) }};
+  const snowScene=()=>{
+   const cw=snowCanvas.width,ch=snowCanvas.height;
+   const sky=snowCtx.createLinearGradient(0,0,0,ch);sky.addColorStop(0,'#9bc9e8');sky.addColorStop(.56,'#d9edf8');sky.addColorStop(1,'#f3f9fc');snowCtx.fillStyle=sky;snowCtx.fillRect(0,0,cw,ch);
+   // Distant winter houses and fences.
+   snowCtx.fillStyle='#526f89';snowCtx.fillRect(0,174,cw,105);
+   for(let i=0;i<7;i++){const x=i*150-25; snowCtx.fillStyle=i%2?'#607f99':'#496b87';snowCtx.fillRect(x,115,112,100);snowCtx.fillStyle='#3d5a73';snowCtx.beginPath();snowCtx.moveTo(x-12,118);snowCtx.lineTo(x+56,68);snowCtx.lineTo(x+124,118);snowCtx.fill();snowCtx.fillStyle='#ffe9a8';snowCtx.fillRect(x+19,145,18,24);snowCtx.fillRect(x+70,145,18,24)}
+   snowCtx.fillStyle='#38566b';snowCtx.fillRect(0,248,cw,9);
+   // Yard ground and subtle paving.
+   snowCtx.fillStyle='#829bad';snowCtx.fillRect(0,257,cw,ch-257);
+   snowCtx.strokeStyle='#6c8799';snowCtx.globalAlpha=.35;snowCtx.lineWidth=2;
+   for(let x=0;x<cw;x+=75){snowCtx.beginPath();snowCtx.moveTo(x,260);snowCtx.lineTo(x-35,ch);snowCtx.stroke()}
+   for(let y=295;y<ch;y+=48){snowCtx.beginPath();snowCtx.moveTo(0,y);snowCtx.lineTo(cw,y+8);snowCtx.stroke()}snowCtx.globalAlpha=1;
+   // Snow piles are drawn from the editable depth grid.
+   const cellW=cw/SW,cellH=ch/SH;
+   for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const d=snowDepth[snowIndex(x,y)];if(d<.035)continue;const wave=Math.sin(x*.23+y*.14)*2; snowCtx.fillStyle=d>.72?'#fff':'#e7f5fc';snowCtx.globalAlpha=.28+d*.7;snowCtx.fillRect(x*cellW,y*cellH-wave,cellW+1,cellH+1);snowCtx.globalAlpha=1}
+   // A few drifting snowflakes.
+   snowCtx.fillStyle='#fff';for(let i=0;i<42;i++){const x=(i*97+snowFrame*.42)%cw,y=(i*53+snowFrame*.8)%(ch-15);snowCtx.globalAlpha=.35+(i%4)*.12;snowCtx.beginPath();snowCtx.arc(x,y,1.2+(i%3)*.45,0,Math.PI*2);snowCtx.fill()}snowCtx.globalAlpha=1;
+   // Small shovel cursor marker.
+   if(snowPointer){snowCtx.strokeStyle='#31536d';snowCtx.lineWidth=3;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,25,0,Math.PI*2);snowCtx.stroke();snowCtx.strokeStyle='#ffffff';snowCtx.lineWidth=2;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,22,0,Math.PI*2);snowCtx.stroke()}
+  };
+  const snowStats=()=>{let sum=0;for(const d of snowDepth)sum+=d;const cleared=Math.round((1-sum/snowDepth.length)*100);snowPercent.textContent=cleared+'%';snowStatus.textContent=cleared>=75?'Отличная работа! Двор почти чистый.':cleared>=35?'Уже заметно чище — продолжай!':'Снег ещё лежит толстым слоем.';};
+  const shovelSnow=(px,py)=>{const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=8,ry=7;for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,dist=dx*dx+dy*dy;if(dist<1)snowDepth[snowIndex(x,y)]=Math.max(0,snowDepth[snowIndex(x,y)]-.24*(1-dist*.45))}};
+  const snowCoords=e=>{const r=snowCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*snowCanvas.width,y:(e.clientY-r.top)/r.height*snowCanvas.height}};
+  snowCanvas.addEventListener('pointerdown',e=>{snowCanvas.setPointerCapture(e.pointerId);snowPointer=snowCoords(e);shovelSnow(snowPointer.x,snowPointer.y);snowStats();snowScene()});
+  snowCanvas.addEventListener('pointermove',e=>{snowPointer=snowCoords(e);if(e.buttons||e.pressure>0){shovelSnow(snowPointer.x,snowPointer.y);snowStats()}snowScene()});
+  snowCanvas.addEventListener('pointerup',()=>{snowPointer=null;snowScene()});
+  snowCanvas.addEventListener('pointercancel',()=>{snowPointer=null;snowScene()});
+  snowCanvas.addEventListener('pointerleave',()=>{snowPointer=null;snowScene()});
+  const startSnow=()=>{clearInterval(snowTimer);seedSnow();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}snowStats()}snowScene()},90)};
+  w.querySelector('#blockSnowReset').onclick=startSnow;
+  startSnow();
+  const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);if(oldArcadeStop)oldArcadeStop()};
  }
  function openApp(key){
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
