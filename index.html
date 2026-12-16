@@ -1098,7 +1098,7 @@ async function addMessage(m){
  historyIds.add(key);
  const mine=String(m.sender_id)===String(me.id);
  const el=document.createElement('div');
- el.className='bubble'+(mine?' mine':'');
+ el.className='bubble block-message-enter'+(mine?' mine':'');
  el.dataset.messageId=String(m.id);
  el.dataset.senderId=String(m.sender_id);
  el.dataset.favorite=isFavoritesChat()?'1':'0';
@@ -2950,13 +2950,29 @@ authMode();boot();
  const shell=document.querySelector('.shell');
  const pages=document.getElementById('blockGlobalPages');
  if(!nav||!shell||!pages)return;
+ const navIndicator=document.createElement('span');
+ navIndicator.className='block-nav-indicator';
+ navIndicator.setAttribute('aria-hidden','true');
+ nav.insertBefore(navIndicator,nav.firstChild);
+ function moveNavIndicator(button){
+  if(!button){navIndicator.style.opacity='0';return;}
+  const navRect=nav.getBoundingClientRect(),buttonRect=button.getBoundingClientRect();
+  navIndicator.style.width=buttonRect.width+'px';
+  navIndicator.style.height=buttonRect.height+'px';
+  navIndicator.style.transform='translate3d('+(buttonRect.left-navRect.left)+'px,'+(buttonRect.top-navRect.top)+'px,0)';
+  navIndicator.style.opacity='1';
+ }
  const settingsHost=document.getElementById('blockSettingsView');
  const settingsPanel=document.getElementById('settingsScreen');
  if(settingsHost&&settingsPanel&&settingsPanel.parentElement!==settingsHost)settingsHost.appendChild(settingsPanel);
  const sidebar=document.getElementById('sidebar');
  function markActive(tab){
-  nav.querySelectorAll('[data-block-tab]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blockTab===tab)));
+  const tabs=[...nav.querySelectorAll('[data-block-tab]')];
+  tabs.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blockTab===tab)));
+  moveNavIndicator(tabs.find(item=>item.dataset.blockTab===tab)||null);
  }
+ markActive(nav.querySelector('[aria-pressed="true"]')?.dataset.blockTab||'messenger');
+ window.addEventListener('resize',()=>moveNavIndicator(nav.querySelector('[aria-pressed="true"]')));
  function resetPageSections(){
   pages.querySelectorAll(':scope > section').forEach(section=>{section.style.display=''});
  }
@@ -3387,7 +3403,8 @@ authMode();boot();
 
   const findLearnedPair=question=>{const key=normalizeLearning(question);if(!key||!isQuestion(question))return null;const exact=[...learnedPairs].reverse().find(item=>item.key===key);if(exact)return exact;const tokens=meaningfulTokens(question);if(tokens.length<2)return null;let best=null,bestScore=0;for(const item of learnedPairs){const saved=meaningfulTokens(item.question);if(saved.length<2)continue;const common=tokens.filter(token=>saved.includes(token)).length,smaller=Math.min(tokens.length,saved.length),larger=Math.max(tokens.length,saved.length),score=common/smaller;if(common>=2&&score>=0.9&&larger/smaller<=1.6&&score>bestScore){best=item;bestScore=score}}return best};
   const findLearnedFact=question=>{if(!isQuestion(question))return null;const queryTokens=meaningfulTokens(question);for(const item of [...learnedFacts].reverse()){const factTokens=meaningfulTokens(item.text),common=queryTokens.filter(token=>factTokens.includes(token));if(common.length>=2||(queryTokens.length===1&&common.length===1&&queryTokens[0].length>=5))return item.text}return null};
-  const draw=()=>{chat.innerHTML='';history.forEach(m=>{if(m.role==='ai'&&m.text==='__BLOCK_AI_THINKING__'){const indicator=document.createElement('div');indicator.className='block-ai-thinking';indicator.setAttribute('aria-label','BLOCK AI ищет и анализирует информацию');const logo=document.createElement('div');logo.className='block-ai-thinking-logo';logo.textContent='B';indicator.appendChild(logo);const copy=document.createElement('div');copy.className='block-ai-thinking-copy';const title=document.createElement('div');title.className='block-ai-thinking-title';title.textContent='BLOCK AI думает';const dots=document.createElement('span');dots.className='block-ai-thinking-dots';for(let i=0;i<3;i++)dots.appendChild(document.createElement('i'));title.appendChild(dots);const subtitle=document.createElement('div');subtitle.className='block-ai-thinking-subtitle';subtitle.textContent='Учитываю контекст, читаю источники и сверяю факты';copy.append(title,subtitle);indicator.appendChild(copy);chat.appendChild(indicator);return}const bubble=document.createElement('div');bubble.className='block-ai-msg '+(m.role==='user'?'user':'');bubble.style.whiteSpace='pre-wrap';bubble.style.overflowWrap='anywhere';const parts=String(m.text||'').split(/(https?:\/\/[^\s<]+)/g);parts.forEach(part=>{if(/^https?:\/\//i.test(part)){let raw=part,tail='';while(/[),.!?;:]$/.test(raw)){tail=raw.slice(-1)+tail;raw=raw.slice(0,-1)}try{const u=new URL(raw);if(u.protocol==='https:'||u.protocol==='http:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=raw;a.style.color='#8fb1ff';a.style.textDecoration='underline';a.style.wordBreak='break-all';bubble.appendChild(a);if(tail)bubble.appendChild(document.createTextNode(tail));return}}catch{}}bubble.appendChild(document.createTextNode(part))});chat.appendChild(bubble)});chat.scrollTop=chat.scrollHeight};
+  let thinkingSubtitle='Подбираю ответ…';
+  const draw=()=>{chat.innerHTML='';history.forEach(m=>{if(m.role==='ai'&&m.text==='__BLOCK_AI_THINKING__'){const indicator=document.createElement('div');indicator.className='block-ai-thinking';indicator.setAttribute('aria-label','BLOCK AI готовит ответ');const logo=document.createElement('div');logo.className='block-ai-thinking-logo';logo.textContent='B';indicator.appendChild(logo);const copy=document.createElement('div');copy.className='block-ai-thinking-copy';const title=document.createElement('div');title.className='block-ai-thinking-title';title.textContent='BLOCK AI думает';const dots=document.createElement('span');dots.className='block-ai-thinking-dots';for(let i=0;i<3;i++)dots.appendChild(document.createElement('i'));title.appendChild(dots);const subtitle=document.createElement('div');subtitle.className='block-ai-thinking-subtitle';subtitle.textContent=thinkingSubtitle;copy.append(title,subtitle);indicator.appendChild(copy);chat.appendChild(indicator);return}const bubble=document.createElement('div');bubble.className='block-ai-msg '+(m.role==='user'?'user':'');bubble.style.whiteSpace='pre-wrap';bubble.style.overflowWrap='anywhere';const parts=String(m.text||'').split(/(https?:\/\/[^\s<]+)/g);parts.forEach(part=>{if(/^https?:\/\//i.test(part)){let raw=part,tail='';while(/[),.!?;:]$/.test(raw)){tail=raw.slice(-1)+tail;raw=raw.slice(0,-1)}try{const u=new URL(raw);if(u.protocol==='https:'||u.protocol==='http:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=raw;a.style.color='#8fb1ff';a.style.textDecoration='underline';a.style.wordBreak='break-all';bubble.appendChild(a);if(tail)bubble.appendChild(document.createTextNode(tail));return}}catch{}}bubble.appendChild(document.createTextNode(part))});chat.appendChild(bubble)});chat.scrollTop=chat.scrollHeight};
   const answer=q=>{
    const t=q.toLowerCase().trim(),lastUser=[...history].reverse().find(m=>m.role==='user'&&m.text!==q);
    if(isContextualFollowUp(q)&&!buildContextualSearchQuery(q).topic)return 'Конечно. Только уточни, к какой теме нужна инструкция или подробное объяснение — я не хочу угадывать и искать не то.';
@@ -3431,9 +3448,9 @@ authMode();boot();
    return 'Понял тебя. Чтобы ответить точнее, добавь немного деталей: что именно хочешь узнать или получить в итоге? Я могу объяснить простыми словами, привести пример или предложить пошаговый план.';
   };
   const sendButton=w.querySelector('#blockAISend');let sending=false;
-  const send=async()=>{const q=input.value.trim();if(!q||sending)return;sending=true;sendButton.disabled=true;input.disabled=true;sendButton.textContent='Думаю…';input.value='';learnFactFromUser(q);const localResponse=answer(q),searchContext=buildContextualSearchQuery(q),useWeb=shouldSearchWeb(q,localResponse,searchContext);history.push({role:'user',text:q});if(useWeb){history.push({role:'ai',text:'__BLOCK_AI_THINKING__'});if(webStatus)webStatus.textContent='Учитываю контекст диалога, проверяю независимые сайты и составляю сводку…'}else if(webStatus){webStatus.textContent='Короткий ответ: использую локальные знания.'}draw();let response=localResponse,webSucceeded=false;
-   if(useWeb){try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),23000);let result;try{const res=await fetch(window.BLOCK_SUPABASE_URL+'/functions/v1/block-ai-search',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.BLOCK_SUPABASE_ANON_KEY},body:JSON.stringify({query:searchContext.topic?(searchContext.topic+' '+q):q,originalQuestion:q,topic:searchContext.topic}),signal:controller.signal});result=await res.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));if(!res.ok||!result.ok)throw new Error(result.error||('HTTP '+res.status))}finally{clearTimeout(timer)}const sources=Array.isArray(result.results)?result.results:[];const verifiedSources=sources.filter(item=>sourceSupportsGta6([q,searchContext.topic].join(' '),item));response=String(result.summary||'Не удалось составить короткий ответ.');if(isGta6Search([q,searchContext.topic].join(' '))&&!summarySupportsGta6([q,searchContext.topic].join(' '),response,verifiedSources)){response='Я нашёл страницы, но не смог подтвердить, что они действительно относятся к GTA 6. Отбросил посторонние результаты и не буду выдавать случайную инструкцию за ответ. Попробуй немного уточнить запрос.';}response=response.replaceAll('\\n','\n').replaceAll('/n','\n').replaceAll('\\r',' ').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').replace(/\s+([,.!?])/g,'$1').trim();const sourceNames=[...new Set((isGta6Search([q,searchContext.topic].join(' '))?verifiedSources:sources).slice(0,4).map(item=>String(item.domain||'').trim()).filter(Boolean))];if(sourceNames.length&&!/сверил материалы с сайтов:/i.test(response))response+='\n\nПроверенные сайты: '+sourceNames.join(', ')+'.';rememberWebCache(q,response);webSucceeded=true;if(webStatus)webStatus.textContent='Готово: прочитано '+(Number(result.pagesRead)||0)+' страниц, подтверждено по теме '+(verifiedSources.length)+' источников.'}catch(error){const reason=error?.name==='AbortError'?'поиск занял слишком много времени':String(error?.message||error);response='Сейчас не удалось проверить интернет-источники ('+reason+'). Не буду придумывать ответ: повтори запрос чуть позже.';if(webStatus)webStatus.textContent='Не удалось завершить проверку источников.'}history.pop()}
-   history.push({role:'ai',text:response});if(!useWeb&&!response.startsWith('Из локального кеша SearXNG'))learnAnswerPair(q,response);history=history.slice(-100);save();updateLearningStatus();input.disabled=false;sendButton.disabled=false;sendButton.textContent='Отправить';sending=false;draw();input.focus()};
+  const send=async()=>{const q=input.value.trim();if(!q||sending)return;sending=true;sendButton.disabled=true;input.disabled=true;sendButton.textContent='Думаю…';input.value='';learnFactFromUser(q);const localResponse=answer(q),searchContext=buildContextualSearchQuery(q),useWeb=shouldSearchWeb(q,localResponse,searchContext);history.push({role:'user',text:q});thinkingSubtitle=useWeb?'Учитываю контекст, читаю источники и сверяю факты':'Подбираю ответ…';history.push({role:'ai',text:'__BLOCK_AI_THINKING__'});if(useWeb){if(webStatus)webStatus.textContent='Учитываю контекст диалога, проверяю независимые сайты и составляю сводку…'}else if(webStatus){webStatus.textContent='Короткий ответ: использую локальные знания.'}draw();if(!useWeb)await new Promise(resolve=>setTimeout(resolve,260));let response=localResponse,webSucceeded=false;
+   if(useWeb){try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),23000);let result;try{const res=await fetch(window.BLOCK_SUPABASE_URL+'/functions/v1/block-ai-search',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.BLOCK_SUPABASE_ANON_KEY},body:JSON.stringify({query:searchContext.topic?(searchContext.topic+' '+q):q,originalQuestion:q,topic:searchContext.topic}),signal:controller.signal});result=await res.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));if(!res.ok||!result.ok)throw new Error(result.error||('HTTP '+res.status))}finally{clearTimeout(timer)}const sources=Array.isArray(result.results)?result.results:[];const verifiedSources=sources.filter(item=>sourceSupportsGta6([q,searchContext.topic].join(' '),item));response=String(result.summary||'Не удалось составить короткий ответ.');if(isGta6Search([q,searchContext.topic].join(' '))&&!summarySupportsGta6([q,searchContext.topic].join(' '),response,verifiedSources)){response='Я нашёл страницы, но не смог подтвердить, что они действительно относятся к GTA 6. Отбросил посторонние результаты и не буду выдавать случайную инструкцию за ответ. Попробуй немного уточнить запрос.';}response=response.replaceAll('\\n','\n').replaceAll('/n','\n').replaceAll('\\r',' ').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').replace(/\s+([,.!?])/g,'$1').trim();const sourceNames=[...new Set((isGta6Search([q,searchContext.topic].join(' '))?verifiedSources:sources).slice(0,4).map(item=>String(item.domain||'').trim()).filter(Boolean))];if(sourceNames.length&&!/сверил материалы с сайтов:/i.test(response))response+='\n\nПроверенные сайты: '+sourceNames.join(', ')+'.';rememberWebCache(q,response);webSucceeded=true;if(webStatus)webStatus.textContent='Готово: прочитано '+(Number(result.pagesRead)||0)+' страниц, подтверждено по теме '+(verifiedSources.length)+' источников.'}catch(error){const reason=error?.name==='AbortError'?'поиск занял слишком много времени':String(error?.message||error);response='Сейчас не удалось проверить интернет-источники ('+reason+'). Не буду придумывать ответ: повтори запрос чуть позже.';if(webStatus)webStatus.textContent='Не удалось завершить проверку источников.'}}
+   history.pop();history.push({role:'ai',text:response});if(!useWeb&&!response.startsWith('Из локального кеша SearXNG'))learnAnswerPair(q,response);history=history.slice(-100);save();updateLearningStatus();input.disabled=false;sendButton.disabled=false;sendButton.textContent='Отправить';sending=false;draw();input.focus()};
   sendButton.onclick=send;input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   w.querySelector('#blockAIClear').onclick=()=>{history=[];localStorage.removeItem('block_ai_history_v1');draw()};
   w.querySelector('#blockAIClearMemory').onclick=()=>{memory=[];learnedFacts=[];learnedPairs=[];webCache=[];saveMemory();saveLearned();saveWebCache();updateLearningStatus();draw()};
@@ -4364,6 +4381,42 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 #blockStartupSplash .splash-stage::after{
  content:none!important;
 }
+</style>
+
+
+<style id="block-four-delight-effects-v1">
+/* Messenger: new messages arrive with a short, light spring. */
+@keyframes blockMessengerMessageIn{
+  0%{opacity:0;transform:translate3d(0,10px,0) scale(.975)}
+  72%{opacity:1;transform:translate3d(0,-1px,0) scale(1.006)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.bubble.block-message-enter{
+  animation:blockMessengerMessageIn .27s cubic-bezier(.2,.8,.2,1) both;
+  transform-origin:left bottom;
+}
+.bubble.block-message-enter.mine{transform-origin:right bottom}
+
+/* Global navigation: one glass pill glides under the selected tab. */
+#blockGlobalNav{grid-template-columns:repeat(3,minmax(0,1fr))}
+#blockGlobalNav .block-nav-indicator{
+  position:absolute;z-index:0;left:0;top:0;box-sizing:border-box;
+  border:1px solid rgba(157,194,255,.34);border-radius:16px;
+  background:linear-gradient(145deg,rgba(71,127,233,.88),rgba(40,88,183,.82));
+  box-shadow:0 5px 18px rgba(40,105,217,.34),inset 0 1px rgba(255,255,255,.2);
+  pointer-events:none;opacity:0;will-change:transform,width,height;
+  transition:transform .34s cubic-bezier(.2,.8,.2,1),width .34s cubic-bezier(.2,.8,.2,1),height .34s cubic-bezier(.2,.8,.2,1),opacity .16s ease;
+}
+#blockGlobalNav .block-global-tab{position:relative;z-index:1}
+#blockGlobalNav .block-global-tab[aria-pressed="true"]{
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .bubble.block-message-enter{animation:none!important}
+  #blockGlobalNav .block-nav-indicator{transition:none!important}
+}
+.no-motion .bubble.block-message-enter{animation:none!important}
+.no-motion #blockGlobalNav .block-nav-indicator{transition:none!important}
 </style>
 
 </body>
