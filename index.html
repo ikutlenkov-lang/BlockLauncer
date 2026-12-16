@@ -3004,7 +3004,56 @@ authMode();boot();
    document.querySelectorAll('.workspace-panel').forEach(panel=>{if(panel!==settings)panel.classList.add('hidden')});
   }
  }
+ let holdTimer=null,dragging=false,suppressClick=false,dragPointerId=null,dragCandidate=null;
+ const DRAG_HOLD_MS=230;
+ function tabAtX(clientX){
+  const tabs=[...nav.querySelectorAll('[data-block-tab]')];
+  if(!tabs.length)return null;
+  return tabs.reduce((best,tab)=>{
+   const r=tab.getBoundingClientRect(),center=r.left+r.width/2;
+   return !best||Math.abs(center-clientX)<best.distance?{tab,distance:Math.abs(center-clientX)}:best;
+  },null)?.tab||null;
+ }
+ function beginGlassDrag(event){
+  const button=event.target.closest('[data-block-tab]');
+  if(!button||event.button!==undefined&&event.button!==0)return;
+  clearTimeout(holdTimer);dragging=false;dragCandidate=button;dragPointerId=event.pointerId;
+  holdTimer=setTimeout(()=>{
+   dragging=true;suppressClick=true;
+   nav.classList.add('block-nav-dragging');
+   navIndicator.classList.add('is-grabbed');
+   dragCandidate=tabAtX(event.clientX)||button;
+   moveNavIndicator(dragCandidate);
+   try{nav.setPointerCapture(dragPointerId)}catch{}
+  },DRAG_HOLD_MS);
+ }
+ function moveGlassDrag(event){
+  if(!dragging||event.pointerId!==dragPointerId)return;
+  event.preventDefault();
+  const next=tabAtX(event.clientX);
+  if(next&&next!==dragCandidate){dragCandidate=next;moveNavIndicator(next)}
+ }
+ function finishGlassDrag(event,cancelled=false){
+  if(event.pointerId!==dragPointerId)return;
+  clearTimeout(holdTimer);holdTimer=null;
+  if(dragging){
+   const target=cancelled?nav.querySelector('[aria-pressed="true"]'):dragCandidate;
+   nav.classList.remove('block-nav-dragging');
+   navIndicator.classList.remove('is-grabbed');
+   if(target)activate(target.dataset.blockTab);
+   else moveNavIndicator(nav.querySelector('[aria-pressed="true"]'));
+   suppressClick=true;
+   setTimeout(()=>{suppressClick=false},80);
+  }
+  dragging=false;dragPointerId=null;dragCandidate=null;
+ }
+ nav.addEventListener('pointerdown',beginGlassDrag);
+ nav.addEventListener('pointermove',moveGlassDrag,{passive:false});
+ nav.addEventListener('pointerup',event=>finishGlassDrag(event,false));
+ nav.addEventListener('pointercancel',event=>finishGlassDrag(event,true));
+ nav.addEventListener('lostpointercapture',event=>{if(dragging)finishGlassDrag(event,true)});
  nav.addEventListener('click',event=>{
+  if(suppressClick){event.preventDefault();event.stopPropagation();suppressClick=false;return}
   const button=event.target.closest('[data-block-tab]');
   if(button)activate(button.dataset.blockTab);
  });
@@ -4417,6 +4466,40 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 }
 .no-motion .bubble.block-message-enter{animation:none!important}
 .no-motion #blockGlobalNav .block-nav-indicator{transition:none!important}
+</style>
+
+<style id="block-ios26-clock-glass-drag-v1">
+/* iOS 26 Clock-inspired long-press selection loupe for BLOCK navigation. */
+#blockGlobalNav{position:relative;isolation:isolate;touch-action:pan-y}
+#blockGlobalNav .block-nav-indicator{
+  transform-origin:center;
+}
+#blockGlobalNav .block-nav-indicator.is-grabbed{
+  z-index:4;
+  border:1px solid rgba(232,244,255,.72);
+  border-radius:21px;
+  background:
+    radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.62),transparent 44%),
+    linear-gradient(145deg,rgba(190,220,255,.48),rgba(83,139,235,.52) 48%,rgba(32,73,153,.62));
+  box-shadow:0 12px 30px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.18) inset,0 0 26px rgba(114,173,255,.46);
+  backdrop-filter:blur(18px) saturate(1.8);
+  -webkit-backdrop-filter:blur(18px) saturate(1.8);
+  transform-origin:center;
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),width .16s ease,height .16s ease,border-radius .16s ease,background .16s ease,box-shadow .16s ease;
+  animation:blockClockLoupePop .22s cubic-bezier(.2,.9,.25,1) both;
+}
+#blockGlobalNav .block-nav-indicator.is-grabbed::before{
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,255,255,.34),transparent 42%,rgba(180,213,255,.13));
+}
+#blockGlobalNav.block-nav-dragging{user-select:none;-webkit-user-select:none}
+#blockGlobalNav.block-nav-dragging .block-global-tab{transition:filter .12s ease,transform .12s ease}
+#blockGlobalNav.block-nav-dragging .block-global-tab[aria-pressed="true"]{filter:brightness(1.14)}
+@keyframes blockClockLoupePop{0%{scale:.82}70%{scale:1.07}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){
+ #blockGlobalNav .block-nav-indicator.is-grabbed{animation:none!important;transition:none!important}
+}
+.no-motion #blockGlobalNav .block-nav-indicator.is-grabbed{animation:none!important;transition:none!important}
 </style>
 
 </body>
