@@ -3575,6 +3575,7 @@ authMode();boot();
    if(app.querySelector('#bmPlaylistCss'))return;
    const style=document.createElement('style');style.id='bmPlaylistCss';
    style.textContent=`
+    #blockMusicApp #bmContent.hidden{display:none!important}
     #blockMusicApp #bmPlaylistScreen{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:18px 20px 28px}
     #blockMusicApp #bmPlaylistScreen.hidden{display:none!important}
     #blockMusicApp .bm-pl-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
