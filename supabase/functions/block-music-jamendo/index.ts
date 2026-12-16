@@ -3,7 +3,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "apikey, authorization, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const TEST_CLIENT_ID = "709fa152"; // Official Jamendo read-API test ID only.
 const rateBuckets = new Map<string, { started: number; count: number }>();
 const searchCache = new Map<string, { time: number; tracks: any[] }>();
 function reply(body: Record<string, unknown>, status = 200) {
@@ -31,8 +30,9 @@ function safeHttps(value: unknown) {
   try { const url = new URL(value); return url.protocol === "https:" ? url.href : ""; } catch { return ""; }
 }
 async function jamendoTracks(params: Record<string, string>) {
-  // Set JAMENDO_CLIENT_ID as a Supabase function secret after registering a permanent Jamendo app.
-  const clientId = Deno.env.get("JAMENDO_CLIENT_ID") || TEST_CLIENT_ID;
+  // JAMENDO_CLIENT_ID must be configured as a Supabase function secret; never use the public test ID in production.
+  const clientId = Deno.env.get("JAMENDO_CLIENT_ID");
+  if (!clientId) throw new Error("Не задан секрет JAMENDO_CLIENT_ID в Supabase.");
   const url = new URL("https://api.jamendo.com/v3.0/tracks/");
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("format", "json");
@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
       const limit = Math.max(1, Math.min(30, Number(payload?.limit) || 24));
       const cacheKey = query.toLocaleLowerCase() + "|" + limit;
       const cached = searchCache.get(cacheKey);
-      if (cached && Date.now() - cached.time < 90000) return reply({ ok: true, tracks: cached.tracks, cached: true, clientIdMode: Deno.env.get("JAMENDO_CLIENT_ID") ? "configured" : "temporary-test" });
+      if (cached && Date.now() - cached.time < 90000) return reply({ ok: true, tracks: cached.tracks, cached: true, clientIdMode: "configured" });
       const results = await jamendoTracks({ search: query, limit: String(limit) });
       const tracks = results.map(normalizeTrack).filter((track: any) => /^\d{1,20}$/.test(track.id));
       searchCache.set(cacheKey, { time: Date.now(), tracks });
