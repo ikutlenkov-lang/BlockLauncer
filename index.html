@@ -4193,7 +4193,7 @@ authMode();boot();
  function openApp(key){
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
-  if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=detail.querySelector('[data-block-home]');if(back){back.innerHTML='← <span>Назад</span>';back.setAttribute('aria-label','Назад в BLOCK')}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
+  if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=document.getElementById('vitaBackToBlock');if(back)back.addEventListener('click',()=>window.blockReturnToEcosystemHome?.(),{once:true});const vita=document.getElementById('blockVitaApp');if(vita){['winter','spring','summer','autumn'].forEach(season=>vita.classList.toggle('block-vita-season-'+season,portal.classList.contains('block-season-'+season)))}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
   if(key==='animations'){openAnimations();return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
@@ -4230,7 +4230,8 @@ authMode();boot();
 
 <template id="blockVitaTemplate"><div id="blockVitaApp"><div class="wrap">
 <header class="top">
- <div class="brand"><div class="logo">B</div>BloVito</div>
+ <div class="brand"><div class="logo">B</div><span>BloVito<small class="vita-brand-sub">BLOCK MARKETPLACE</small></span></div>
+ <button type="button" class="ghost vita-back" id="vitaBackToBlock" aria-label="Вернуться в BLOCK">⌂ <span>BLOCK</span></button>
  <nav class="nav hidden" id="nav"><button class="active" data-page="market">Маркет</button><button data-page="my">Мои объявления</button><button data-page="orders">Покупки</button><button data-page="chat">Сообщения</button><button data-page="notices">Уведомления</button></nav>
  <div class="row" id="userbar"></div>
 </header>
@@ -4319,6 +4320,40 @@ authMode();boot();
  #blockVitaApp .card:hover{transform:none;box-shadow:none}
  #blockVitaApp button:hover:not(:disabled){transform:none;box-shadow:none}
 }
+</style>
+<style id="block-vita-block-integration">
+/* BloVito is a native BLOCK section: shared canvas, shared navigation language. */
+#blockEcosystemHome.block-vita-fullscreen #blockPortalDetail .block-portal-home-btn{display:none!important}
+#blockEcosystemHome.block-vita-fullscreen #blockPortalDetail{padding:0!important}
+#blockEcosystemHome.block-vita-fullscreen #blockVitaApp{min-height:100dvh;background:transparent!important}
+#blockVitaApp .wrap{max-width:1240px!important;padding:clamp(14px,2.2vw,28px)!important}
+#blockVitaApp .top{position:sticky;top:0;z-index:40;margin:0 0 22px;padding:12px 14px;border:1px solid #ffffff18;border-radius:20px;background:linear-gradient(115deg,#111d31eF,#151a2beF);box-shadow:0 12px 38px #02071355;backdrop-filter:blur(22px) saturate(145%)}
+#blockVitaApp .brand{gap:12px}
+#blockVitaApp .brand .logo{position:relative;box-shadow:0 7px 22px #7773ff35,inset 0 1px 1px #ffffffaa}
+#blockVitaApp .vita-brand-sub{display:block;margin-top:1px;color:#8fa2bf;font-size:9px;line-height:1.2;font-weight:800;letter-spacing:1.7px}
+#blockVitaApp .vita-back{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;background:#ffffff0a!important;border:1px solid #ffffff22!important;color:#eaf2ff!important}
+#blockVitaApp .hero{margin-top:18px}
+#blockVitaApp .auth{margin:clamp(32px,7vh,80px) auto}
+#blockVitaApp .footer{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+#blockVitaApp.block-vita-season-winter{--bg:#081526;--panel:#11243a;--panel2:#19314b;--line:#34516b;--a:#75aef5;--b:#9be7f2;background:radial-gradient(ellipse at 8% 0%,#234b70 0,transparent 38%),radial-gradient(ellipse at 96% 28%,#1b4960 0,transparent 32%),linear-gradient(180deg,#081526,#0b1b2c 65%,#0a1726)!important}
+#blockVitaApp.block-vita-season-winter .top{border-color:#9edbff38;background:linear-gradient(115deg,#102b43ed,#142b40ed);box-shadow:0 12px 38px #020c1c77}
+#blockVitaApp.block-vita-season-winter .logo{background:linear-gradient(145deg,#f5fbff,#b8dfff 52%,#69bde8)!important;color:#12304a!important}
+#blockVitaApp.block-vita-season-winter .hero{border-color:#8ecdfb55;background:radial-gradient(ellipse at 85% 0%,#b7eaff20,transparent 50%),linear-gradient(115deg,#183c5a,#142c43 72%)}
+#blockVitaApp.block-vita-season-winter .panel,#blockVitaApp.block-vita-season-winter .card{border-color:#5e88a455;background:linear-gradient(155deg,#142b42,#102237)}
+#blockVitaApp.block-vita-season-winter .notice{border-color:#7cb9e34d;background:linear-gradient(120deg,#173b55,#183246);color:#d9efff}
+#blockVitaApp.block-vita-season-winter .field{background:#10263a;border-color:#36566f}
+#blockVitaApp.block-vita-season-winter .item{background:#18334b;border-color:#42617b}
+#blockVitaApp.block-vita-season-winter .stat{background:#0b1d2caa;border-color:#a8dfff2b}
+#blockVitaApp.block-vita-season-winter .nav button.active{background:#244967;border-color:#83c9f5;color:#fff}
+#blockVitaApp.block-vita-season-winter button:not(.ghost){background:linear-gradient(120deg,#438dc9,#3275ad)}
+#blockVitaApp.block-vita-season-winter .price,#blockVitaApp.block-vita-season-winter .coin{color:#c5ecff}
+#blockVitaApp.block-vita-season-winter .card:hover{border-color:#a2dfff;box-shadow:0 12px 30px #8bd7ff18}
+#blockVitaApp.block-vita-season-winter .logo:after{content:"❄️";position:absolute;right:-9px;top:-10px;width:23px;height:23px;display:grid;place-items:center;border:1px solid #fff;border-radius:50%;background:linear-gradient(145deg,#fff,#d9f0ff);font-size:13px;box-shadow:0 3px 9px #0005}
+#blockVitaApp.block-vita-season-spring{--a:#8e8af0;--b:#73d6b2}
+#blockVitaApp.block-vita-season-summer{--a:#e5a34d;--b:#48c8bd}
+#blockVitaApp.block-vita-season-autumn{--a:#c77c4d;--b:#d5a65a}
+@media(max-width:700px){#blockVitaApp .wrap{padding:10px!important}#blockVitaApp .top{top:0;margin:0 0 15px;padding:10px;border-radius:0 0 17px 17px;gap:9px}#blockVitaApp .brand{font-size:21px}#blockVitaApp .vita-back{padding:9px 11px}#blockVitaApp .nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}#blockVitaApp .nav button{flex:0 0 auto}#blockVitaApp .hero{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){#blockVitaApp *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style></template>
 <script type="module">import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
 
@@ -5569,7 +5604,7 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
     if(!home) return;
     const season=seasonFor(new Date());
     home.classList.toggle('block-winter',season==='winter');
-    ['winter','spring','summer','autumn'].forEach(name=>home.classList.toggle('block-season-'+name,name===season));
+    ['winter','spring','summer','autumn'].forEach(name=>{home.classList.toggle('block-season-'+name,name===season);const vita=document.getElementById('blockVitaApp');if(vita)vita.classList.toggle('block-vita-season-'+name,name===season)});
   }
   updateWinterMode();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',updateWinterMode,{once:true});
