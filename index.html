@@ -5352,28 +5352,75 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 @media(max-width:600px){#blockEcosystemHome.block-music-open #blockMusicApp .bm-top{min-height:70px!important;padding:11px 15px 8px!important}#blockEcosystemHome.block-music-open #blockMusicApp .bm-content{padding:7px 12px 16px!important}#blockEcosystemHome.block-music-open #blockMusicApp .bm-track{min-height:62px!important}#blockEcosystemHome.block-music-open #blockMusicApp .bm-player-art-wrap{width:min(66vw,32vh)!important}}
 @media(prefers-reduced-motion:reduce){#blockMusicApp *{animation:none!important;transition:none!important}}
 
-/* BLOCK winter accents: main ecosystem home only. Dec 1 — Feb 28/29 */
-#blockEcosystemHome.block-winter .block-portal-head{position:relative}
-#blockEcosystemHome.block-winter .block-portal-head:after{content:"";position:absolute;left:0;right:0;top:-8px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#d9efff 20%,#fff 50%,#b7dcff 80%,transparent);opacity:.75;pointer-events:none}
-#blockEcosystemHome.block-winter .block-portal-mark{box-shadow:0 0 0 1px #d9efff44,0 12px 36px #8bcaff35}
-#blockEcosystemHome.block-winter .block-portal-chip{border-color:#b9dcff55;color:#d8ecff}
-#blockEcosystemHome.block-winter .block-portal-eyebrow{color:#b9dcff}
-#blockEcosystemHome.block-winter .block-portal-card{border-color:#c5e4ff20}
+/* BLOCK winter home theme: clear frosty styling, no snowfall or banner text */
+#blockEcosystemHome.block-winter{
+ background:
+  radial-gradient(ellipse at 8% 4%,#a9dfff38 0,transparent 34%),
+  radial-gradient(ellipse at 96% 88%,#8bbcff30 0,transparent 38%),
+  linear-gradient(145deg,#081522 0%,#10263b 48%,#111d35 100%)!important;
+}
+#blockEcosystemHome.block-winter:before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(circle at 12% 16%,#fff8 0 1px,transparent 2px),
+  radial-gradient(circle at 78% 12%,#dff5ff99 0 1px,transparent 2px),
+  radial-gradient(circle at 91% 63%,#fff7 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 24% 83%,#dff5ff88 0 1px,transparent 2px);
+ background-size:190px 170px,230px 210px,270px 240px,310px 280px;
+}
+#blockEcosystemHome.block-winter .block-portal-wrap{position:relative;z-index:1}
+#blockEcosystemHome.block-winter .block-portal-mark{
+ background:linear-gradient(145deg,#e8f8ff,#9bd5f5 48%,#6d9de0)!important;
+ color:#10283e!important;box-shadow:0 0 0 2px #dff5ff66,0 12px 38px #8bcaff70!important;
+}
+#blockEcosystemHome.block-winter .block-portal-brand>span{
+ background:linear-gradient(90deg,#fff,#c9eaff 55%,#fff);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#blockEcosystemHome.block-winter .block-portal-chip{
+ border-color:#bde6ff75!important;background:#c6eaff18!important;color:#e2f5ff!important;
+}
+#blockEcosystemHome.block-winter .block-portal-hero{
+ border-color:#b9e4ff75!important;
+ background:linear-gradient(115deg,#244966ee,#19344feF 62%,#294b64ee)!important;
+ box-shadow:0 22px 70px #0007,0 0 34px #9bdcff22!important;
+}
+#blockEcosystemHome.block-winter .block-portal-eyebrow{color:#c6eaff!important}
+#blockEcosystemHome.block-winter .block-portal-hero h1{
+ background:linear-gradient(90deg,#fff 0%,#d8f0ff 48%,#a9d8fa 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#blockEcosystemHome.block-winter .block-portal-card{
+ border-color:#b8e2ff55!important;
+ background:linear-gradient(145deg,#1d3854ee,#12283feF)!important;
+ box-shadow:inset 0 1px 0 #e8f7ff20,0 12px 30px #0003!important;
+}
+#blockEcosystemHome.block-winter .block-portal-card:hover{
+ border-color:#d8f3ffbb!important;box-shadow:0 0 0 1px #bdeaff55,0 16px 36px #8bcaff25!important;
+}
+#blockEcosystemHome.block-winter .block-portal-section-title h2{color:#e6f5ff}
+#blockEcosystemHome.block-winter .block-portal-section-title span{color:#b9d9f2}
+#blockEcosystemHome.block-winter .block-portal-card .block-portal-icon{
+ filter:drop-shadow(0 4px 9px #9bdcff35);
+}
+@media(prefers-reduced-motion:reduce){#blockEcosystemHome.block-winter:before{display:none}}
 </style>
 
 <script>
-/* Annual winter styling is scoped to the BLOCK ecosystem home screen only. */
+/* Apply winter appearance to the actual main services screen, even if it mounts late. */
 (function(){
   function isWinterSeason(date){
-    const month=date.getMonth(), day=date.getDate();
-    return (month===11 && day>=1) || month===0 || month===1;
+    const month=date.getMonth();
+    return month===11 || month===0 || month===1;
   }
   function updateWinterMode(){
     const home=document.getElementById('blockEcosystemHome');
     if(home) home.classList.toggle('block-winter',isWinterSeason(new Date()));
   }
+  updateWinterMode();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',updateWinterMode,{once:true});
-  else updateWinterMode();
+  const observer=new MutationObserver(updateWinterMode);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
   setInterval(updateWinterMode,15*60*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden) updateWinterMode();});
   window.addEventListener('focus',updateWinterMode);
