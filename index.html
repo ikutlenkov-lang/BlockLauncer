@@ -1132,6 +1132,8 @@ async function loadBlockIdeas(){
  }catch(error){console.error('[BLOCK Ideas]',error);count.textContent='';feed.innerHTML='<div class="empty">Не удалось загрузить идеи. Проверь подключение и нажми «Обновить».</div>'}
  finally{blockIdeasBusy=false}
 }
+// Make the loader available to the separate BLOCK portal script.
+window.blockLoadIdeas=loadBlockIdeas;
 $('blockIdeaInput').addEventListener('input',()=>{$('blockIdeaCounter').textContent=$('blockIdeaInput').value.length+' / 1200'});
 $('blockIdeasRefresh').addEventListener('click',()=>loadBlockIdeas());
 $('blockIdeaSend').addEventListener('click',async()=>{
@@ -4088,7 +4090,7 @@ authMode();boot();
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=detail.querySelector('[data-block-home]');if(back){back.innerHTML='← <span>Назад</span>';back.setAttribute('aria-label','Назад в BLOCK')}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
-  if(key==='ideas'){hideApps();portal.style.display='grid';home.style.display='none';detail.style.display='block';detail.querySelectorAll('#blockPortalDetailIcon,#blockPortalDetailTitle,#blockPortalDetailStatus,#blockPortalDetailText').forEach(el=>el.style.display='none');let wrap=detail.querySelector('.block-app-shell');if(wrap)wrap.remove();wrap=document.createElement('div');wrap.className='block-app-shell';const panel=document.getElementById('ideasScreen');if(panel){ideasOriginalParent=panel.parentNode;ideasOriginalNext=panel.nextSibling;panel.classList.remove('hidden');panel.style.display='block';wrap.appendChild(panel);detail.appendChild(wrap);loadBlockIdeas()}homeButton.style.display='block';return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
+  if(key==='ideas'){hideApps();portal.style.display='grid';home.style.display='none';detail.style.display='block';detail.querySelectorAll('#blockPortalDetailIcon,#blockPortalDetailTitle,#blockPortalDetailStatus,#blockPortalDetailText').forEach(el=>el.style.display='none');let wrap=detail.querySelector('.block-app-shell');if(wrap)wrap.remove();wrap=document.createElement('div');wrap.className='block-app-shell';const panel=document.getElementById('ideasScreen');if(panel){ideasOriginalParent=panel.parentNode;ideasOriginalNext=panel.nextSibling;panel.classList.remove('hidden');panel.style.display='block';wrap.appendChild(panel);detail.appendChild(wrap);if(typeof window.blockLoadIdeas==='function')window.blockLoadIdeas();else console.error('[BLOCK Ideas] Loader is not available yet.')}homeButton.style.display='block';return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
