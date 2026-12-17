@@ -33,7 +33,7 @@ begin
     url := 'https://bohnivogyrohzbawyxpe.supabase.co/functions/v1/smart-processor',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || push_secret
+      'x-block-push-secret', push_secret
     ),
     body := jsonb_build_object(
       'type', tg_op,
