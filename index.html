@@ -4959,7 +4959,7 @@ authMode();boot();
   if(window.blockDirectDispose)Promise.resolve(window.blockDirectDispose()).finally(showHome);
   else showHome();
  });
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&portal.style.display!=='none'&&detail.style.display==='block'){if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}home.style.display='block';detail.style.display='none'}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&portal.style.display!=='none'&&detail.style.display==='block'){if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}home.style.display='block';detail.style.display='none'}});
  hideApps();portal.style.display='grid';
 })();
 </script>
