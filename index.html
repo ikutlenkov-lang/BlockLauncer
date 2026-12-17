@@ -4700,23 +4700,30 @@ authMode();boot();
    }else{
     snowCtx.drawImage(leafGround,0,0);
     for(const l of leaves)drawMaple(l.x,l.y,l.size,l.angle,l.color,.98);
+    for(let i=leafFlyers.length-1;i>=0;i--){
+     const l=leafFlyers[i];l.life++;l.vx*=.992;l.vy+=.105;l.x+=l.vx;l.y+=l.vy;l.angle+=l.spin;
+     const fade=Math.max(0,Math.min(1,(l.air-l.life)/12));
+     if(l.life>=l.air||l.x<-35||l.x>cw+35||l.y>ch+35){leafFlyers.splice(i,1);continue}
+     drawMaple(l.x,l.y,l.size,l.angle,l.color,fade);
+    }
    }
    snowCtx.globalAlpha=1;
    if(snowMode==='snow'){snowCtx.fillStyle='#fff';for(let i=0;i<36;i++){const x=(i*97+snowFrame*.42)%cw,y=(i*53+snowFrame*.8)%ch;snowCtx.globalAlpha=.28+(i%4)*.1;snowCtx.beginPath();snowCtx.arc(x,y,1.1+(i%3)*.4,0,Math.PI*2);snowCtx.fill()}} 
    snowCtx.globalAlpha=1;
    if(snowPointer){snowCtx.strokeStyle=snowMode==='snow'?'#1a354b':'#ffd39b';snowCtx.lineWidth=4;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,snowMode==='snow'?25:48,0,Math.PI*2);snowCtx.stroke();snowCtx.strokeStyle='#fff';snowCtx.lineWidth=2;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,snowMode==='snow'?22:45,0,Math.PI*2);snowCtx.stroke()}
   };
-  const applyTool=(x,y)=>{if(snowMode==='snow')shovelSnow(x,y);else rakeLeaves(x,y)};
+  const applyTool=(x,y,dx=0,dy=0)=>{if(snowMode==='snow')shovelSnow(x,y);else rakeLeaves(x,y,dx,dy)};
   const snowCoords=e=>{const r=snowCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*snowCanvas.width,y:(e.clientY-r.top)/r.height*snowCanvas.height}};
   let snowDragging=false,lastSnowPoint=null;
   snowCanvas.addEventListener('pointerdown',e=>{e.preventDefault();snowDragging=true;snowCanvas.setPointerCapture(e.pointerId);lastSnowPoint=snowCoords(e);snowPointer=lastSnowPoint;applyTool(lastSnowPoint.x,lastSnowPoint.y);snowStats();snowScene()});
-  snowCanvas.addEventListener('pointermove',e=>{const point=snowCoords(e);snowPointer=point;if(snowDragging){const prev=lastSnowPoint||point,dist=Math.hypot(point.x-prev.x,point.y-prev.y),steps=Math.max(1,Math.ceil(dist/9));for(let i=1;i<=steps;i++){const x=prev.x+(point.x-prev.x)*i/steps,y=prev.y+(point.y-prev.y)*i/steps;applyTool(x,y)}lastSnowPoint=point;snowStats()}snowScene()});
+  snowCanvas.addEventListener('pointermove',e=>{const point=snowCoords(e);snowPointer=point;if(snowDragging){const prev=lastSnowPoint||point,dist=Math.hypot(point.x-prev.x,point.y-prev.y),steps=Math.max(1,Math.ceil(dist/9));for(let i=1;i<=steps;i++){const x=prev.x+(point.x-prev.x)*i/steps,y=prev.y+(point.y-prev.y)*i/steps;applyTool(x,y,(point.x-prev.x)/steps,(point.y-prev.y)/steps)}lastSnowPoint=point;snowStats()}snowScene()});
   const stopSnowPointer=()=>{snowDragging=false;lastSnowPoint=null;snowPointer=null;snowScene()};
   snowCanvas.addEventListener('pointerup',stopSnowPointer);
   snowCanvas.addEventListener('pointercancel',stopSnowPointer);
   snowCanvas.addEventListener('lostpointercapture',stopSnowPointer);
   const setSnowMode=mode=>{
    const changed=snowMode!==mode;snowMode=mode;if(mode==='leaves'&&changed)seedLeafGround();const snowBtn=w.querySelector('#blockSnowMode'),leafBtn=w.querySelector('#blockLeafMode');
+   if(mode==='leaves')leafFlyers.length=0;
    snowBtn.classList.toggle('primary',mode==='snow');leafBtn.classList.toggle('primary',mode==='leaves');
    snowBtn.setAttribute('aria-pressed',String(mode==='snow'));leafBtn.setAttribute('aria-pressed',String(mode==='leaves'));
    snowHint.textContent=mode==='snow'?'Веди лопатой по снегу, чтобы расчистить дорожку':'Веди граблями по листьям, чтобы собрать их в кучу';
@@ -4725,7 +4732,7 @@ authMode();boot();
   };
   w.querySelector('#blockSnowMode').onclick=()=>setSnowMode('snow');
   w.querySelector('#blockLeafMode').onclick=()=>setSnowMode('leaves');
-  const startSnow=()=>{clearInterval(snowTimer);seedSnow();if(snowMode==='leaves')seedLeafGround();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowMode==='snow'){if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}}}else{updateLeaves()}snowStats();snowScene()},55)};
+  const startSnow=()=>{clearInterval(snowTimer);leafFlyers.length=0;seedSnow();if(snowMode==='leaves')seedLeafGround();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowMode==='snow'){if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}}}else{updateLeaves()}snowStats();snowScene()},55)};
   w.querySelector('#blockSnowReset').onclick=startSnow;
   setSnowMode('snow');startSnow();
   const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
