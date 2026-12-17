@@ -5108,6 +5108,41 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
   window.setTimeout(closeSplash,15000);
 })();
 </script>
+<script id="block-startup-snow-animation">
+(function(){
+ const splash=document.getElementById('blockStartupSplash'),canvas=document.getElementById('blockStartupSnow');
+ if(!splash||!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+ let width=0,height=0,flakes=[],raf=0,alive=true,last=0;
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const resize=()=>{
+  const dpr=Math.min(window.devicePixelRatio||1,1.7);
+  width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.max(55,Math.min(145,Math.round(width*height/6500)));
+  flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.7+Math.random()*2.2,vy:.45+Math.random()*1.45,vx:-.38+Math.random()*.76,phase:Math.random()*Math.PI*2,sway:.35+Math.random()*1.1,alpha:.25+Math.random()*.65,blur:Math.random()>.78}));
+ };
+ const frame=now=>{
+  if(!alive||!splash.isConnected){alive=false;return}
+  if(now-last<24){raf=requestAnimationFrame(frame);return}last=now;
+  ctx.clearRect(0,0,width,height);
+  for(const f of flakes){
+   f.phase+=.012*f.sway;f.x+=f.vx+Math.sin(f.phase)*.42;f.y+=f.vy;
+   if(f.y>height+8){f.y=-8;f.x=Math.random()*width}
+   if(f.x<-12)f.x=width+8;if(f.x>width+12)f.x=-8;
+   ctx.globalAlpha=f.alpha;ctx.fillStyle=f.blur?'#c7e6ff':'#f4fbff';
+   if(f.blur){ctx.shadowColor='#b8e3ff';ctx.shadowBlur=7}
+   ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  }
+  ctx.globalAlpha=1;raf=requestAnimationFrame(frame);
+ };
+ resize();window.addEventListener('resize',resize,{passive:true});
+ if(reduced){ctx.clearRect(0,0,width,height);for(const f of flakes){ctx.globalAlpha=f.alpha;ctx.fillStyle='#e7f5ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;return}
+ raf=requestAnimationFrame(frame);
+ const observer=new MutationObserver(()=>{if(!splash.isConnected){alive=false;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',resize)}});
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 
 <div class="block-direct-stage hidden" id="blockDirectStage">
    <div class="block-direct-stage-top"><span class="block-direct-secure">🔒 BLOCK · ЛИЧНЫЙ ЗВОНОК</span></div>
