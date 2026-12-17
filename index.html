@@ -5655,6 +5655,44 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  box-shadow:0 2px 4px #07142666;
 }
 @media(prefers-reduced-motion:reduce){#blockEcosystemHome.block-winter:before{display:none}}
+
+/* BLOCK micro-motion 2026-12-17: music list feedback and compact transport controls. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ #blockMusicApp .bm-track{
+  transition:transform .2s cubic-bezier(.2,.75,.25,1),border-color .2s ease,background-color .2s ease,box-shadow .2s ease;
+ }
+ #blockMusicApp .bm-track:hover{
+  transform:translateY(-2px);
+  border-color:#83b8ff55!important;
+  background:#8abaff0d!important;
+  box-shadow:0 8px 22px #02091655,inset 0 1px 0 #ffffff0c;
+ }
+ #blockMusicApp .bm-track:hover .bm-track-cover{
+  transform:scale(1.035);
+ }
+ #blockMusicApp .bm-track-cover{
+  transition:transform .22s cubic-bezier(.2,.75,.25,1);
+ }
+ #blockMusicApp .bm-bottom button:hover{
+  transform:translateY(-2px);
+  color:#b9d8ff;
+ }
+}
+#blockMusicApp .bm-track:active,
+#blockMusicApp .bm-bottom button:active{
+ transform:scale(.985);
+}
+#blockMusicApp .bm-bottom button{
+ transition:transform .16s ease,color .16s ease;
+}
+@media(prefers-reduced-motion:reduce){
+ #blockMusicApp .bm-track,
+ #blockMusicApp .bm-track-cover,
+ #blockMusicApp .bm-bottom button{
+  transition:none!important;
+  transform:none!important;
+ }
+}
 </style>
 
 <script>
