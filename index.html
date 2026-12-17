@@ -4606,7 +4606,7 @@ authMode();boot();
   };
   w.querySelector('#blockSnowMode').onclick=()=>setSnowMode('snow');
   w.querySelector('#blockLeafMode').onclick=()=>setSnowMode('leaves');
-  const startSnow=()=>{clearInterval(snowTimer);seedSnow();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowMode==='snow'){if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}}else{updateLeaves()}snowStats();snowScene()},90)};
+  const startSnow=()=>{clearInterval(snowTimer);seedSnow();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowMode==='snow'){if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}}else{updateLeaves()}snowStats();snowScene()}},90)};
   w.querySelector('#blockSnowReset').onclick=startSnow;
   setSnowMode('snow');startSnow();
   const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
