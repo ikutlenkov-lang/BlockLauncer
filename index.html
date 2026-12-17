@@ -1320,7 +1320,7 @@ function friendDisplayName(user){return nickStore()[String(user.id)]||user.usern
 function isFavoritesChat(){return !!me&&!!friend&&String(friend.id)===String(me.id)}
 function blockChatThemeKey(){if(!me||!friend)return '';return 'block_chat_theme_v1_'+[String(me.id),String(friend.id)].sort().join('_')}
 function applyBlockChatTheme(){const root=$('chatScreen');if(!root)return;let theme='default';try{theme=localStorage.getItem(blockChatThemeKey())||'default'}catch{}root.dataset.blockChatTheme=theme;const select=$('blockChatTheme');if(select)select.value=theme}
-function renderFriendHeader(){renderPinnedBar();if(!friend)return;applyBlockChatTheme();const saved=isFavoritesChat();$('friendName').textContent=saved?'Избранное':friendDisplayName(friend);$('friendAvatar').innerHTML=saved?'⭐':avatarMarkup(friend);$('friendState').textContent=saved?'Личные заметки и файлы':(friend.status_text||'Личный чат BLOCK');$('favoriteChatBtn').classList.toggle('active',saved);$('favoriteChatBtn').textContent=saved?'★ Избранное':'☆ Избранное';$('editFriendNick').classList.toggle('hidden',saved);$('changeFriend').textContent=saved?'К друзьям':'Сменить друга';$('friendCallBtn')?.classList.toggle('hidden',saved);$('blockTogetherOpen')?.classList.toggle('hidden',saved);}
+function renderFriendHeader(){renderPinnedBar();if(!friend)return;applyBlockChatTheme();const saved=isFavoritesChat();$('friendName').textContent=saved?'Избранное':friendDisplayName(friend);$('friendAvatar').innerHTML=saved?'⭐':avatarMarkup(friend);$('friendState').textContent=saved?'Личные заметки и файлы':(friend.status_text||'Личный чат BLOCK');$('favoriteChatBtn').classList.toggle('active',saved);$('favoriteChatBtn').textContent=saved?'★ Избранное':'☆ Избранное';$('editFriendNick').classList.toggle('hidden',saved);$('changeFriend').textContent=saved?'К друзьям':'Сменить друга';$('friendCallBtn')?.classList.toggle('hidden',saved);}
 function openFriendProfile(){if(!friend)return;$('friendViewAvatar').innerHTML=avatarMarkup(friend);$('friendViewName').textContent=friend.username||'Пользователь BLOCK';$('friendProfileModal').classList.remove('hidden')}
 function setConnection(s){$('connectionText').textContent=s}
 
@@ -4510,22 +4510,7 @@ authMode();boot();
   $('bmAddToPlaylist').addEventListener('click',pickPlaylist);
   $('bmSeek').addEventListener('input',()=>{isSeeking=true;const duration=Number(audio.duration)||0,elapsed=duration*(Number($('bmSeek').value)/1000);$('bmElapsed').textContent=durationOf(elapsed);$('bmRemaining').textContent='−'+durationOf(Math.max(0,duration-elapsed))});
   $('bmSeek').addEventListener('change',()=>{const duration=Number(audio.duration)||0;if(duration)audio.currentTime=duration*(Number($('bmSeek').value)/1000);isSeeking=false});
-  let togetherRemoteUntil=0,lastTogetherProgress=0;
-  const togetherBroadcast=(kind,extra={})=>{if(Date.now()<togetherRemoteUntil||typeof window.__blockTogetherSend!=='function')return;window.__blockTogetherSend({kind,...extra}).catch(()=>{})};
-  audio.addEventListener('loadedmetadata',()=>{if(currentTrack&&!currentTrack.localId&&Date.now()>=togetherRemoteUntil)togetherBroadcast('track',{track:{id:String(currentTrack.id),title:currentTrack.title||'Без названия',artist:currentTrack.artist||currentTrack.user?.name||'Audius',artwork:currentTrack.artwork||currentTrack.artwork_url||''}})});
-  audio.addEventListener('play',()=>{updatePlayButtons();togetherBroadcast('play',{time:audio.currentTime||0})});
-  audio.addEventListener('pause',()=>{updatePlayButtons();togetherBroadcast('pause',{time:audio.currentTime||0})});
-  audio.addEventListener('seeked',()=>togetherBroadcast('seek',{time:audio.currentTime||0}));
-  audio.addEventListener('timeupdate',()=>{if(!audio.paused&&Date.now()-lastTogetherProgress>2500){lastTogetherProgress=Date.now();togetherBroadcast('progress',{time:audio.currentTime||0})}});
-  window.addEventListener('block-together-sync',async event=>{
-   const data=event.detail||{};togetherRemoteUntil=Date.now()+5000;
-   try{
-    if(data.kind==='track'&&data.track?.id){if(data.track.localId)return;await playTrack(data.track,true)}
-    else if(data.kind==='play'){if(Number.isFinite(Number(data.time))&&audio.duration)audio.currentTime=Math.min(Number(data.time),audio.duration);await audio.play()}
-    else if(data.kind==='pause'){if(Number.isFinite(Number(data.time))&&audio.duration)audio.currentTime=Math.min(Number(data.time),audio.duration);audio.pause()}
-    else if((data.kind==='seek'||data.kind==='progress')&&audio.duration){const target=Math.max(0,Math.min(Number(data.time)||0,audio.duration));if(Math.abs(audio.currentTime-target)>(data.kind==='seek'?0.7:2.5))audio.currentTime=target}
-   }catch(error){setStatus('Не удалось синхронизировать плеер: '+(error.message||error))}
-  });
+  audio.addEventListener('play',updatePlayButtons);audio.addEventListener('pause',updatePlayButtons);
   audio.addEventListener('loadedmetadata',updateProgress);audio.addEventListener('timeupdate',updateProgress);
   audio.addEventListener('ended',()=>nextTrack(1));
   audio.addEventListener('error',()=>{setStatus('Аудиопоток не загрузился. Попробуй выбрать другую композицию.');updatePlayButtons()});
@@ -6518,31 +6503,7 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 }
 </style>
 
-<style id="block-chat-themes-v1">
-#chatScreen[data-block-chat-theme="midnight"] .messages{background:radial-gradient(ellipse at 50% 0%,#20263a,#0b0e16 72%)}
-#chatScreen[data-block-chat-theme="midnight"] .bubble{background:#1b2232;border-color:#30394d}
-#chatScreen[data-block-chat-theme="ocean"] .messages{background:linear-gradient(155deg,#0b2031,#102e42 55%,#0b1725)}
-#chatScreen[data-block-chat-theme="ocean"] .bubble{background:#17374a;border-color:#28546a}
-#chatScreen[data-block-chat-theme="ocean"] .bubble.mine{background:linear-gradient(135deg,#176c91,#2858a0)}
-#chatScreen[data-block-chat-theme="forest"] .messages{background:linear-gradient(155deg,#10251f,#132c27 55%,#0b1714)}
-#chatScreen[data-block-chat-theme="forest"] .bubble{background:#1b392f;border-color:#2b5748}
-#chatScreen[data-block-chat-theme="forest"] .bubble.mine{background:linear-gradient(135deg,#23694f,#287d68)}
-#chatScreen[data-block-chat-theme="sunset"] .messages{background:linear-gradient(155deg,#291b35,#251b3e 55%,#151426)}
-#chatScreen[data-block-chat-theme="sunset"] .bubble{background:#342647;border-color:#57406c}
-#chatScreen[data-block-chat-theme="sunset"] .bubble.mine{background:linear-gradient(135deg,#704b9d,#9a4f87)}
-#chatScreen[data-block-chat-theme="rose"] .messages{background:linear-gradient(155deg,#321d2b,#291a29 55%,#17131f)}
-#chatScreen[data-block-chat-theme="rose"] .bubble{background:#432638;border-color:#684052}
-.block-together-card{max-width:520px}
-.block-together-mark{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 12px;border-radius:19px;background:linear-gradient(135deg,#8b7cff,#35d5c2);color:white;font-size:30px;box-shadow:0 12px 35px #7066ff35}
-.block-together-card h2{text-align:center}
-.block-together-card>p{text-align:center;color:var(--muted,#9ba7bc)}
-.block-together-card .setting-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:14px 0}
-.block-together-card .setting-row input{width:100%;min-height:44px;border-radius:12px;padding:10px 12px;border:1px solid #ffffff25;background:#ffffff0b;color:inherit}
-.block-together-card .schedule-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.block-together-card .tool-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
-#blockTogetherCopy:disabled{opacity:.45}
-@media(max-width:650px){#blockTogetherOpen{font-size:11px;padding:7px 9px}.block-together-card .schedule-actions{grid-template-columns:1fr}}
-</style>
+
 
 <style id="block-performance-modes-v1">
 html[data-block-performance="medium"] #blockEcosystemHome:before,
