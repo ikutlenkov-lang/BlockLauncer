@@ -1275,7 +1275,7 @@ const SUPABASE_ANON_KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
 window.BLOCK_SUPABASE_URL=SUPABASE_URL;
 window.BLOCK_SUPABASE_ANON_KEY=SUPABASE_ANON_KEY;
 const $=id=>document.getElementById(id), KEY='block_supabase_session_v1', FRIEND='block_friend_v1', ACTIVE_CHAT='block_active_chat_v1';
-let db=null,me=null,friend=null,channel=null,presenceChannel=null,callChannel=null,registerMode=false,historyIds=new Set(),lastHistoryAt=null,sending=false,pollTimer=null,scheduledTimer=null,typingStopTimer=null,typingHideTimer=null,lastTypingSent=0,pc=null,localStream=null,activeCallId=null,incomingCallId=null,pendingIce=[],callBusy=false,callChannelReady=Promise.resolve(),voiceRecorder=null,voiceChunks=[],voiceBlob=null,voicePreviewUrl=null,voiceTimer=null,voiceStartedAt=0,voiceDuration=0,discardVoiceRecording=false;
+let db=null,dbInitPromise=null,me=null,friend=null,channel=null,presenceChannel=null,callChannel=null,registerMode=false,historyIds=new Set(),lastHistoryAt=null,sending=false,pollTimer=null,scheduledTimer=null,typingStopTimer=null,typingHideTimer=null,lastTypingSent=0,pc=null,localStream=null,activeCallId=null,incomingCallId=null,pendingIce=[],callBusy=false,callChannelReady=Promise.resolve(),voiceRecorder=null,voiceChunks=[],voiceBlob=null,voicePreviewUrl=null,voiceTimer=null,voiceStartedAt=0,voiceDuration=0,discardVoiceRecording=false;
 /* Publish the call controls immediately after the call-state variables are initialized.
    Do not wait for the rest of the Messenger boot code: a later UI initialization error
    must not leave the phone button without its call handler. */
@@ -1298,15 +1298,24 @@ window.__blockCallsHandlersReady=true;
 
 async function ensureSupabaseClient(){
  if(db)return db;
- let sdk=window.supabase;
- if(!sdk?.createClient){
-  try{sdk=await import('https://esm.sh/@supabase/supabase-js@2.57.0')}catch(firstError){
-   throw new Error('Не удалось загрузить библиотеку Supabase. Проверь подключение к CDN и обнови страницу.');
+ if(dbInitPromise)return dbInitPromise;
+ dbInitPromise=(async()=>{
+  let sdk=window.supabase;
+  if(!sdk?.createClient){
+   try{sdk=await import('https://esm.sh/@supabase/supabase-js@2.57.0')}catch(firstError){
+    throw new Error('Не удалось загрузить библиотеку Supabase. Проверь подключение к CDN и обнови страницу.');
+   }
   }
- }
- if(typeof sdk.createClient!=='function')throw new Error('Библиотека Supabase загрузилась некорректно.');
- db=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- return db;
+  if(typeof sdk.createClient!=='function')throw new Error('Библиотека Supabase загрузилась некорректно.');
+  // Keep the existing default storage key so already signed-in users retain their session.
+  // Supabase stores the refreshable session in localStorage and refreshes access tokens automatically.
+  db=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+  window.BLOCK_SUPABASE_CLIENT=db;
+  return db;
+ })().catch(error=>{dbInitPromise=null;throw error});
+ return dbInitPromise;
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)};
@@ -5141,7 +5150,7 @@ window.blockVitaMount=async function(){
  root.dataset.initialized='1';
  const URL='https://bohnivogyrohzbawyxpe.supabase.co';
 const KEY='sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
-const supabase=createClient(URL,KEY);
+const supabase=window.BLOCK_SUPABASE_CLIENT||createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
  let user=null,profile=null,allListings=[],selectedPhotos=[],previewUrls=[],galleryPhotos=[],galleryIndex=0,chatConversations=[],activeConversation=null,purchaseResolver=null;
 const $=id=>root.querySelector('#'+id);
