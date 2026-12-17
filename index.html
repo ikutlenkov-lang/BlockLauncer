@@ -4671,7 +4671,8 @@ authMode();boot();
   const leafFlyers=[];
   const rakeLeaves=(px,py,moveX=0,moveY=0)=>{
    const radius=27,moveLen=Math.hypot(moveX,moveY),dirX=moveLen>.1?moveX/moveLen:0,dirY=moveLen>.1?moveY/moveLen:0;
-   leafGroundCtx.save();leafGroundCtx.globalCompositeOperation='destination-out';leafGroundCtx.beginPath();leafGroundCtx.arc(px,py,radius,0,Math.PI*2);leafGroundCtx.fill();leafGroundCtx.restore();
+   // Грабли снимают только часть слоя за один проход: асфальт открывается постепенно.
+   leafGroundCtx.save();leafGroundCtx.globalCompositeOperation='destination-out';leafGroundCtx.globalAlpha=.16;leafGroundCtx.beginPath();leafGroundCtx.arc(px,py,radius,0,Math.PI*2);leafGroundCtx.fill();leafGroundCtx.restore();
    if(moveLen>.1){
     const count=Math.min(5,2+Math.floor(moveLen/7));
     for(let i=0;i<count&&leafFlyers.length<260;i++){
@@ -4680,7 +4681,7 @@ authMode();boot();
     }
    }
    const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=7.5,ry=6.5;
-   for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,d=dx*dx+dy*dy;if(d<1)leafPile[snowIndex(x,y)]=Math.max(0,leafPile[snowIndex(x,y)]-.9*(1-d*.25))}
+   for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,d=dx*dx+dy*dy;if(d<1)leafPile[snowIndex(x,y)]=Math.max(0,leafPile[snowIndex(x,y)]-.13*(1-d*.25))}
   };
   const spawnLeaf=()=>{if(leaves.length>=90)return;const colors=['#e85b24','#f07b28','#c94a24','#f2a13a','#b83c25','#d96a24'];leaves.push({x:Math.random()*snowCanvas.width,y:-15-Math.random()*50,vx:(Math.random()-.5)*1.5,vy:.4+Math.random()*.8,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.09,size:.65+Math.random()*.6,color:colors[Math.floor(Math.random()*colors.length)],settled:false})};
   const updateLeaves=()=>{
@@ -5133,25 +5134,33 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
   const dpr=Math.min(window.devicePixelRatio||1,1.7);
   width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.max(55,Math.min(145,Math.round(width*height/6500)));
-  flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.7+Math.random()*2.2,vy:.45+Math.random()*1.45,vx:-.38+Math.random()*.76,phase:Math.random()*Math.PI*2,sway:.35+Math.random()*1.1,alpha:.25+Math.random()*.65,blur:Math.random()>.78}));
+  const count=Math.max(58,Math.min(150,Math.round(width*height/6100)));
+  flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:2.1+Math.random()*3.1,vy:(reduced?.65:.95)+Math.random()*(reduced?.7:1.75),vx:-.22+Math.random()*.44,phase:Math.random()*Math.PI*2,sway:.35+Math.random()*1.1,alpha:.48+Math.random()*.48}));
+ };
+ const drawFlake=f=>{
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.sin(f.phase)*.18);
+  ctx.strokeStyle='#f1f9ff';ctx.lineWidth=Math.max(.8,f.r*.22);ctx.lineCap='round';
+  ctx.shadowColor='#b8e3ff';ctx.shadowBlur=f.r>3.5?5:2;
+  for(let arm=0;arm<6;arm++){
+   ctx.save();ctx.rotate(arm*Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-f.r*1.65);
+   ctx.moveTo(0,-f.r*.88);ctx.lineTo(-f.r*.42,-f.r*1.25);
+   ctx.moveTo(0,-f.r*.88);ctx.lineTo(f.r*.42,-f.r*1.25);ctx.stroke();ctx.restore();
+  }
+  ctx.restore();
  };
  const frame=now=>{
   if(!alive||!splash.isConnected){alive=false;return}
   if(now-last<24){raf=requestAnimationFrame(frame);return}last=now;
   ctx.clearRect(0,0,width,height);
   for(const f of flakes){
-   f.phase+=.012*f.sway;f.x+=f.vx+Math.sin(f.phase)*.42;f.y+=f.vy;
-   if(f.y>height+8){f.y=-8;f.x=Math.random()*width}
-   if(f.x<-12)f.x=width+8;if(f.x>width+12)f.x=-8;
-   ctx.globalAlpha=f.alpha;ctx.fillStyle=f.blur?'#c7e6ff':'#f4fbff';
-   if(f.blur){ctx.shadowColor='#b8e3ff';ctx.shadowBlur=7}
-   ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   f.phase+=.012*f.sway;f.x+=f.vx+Math.sin(f.phase)*.48;f.y+=f.vy;
+   if(f.y>height+12){f.y=-12;f.x=Math.random()*width}
+   if(f.x<-14)f.x=width+10;if(f.x>width+14)f.x=-10;
+   ctx.globalAlpha=f.alpha;drawFlake(f);
   }
   ctx.globalAlpha=1;raf=requestAnimationFrame(frame);
  };
  resize();window.addEventListener('resize',resize,{passive:true});
- if(reduced){ctx.clearRect(0,0,width,height);for(const f of flakes){ctx.globalAlpha=f.alpha;ctx.fillStyle='#e7f5ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;return}
  raf=requestAnimationFrame(frame);
  const observer=new MutationObserver(()=>{if(!splash.isConnected){alive=false;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',resize)}});
  observer.observe(document.documentElement,{childList:true,subtree:true});
