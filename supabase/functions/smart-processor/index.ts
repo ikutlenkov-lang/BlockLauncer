@@ -83,7 +83,7 @@ Deno.serve(async (req: Request) => {
         JSON.stringify({
           title,
           body,
-          tag: isCall ? `block-call-${record.call_id || senderId}` : `block-${senderId}`,
+          tag: isCall ? `block-call-${record.call_id || senderId}` : `block-message-${record.id || `${senderId}-${Date.now()}`}`,
           url: "./",
           requireInteraction: isCall,
         }),
