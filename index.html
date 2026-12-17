@@ -4668,12 +4668,19 @@ authMode();boot();
    const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=8,ry=7;
    for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,dist=dx*dx+dy*dy;if(dist<1)snowDepth[snowIndex(x,y)]=Math.max(0,snowDepth[snowIndex(x,y)]-.24*(1-dist*.45))}
   };
-  const rakeLeaves=(px,py)=>{
-   const radius=86;
-   for(let i=leaves.length-1;i>=0;i--){const leaf=leaves[i];if(Math.hypot(leaf.x-px,leaf.y-py)<radius+leaf.size*8)leaves.splice(i,1)}
+  const leafFlyers=[];
+  const rakeLeaves=(px,py,moveX=0,moveY=0)=>{
+   const radius=27,moveLen=Math.hypot(moveX,moveY),dirX=moveLen>.1?moveX/moveLen:0,dirY=moveLen>.1?moveY/moveLen:0;
    leafGroundCtx.save();leafGroundCtx.globalCompositeOperation='destination-out';leafGroundCtx.beginPath();leafGroundCtx.arc(px,py,radius,0,Math.PI*2);leafGroundCtx.fill();leafGroundCtx.restore();
-   const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=18,ry=15;
-   for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,d=dx*dx+dy*dy;if(d<1)leafPile[snowIndex(x,y)]=Math.max(0,leafPile[snowIndex(x,y)]-.72*(1-d*.35))}
+   if(moveLen>.1){
+    const count=Math.min(5,2+Math.floor(moveLen/7));
+    for(let i=0;i<count&&leafFlyers.length<260;i++){
+     const a=Math.random()*Math.PI*2,dist=Math.random()*radius*.92,sideX=-dirY,sideY=dirX,side=(Math.random()-.5)*2.1,speed=2.1+Math.random()*3.8;
+     leafFlyers.push({x:px+Math.cos(a)*dist,y:py+Math.sin(a)*dist,vx:dirX*speed+sideX*side+(Math.random()-.5)*1.1,vy:dirY*speed+sideY*side-1.2-Math.random()*2.6,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.42,size:.34+Math.random()*.52,color:['#e85b24','#f07b28','#c94a24','#f2a13a','#b83c25','#d96a24'][Math.floor(Math.random()*6)],life:0,air:18+Math.random()*48});
+    }
+   }
+   const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=7.5,ry=6.5;
+   for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,d=dx*dx+dy*dy;if(d<1)leafPile[snowIndex(x,y)]=Math.max(0,leafPile[snowIndex(x,y)]-.9*(1-d*.25))}
   };
   const spawnLeaf=()=>{if(leaves.length>=90)return;const colors=['#e85b24','#f07b28','#c94a24','#f2a13a','#b83c25','#d96a24'];leaves.push({x:Math.random()*snowCanvas.width,y:-15-Math.random()*50,vx:(Math.random()-.5)*1.5,vy:.4+Math.random()*.8,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.09,size:.65+Math.random()*.6,color:colors[Math.floor(Math.random()*colors.length)],settled:false})};
   const updateLeaves=()=>{
