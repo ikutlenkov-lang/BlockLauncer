@@ -3808,7 +3808,8 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>
    <button class="block-portal-card" type="button" data-block-app="weather"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🌦️</div><h3>BLOCK WEATHER</h3><p>Погода сейчас, прогноз по часам и на ближайшие 7 дней.</p></button>
    <button class="block-portal-card block-animations-tile" type="button" data-block-app="animations"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✨</div><h3>BLOCK ANIMATIONS</h3><p>Интерактивные эффекты, живые карточки и приятные микровзаимодействия.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="performance"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⚡</div><h3>BLOCK OPTIMIZATIONS</h3><p>Настройки скорости, мониторинг плавности и диагностика нагрузки.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="performance"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⚡</div><h3>BLOCK OPTIMIZATIONS</h3><p>Настройки скорости, автоматическая оптимизация и мониторинг нагрузки.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="updates"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">📰</div><h3>BLOCK UPDATES</h3><p>История обновлений BLOCK: новые функции, улучшения и исправления.</p></button>
   </div>
   
   <section class="block-projects-section" aria-label="Проекты BLOCK">
@@ -3913,7 +3914,8 @@ authMode();boot();
   weather:{icon:'🌦️',title:'BLOCK WEATHER',status:'ПОГОДА · ПРОГНОЗ НА 7 ДНЕЙ · OPEN-METEO'},
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'},
   animations:{icon:'✨',title:'BLOCK ANIMATIONS',status:'ИНТЕРАКТИВНАЯ ЗОНА ЭФФЕКТОВ'},
-  performance:{icon:'⚡',title:'BLOCK OPTIMIZATIONS',status:'НАСТРОЙКИ ПРОИЗВОДИТЕЛЬНОСТИ · МОНИТОРИНГ'}
+  performance:{icon:'⚡',title:'BLOCK OPTIMIZATIONS',status:'НАСТРОЙКИ ПРОИЗВОДИТЕЛЬНОСТИ · МОНИТОРИНГ'},
+  updates:{icon:'📰',title:'BLOCK UPDATES',status:'ИСТОРИЯ ОБНОВЛЕНИЙ · GITHUB'}
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='none'}
@@ -3936,6 +3938,15 @@ authMode();boot();
     .bp-hero{padding:19px;border:1px solid #45648d;border-radius:20px;background:radial-gradient(circle at 100% 0,#4385db35,transparent 48%),linear-gradient(145deg,#172b47,#101a2b);margin-bottom:15px}
     .bp-kicker{font-size:10px;letter-spacing:1.5px;color:#91bcff;font-weight:850}
     .bp-hero h3{font-size:23px;margin:7px 0}.bp-hero p,.bp-card p{color:#9eafc9;font-size:12px;line-height:1.55;margin:0}
+    .bp-auto{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;border:1px solid #3b5d82;border-radius:16px;background:linear-gradient(145deg,#1b3452,#111e31);margin:14px 0}
+    .bp-auto-copy{min-width:0}.bp-auto-copy b{display:block;font-size:13px}.bp-auto-copy small{display:block;color:#9eb3d1;font-size:10px;line-height:1.45;margin-top:5px}
+    .bp-switch{position:relative;display:inline-flex;align-items:center;flex:none;width:52px;height:30px}
+    .bp-switch input{position:absolute;opacity:0;width:1px;height:1px}
+    .bp-switch-track{width:52px;height:30px;border-radius:30px;background:#34445c;border:1px solid #526782;transition:background .18s;cursor:pointer}
+    .bp-switch-track:after{content:'';display:block;width:22px;height:22px;margin:3px;border-radius:50%;background:#e8f1ff;transition:transform .18s}
+    .bp-switch input:checked+.bp-switch-track{background:#397de8;border-color:#76aaff}
+    .bp-switch input:checked+.bp-switch-track:after{transform:translateX(22px)}
+    .bp-switch input:focus-visible+.bp-switch-track{outline:2px solid #9bc4ff;outline-offset:3px}
     .bp-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
     .bp-mode{padding:14px 9px;border:1px solid #344966;border-radius:15px;background:#111e31;color:#dceaff;text-align:center;min-width:0}
     .bp-mode b{display:block;font-size:13px;margin:5px 0}.bp-mode small{display:block;color:#93a8c6;font-size:10px;line-height:1.35}
@@ -3945,10 +3956,15 @@ authMode();boot();
     .bp-card span{display:block;color:#91a9c8;font-size:10px}.bp-card strong{display:block;font-size:23px;margin:5px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     .bp-card p{font-size:10px}.bp-section{font-size:14px;margin:20px 0 9px}.bp-note{padding:12px;border:1px solid #344966;border-radius:13px;background:#101d30;color:#aebfda;font-size:11px;line-height:1.55;margin-top:12px}
     .bp-refresh{margin-top:12px;padding:11px 14px;border:1px solid #45648d;border-radius:11px;background:#203653;color:#eaf3ff;font-weight:750}
-    @media(max-width:520px){.bp-modes{gap:6px}.bp-mode{padding:12px 5px}.bp-grid{gap:8px}.bp-card{padding:12px}.bp-card strong{font-size:20px}}
+    @media(max-width:520px){.bp-modes{gap:6px}.bp-mode{padding:12px 5px}.bp-grid{gap:8px}.bp-card{padding:12px}.bp-card strong{font-size:20px}.bp-auto{padding:12px}}
    </style>
    <div class="bp-wrap" id="bpRoot">
-    <div class="bp-hero"><div class="bp-kicker">BLOCK SYSTEM TOOLS</div><h3>Больше плавности. Меньше нагрузки.</h3><p>Выбери, насколько лёгким должен быть интерфейс. Настройка сохраняется на этом устройстве.</p></div>
+    <div class="bp-hero"><div class="bp-kicker">BLOCK SYSTEM TOOLS</div><h3>Больше плавности. Меньше нагрузки.</h3><p>Выбери режим вручную или включи автоматическую оптимизацию. Автоматический режим продолжит работать и после выхода из этого раздела.</p></div>
+    <div class="bp-auto">
+     <div class="bp-auto-copy"><b>Автоматическая оптимизация</b><small>BLOCK следит за плавностью интерфейса. Если FPS долго падает, временно облегчает эффекты, а после восстановления возвращает выбранный режим.</small></div>
+     <label class="bp-switch" aria-label="Включить автоматическую оптимизацию"><input id="bpAutoToggle" type="checkbox"><span class="bp-switch-track"></span></label>
+    </div>
+    <div class="bp-note" id="bpAutoStatus" role="status">Проверяем настройки автоматической оптимизации…</div>
     <h3 class="bp-section">Режим производительности</h3>
     <div class="bp-modes" role="group" aria-label="Режим производительности">
      <button class="bp-mode" type="button" data-bp-mode="low"><span>🪶</span><b>Низкий</b><small>Максимальная лёгкость</small></button>
@@ -3957,28 +3973,31 @@ authMode();boot();
     </div>
     <h3 class="bp-section">Мониторинг устройства</h3>
     <div class="bp-grid">
-     <div class="bp-card"><span>Плавность интерфейса</span><strong id="bpFps">Измеряем…</strong><p id="bpFpsHint">Оценка кадров в секунду, пока открыт этот экран.</p></div>
+     <div class="bp-card"><span>Плавность интерфейса</span><strong id="bpFps">Измеряем…</strong><p id="bpFpsHint">Оценка кадров в секунду на открытом экране.</p></div>
      <div class="bp-card"><span>Память JavaScript</span><strong id="bpMemory">—</strong><p>Доступно только в браузерах, которые предоставляют эту метрику.</p></div>
      <div class="bp-card"><span>Логические ядра</span><strong id="bpCores">—</strong><p>Информация браузера об устройстве, не измерение загрузки CPU.</p></div>
      <div class="bp-card"><span>Сетевые ресурсы</span><strong id="bpResources">—</strong><p>Количество ресурсов, зарегистрированных Performance API.</p></div>
     </div>
-    <div class="bp-note" id="bpStatus" role="status">Мониторинг работает только пока открыт BLOCK Performance. Он не отправляет данные на сервер.</div>
     <button class="bp-refresh" id="bpRefresh" type="button">↻ Обновить показатели</button>
-    <div class="bp-note">Важно: браузер не разрешает веб-приложению достоверно читать температуру телефона, реальную загрузку процессора или общий объём занятой оперативной памяти. Здесь показываются только доступные браузеру показатели.</div>
+    <div class="bp-note">Автоматический режим анализирует только доступную браузеру плавность кадров. Веб-приложение не может достоверно читать температуру телефона или общую загрузку процессора. Мониторинг не отправляет показатели на сервер.</div>
    </div>`;
   const w=detailBase('performance',markup);
   const root=w.querySelector('#bpRoot');
   const modes=[...w.querySelectorAll('[data-bp-mode]')];
-  const storageKey='block_performance_mode_v1';
-  const readMode=()=>{try{return localStorage.getItem(storageKey)||'high'}catch{return 'high'}};
-  const applyMode=mode=>{
-   if(!['low','medium','high'].includes(mode))mode='high';
-   try{localStorage.setItem(storageKey,mode)}catch{}
-   document.documentElement.dataset.blockPerformance=mode;
-   modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bpMode===mode)));
-   w.querySelector('#bpStatus').textContent='Активен режим «'+({low:'Низкий',medium:'Средний',high:'Высокий'}[mode])+'». Настройка сохранена на этом устройстве.';
+  const manager=window.__blockAdaptivePerformance;
+  const autoToggle=w.querySelector('#bpAutoToggle');
+  const autoStatus=w.querySelector('#bpAutoStatus');
+  const modeNames={low:'Низкий',medium:'Средний',high:'Высокий'};
+  const paintStatus=state=>{
+   autoToggle.checked=state.enabled;
+   modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bpMode===state.baseMode)));
+   if(!state.enabled){autoStatus.textContent='Автооптимизация выключена. Активен ручной режим «'+modeNames[state.baseMode]+'».';return}
+   const action=state.effectiveMode!==state.baseMode?'BLOCK временно включил облегчённый режим из-за просадки FPS.':'BLOCK следит за FPS и пока сохраняет выбранный режим.';
+   autoStatus.textContent='Автооптимизация включена · режим: '+modeNames[state.effectiveMode]+'. '+action;
   };
-  modes.forEach(b=>b.addEventListener('click',()=>applyMode(b.dataset.bpMode)));
+  const unsubscribe=manager.subscribe(paintStatus);
+  modes.forEach(b=>b.addEventListener('click',()=>manager.setBaseMode(b.dataset.bpMode)));
+  autoToggle.addEventListener('change',()=>manager.setEnabled(autoToggle.checked));
   const updateMetrics=()=>{
    const mem=performance.memory;
    w.querySelector('#bpMemory').textContent=mem?.usedJSHeapSize?Math.round(mem.usedJSHeapSize/1048576)+' МБ':'Недоступно';
@@ -3999,13 +4018,90 @@ authMode();boot();
    }
    raf=requestAnimationFrame(sample);
   };
-  applyMode(readMode());updateMetrics();raf=requestAnimationFrame(sample);
+  updateMetrics();raf=requestAnimationFrame(sample);
   w.querySelector('#bpRefresh').addEventListener('click',updateMetrics);
-  const observer=window.PerformanceObserver?(()=>{try{const o=new PerformanceObserver(list=>{if(list.getEntries().length)w.querySelector('#bpStatus').textContent='Браузер зафиксировал длительную задачу. Это может вызывать рывки интерфейса.'});o.observe({type:'longtask',buffered:true});return o}catch{return null}})():null;
+  const observer=window.PerformanceObserver?(()=>{try{const o=new PerformanceObserver(list=>{if(list.getEntries().length)autoStatus.textContent='Браузер зафиксировал длительную задачу. Это может вызывать рывки интерфейса.'});o.observe({type:'longtask',buffered:true});return o}catch{return null}})():null;
   const oldStop=window.__blockPerformanceStop;
-  window.__blockPerformanceStop=()=>{alive=false;cancelAnimationFrame(raf);observer?.disconnect();if(oldStop)oldStop()};
+  window.__blockPerformanceStop=()=>{alive=false;cancelAnimationFrame(raf);observer?.disconnect();unsubscribe();if(oldStop)oldStop()};
  }
- function openAnimations(){
+function openUpdates(){
+  const markup = `
+   <style>
+    .bu-wrap{width:min(900px,100%);margin:0 auto;color:#edf4ff}
+    .bu-hero{padding:20px;border:1px solid #3d5d83;border-radius:20px;background:radial-gradient(circle at 100% 0,#4385db35,transparent 48%),linear-gradient(145deg,#172b47,#101a2b);margin-bottom:15px}
+    .bu-kicker{font-size:10px;letter-spacing:1.6px;color:#91bcff;font-weight:850}.bu-hero h3{font-size:24px;margin:7px 0}.bu-hero p{margin:0;color:#a6b8d2;font-size:12px;line-height:1.55}
+    .bu-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 2px 9px}.bu-summary strong{font-size:14px}.bu-summary span{font-size:10px;color:#8fa4c2}
+    .bu-list{display:grid;gap:8px}.bu-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #2b405e;border-radius:14px;background:linear-gradient(145deg,#17243a,#101827);min-width:0}
+    .bu-item-main{flex:1;min-width:0}.bu-meta{font-size:10px;color:#8fa8cb;display:flex;flex-wrap:wrap;gap:7px}.bu-item p{margin:6px 0 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:#e4edfb}
+    .bu-item a{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid #3a5274;border-radius:10px;background:#203653;color:#b9d5ff;text-decoration:none}
+    .bu-state{padding:13px;border:1px solid #344966;border-radius:13px;background:#101d30;color:#aebfda;font-size:11px;line-height:1.5;margin:10px 0}
+    .bu-more{display:block;width:100%;margin-top:12px;padding:12px;border:1px solid #45648d;border-radius:12px;background:#203653;color:#eaf3ff;font-weight:750}
+    .bu-more:disabled{opacity:.55}
+    @media(max-width:520px){.bu-hero{padding:16px}.bu-hero h3{font-size:21px}.bu-item{padding:11px}.bu-item p{font-size:11px}}
+   </style>
+   <div class="bu-wrap" id="buRoot">
+    <div class="bu-hero"><div class="bu-kicker">THE BLOCK CHANGELOG</div><h3>BLOCK UPDATES</h3><p>Здесь собрана история изменений проекта: новые возможности, улучшения интерфейса, оптимизации и исправления. Список загружается напрямую из GitHub и пополняется после новых коммитов.</p></div>
+    <div class="bu-summary"><strong>История обновлений</strong><span id="buCount">Загружаем…</span></div>
+    <div class="bu-state" id="buStatus" role="status">Подключаемся к истории BLOCK на GitHub…</div>
+    <div class="bu-list" id="buList" aria-live="polite"></div>
+    <button class="bu-more" id="buMore" type="button">Загрузить ещё обновления</button>
+   </div>`;
+  const w=detailBase('updates',markup);
+  const list=w.querySelector('#buList'),status=w.querySelector('#buStatus'),count=w.querySelector('#buCount'),more=w.querySelector('#buMore');
+  const cacheKey='block_updates_cache_v1',perPage=50;
+  let items=[],nextPage=2,done=false,loading=false;
+  const save=()=>{try{localStorage.setItem(cacheKey,JSON.stringify({items,nextPage,done,updatedAt:Date.now()}))}catch{}};
+  const render=()=>{
+   list.innerHTML=items.map(c=>{
+    const date=new Date(c.commit?.author?.date||c.commit?.committer?.date||Date.now());
+    const dateText=Number.isNaN(date.getTime())?'Дата неизвестна':date.toLocaleString('ru-RU',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const message=String(c.commit?.message||'Обновление BLOCK').split('\n')[0];
+    const sha=String(c.sha||'').slice(0,8);
+    const url=typeof c.html_url==='string'&&c.html_url.startsWith('https://github.com/')?c.html_url:'#';
+    return '<article class="bu-item"><div class="bu-item-main"><div class="bu-meta"><span>'+esc(dateText)+'</span><span>·</span><span>'+esc(sha)+'</span></div><p>'+esc(message)+'</p></div><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Открыть изменение на GitHub">↗</a></article>';
+   }).join('');
+   count.textContent=items.length+' записей';
+   more.disabled=loading||done;
+   more.textContent=loading?'Загружаем…':done?'Вся история загружена':'Загрузить ещё обновления';
+  };
+  const fetchPage=async(page)=>{
+   const response=await fetch('https://api.github.com/repos/ikutlenkov-lang/BlockLauncer/commits?per_page='+perPage+'&page='+page,{headers:{Accept:'application/vnd.github+json'}});
+   if(!response.ok)throw new Error('GitHub вернул статус '+response.status);
+   const data=await response.json();
+   if(!Array.isArray(data))throw new Error('Неожиданный ответ GitHub');
+   return data;
+  };
+  const refreshLatest=async()=>{
+   if(loading)return;loading=true;render();status.textContent='Проверяем последние обновления BLOCK…';
+   try{
+    const latest=await fetchPage(1),known=new Set(latest.map(x=>x.sha));
+    items=[...latest,...items.filter(x=>!known.has(x.sha))];
+    nextPage=Math.max(2,nextPage);done=latest.length<perPage;save();
+    status.textContent='История обновлена напрямую из GitHub. Новые коммиты будут появляться здесь автоматически.';
+   }catch(error){status.textContent=items.length?'Не удалось обновить GitHub. Пока показываем ранее сохранённую историю.':'Не удалось загрузить историю GitHub: '+(error?.message||'проверь подключение к интернету')+'.'}
+   finally{loading=false;render()}
+  };
+  const loadMore=async()=>{
+   if(loading||done)return;loading=true;render();status.textContent='Загружаем следующую страницу истории BLOCK…';
+   try{
+    const page=nextPage,data=await fetchPage(page),known=new Set(items.map(x=>x.sha));
+    data.forEach(c=>{if(c?.sha&&!known.has(c.sha)){items.push(c);known.add(c.sha)}});
+    nextPage=page+1;done=data.length<perPage;save();
+    status.textContent='Загружено '+items.length+' обновлений. Можно продолжить просмотр истории.';
+   }catch(error){status.textContent=items.length?'Не удалось загрузить следующую страницу. Попробуй ещё раз позже.':'Ошибка GitHub: '+(error?.message||'нет подключения')+'.'}
+   finally{loading=false;render()}
+  };
+  try{
+   const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+   if(cached&&Array.isArray(cached.items)){
+    items=cached.items;nextPage=Number(cached.nextPage)||Math.max(2,Math.floor(items.length/perPage)+1);done=!!cached.done;
+    render();status.textContent='Показываем сохранённую историю. Проверяем, появились ли новые обновления…';
+   }
+  }catch{}
+  more.addEventListener('click',loadMore);
+  refreshLatest();
+ }
+function openAnimations(){
   const w=detailBase('animations',`
    <div class="block-anim-page">
     <header class="block-anim-header"><div class="block-anim-brand"><span class="block-anim-brand-mark">B</span><span>BLOCK<small>CREATIVE STUDIO</small></span></div><button class="block-anim-exit" id="blockAnimExit" type="button">⌂ <span>Главное меню</span></button></header>
@@ -4875,6 +4971,7 @@ authMode();boot();
   if(key==='weather'){openWeather();return}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=document.getElementById('vitaBackToBlock');if(back)back.addEventListener('click',()=>window.blockReturnToEcosystemHome?.(),{once:true});const vita=document.getElementById('blockVitaApp');if(vita){['winter','spring','summer','autumn'].forEach(season=>vita.classList.toggle('block-vita-season-'+season,portal.classList.contains('block-season-'+season)))}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
   if(key==='performance'){openPerformance();return}
+  if(key==='updates'){openUpdates();return}
   if(key==='animations'){openAnimations();return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
@@ -5470,8 +5567,8 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
  overlay.innerHTML='<div class="block-module-transition-core"><div class="block-module-transition-icon"></div><div class="block-module-transition-label">BLOCK</div></div>';
  document.body.appendChild(overlay);
  const glyph=overlay.querySelector('.block-module-transition-icon'),caption=overlay.querySelector('.block-module-transition-label');
- const icons={messenger:'💬',live:'✦',settings:'⚙️',vita:'🛍️',ai:'🧠',cloud:'☁️',arcade:'🎮',music:'🎵',utilities:'⏳',calls:'🎙️',animations:'✨',performance:'⚡',home:'◈'};
- const labels={messenger:'BLOCK MESSENGER',live:'BLOCK LIVE',settings:'НАСТРОЙКИ',vita:'BLOVITO',ai:'BLOCK AI',cloud:'BLOCK CLOUD',arcade:'BLOCK ARCADE',music:'BLOCK MUSIC',utilities:'BLOCK UTILITIES',calls:'BLOCK CALLS',animations:'BLOCK ANIMATIONS',performance:'BLOCK OPTIMIZATIONS',home:'BLOCK HOME'};
+ const icons={messenger:'💬',live:'✦',settings:'⚙️',vita:'🛍️',ai:'🧠',cloud:'☁️',arcade:'🎮',music:'🎵',utilities:'⏳',calls:'🎙️',animations:'✨',performance:'⚡',updates:'📰',home:'◈'};
+ const labels={messenger:'BLOCK MESSENGER',live:'BLOCK LIVE',settings:'НАСТРОЙКИ',vita:'BLOVITO',ai:'BLOCK AI',cloud:'BLOCK CLOUD',arcade:'BLOCK ARCADE',music:'BLOCK MUSIC',utilities:'BLOCK UTILITIES',calls:'BLOCK CALLS',animations:'BLOCK ANIMATIONS',performance:'BLOCK OPTIMIZATIONS',updates:'BLOCK UPDATES',home:'BLOCK HOME'};
  let timer=0,lastLaunch='';
  function play(key,source){
   if(reduced())return;
@@ -6523,6 +6620,52 @@ html[data-block-performance="low"] #blockEcosystemHome .block-portal-hero,
 html[data-block-performance="low"] .profile-modal,
 html[data-block-performance="low"] .group-poll-modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 </style>
+
+<script id="block-adaptive-performance-runtime">
+(function(){
+ if(window.__blockAdaptivePerformance)return;
+ const modeKey='block_performance_mode_v1',autoKey='block_performance_auto_v1';
+ const valid=m=>['low','medium','high'].includes(m);
+ let baseMode='high',effectiveMode='high',enabled=false,raf=0,frames=0,windowStart=0,lowWindows=0,goodStart=0,fps=null,reason='Ожидаем измерение плавности.';
+ const listeners=new Set();
+ try{const saved=localStorage.getItem(modeKey);if(valid(saved))baseMode=saved;enabled=localStorage.getItem(autoKey)==='1'}catch{}
+ const notify=()=>{const state={enabled,baseMode,effectiveMode,fps,reason};listeners.forEach(fn=>{try{fn(state)}catch(e){}})};
+ const apply=mode=>{if(!valid(mode))return;effectiveMode=mode;document.documentElement.dataset.blockPerformance=mode;notify()};
+ const stop=()=>{if(raf)cancelAnimationFrame(raf);raf=0;frames=0;windowStart=0};
+ const tick=now=>{
+  raf=0;if(!enabled||document.visibilityState!=='visible')return;
+  frames++;if(!windowStart)windowStart=now;
+  if(now-windowStart>=2000){
+   fps=Math.round(frames*1000/(now-windowStart));frames=0;windowStart=now;
+   if(baseMode==='high'&&fps<30){
+    lowWindows++;goodStart=0;
+    if(lowWindows>=2&&effectiveMode!=='medium'){reason='Обнаружена продолжительная просадка FPS. Эффекты временно облегчены.';apply('medium')}
+    else reason='Плавность ниже целевого уровня. Проверяем, сохраняется ли просадка.';
+   }else if(baseMode==='high'&&fps>=48){
+    lowWindows=0;if(!goodStart)goodStart=now;
+    if(effectiveMode!=='high'&&now-goodStart>=10000){reason='Плавность восстановилась. Возвращён выбранный режим.';apply('high')}
+    else if(effectiveMode==='high')reason='Плавность стабильна. Выбранный режим сохранён.';
+   }else{
+    lowWindows=0;goodStart=0;
+    if(effectiveMode!==baseMode){reason='Возвращён выбранный вручную режим.';apply(baseMode)}
+    else reason='Автоматический мониторинг активен.';
+   }
+   notify();
+  }
+  raf=requestAnimationFrame(tick);
+ };
+ const start=()=>{if(enabled&&!raf&&document.visibilityState==='visible')raf=requestAnimationFrame(tick)};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stop();else{windowStart=0;frames=0;start()}});
+ window.__blockAdaptivePerformance={
+  getStatus:()=>({enabled,baseMode,effectiveMode,fps,reason}),
+  subscribe:fn=>{listeners.add(fn);fn({enabled,baseMode,effectiveMode,fps,reason});return()=>listeners.delete(fn)},
+  setBaseMode:mode=>{if(!valid(mode))return;baseMode=mode;try{localStorage.setItem(modeKey,mode)}catch{}lowWindows=0;goodStart=0;reason='Ручной режим обновлён.';apply(mode)},
+  setEnabled:value=>{enabled=!!value;try{localStorage.setItem(autoKey,enabled?'1':'0')}catch{}lowWindows=0;goodStart=0;windowStart=0;frames=0;reason=enabled?'Автоматический мониторинг включён.':'Автоматический мониторинг выключен.';if(enabled){apply(baseMode);start()}else{stop();apply(baseMode)}notify()}
+ };
+ apply(baseMode);if(enabled)start();
+})();
+</script>
+
 </body>
 <!-- BLOCK WINTER PUBLISH REFRESH 2026-12-16 -->
 </html>
