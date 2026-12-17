@@ -570,14 +570,13 @@ Deno.serve(async (req) => {
         ...(isDefinitionQuestion && simplifiedQuery ? [simplifiedQuery + " что это такое"] : []),
       ].filter(Boolean))];
 
-  // Search in parallel across four independent SearXNG instances.
-  // GTA VI gets four focused formulations rather than repeating a vague query.
+  // Distribute distinct formulations across independent engines. Previously
+  // three engines repeated the original query, reducing search diversity.
+  // Each engine now receives one formulation; every request remains parallel.
   const searchGroups = await Promise.all(instances.slice(0, 4).map(async (base, index) => {
-    const variants = isGtaViQuestion
-      ? [queryVariants[index] || query]
-      : (index === 0 ? queryVariants.slice(0, 2) : [query]);
-    const foundGroups = await Promise.all(variants.map(variant => fetchSearx(base, variant)));
-    return foundGroups.flatMap(found => filterRelevantResults(query, found));
+    const variant = queryVariants[index] || query;
+    const found = await fetchSearx(base, variant);
+    return filterRelevantResults(query, found);
   }));
   const collected = searchGroups.flat();
   const results = collected
