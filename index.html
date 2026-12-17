@@ -1237,6 +1237,7 @@ async function enablePushNotifications(){
         refreshToken:data.session.refresh_token
       });
       await nativeApi.showTestNotification();
+      localStorage.setItem('block_push_enabled_v1','1');
       report('Фоновая служба запущена. Android покажет постоянное уведомление «BLOCK работает в фоне». Проверка новых сообщений выполняется примерно раз в 20 секунд.');
       button.textContent='🔔 Фоновые уведомления включены';
       toast('BLOCK работает в фоне. ntfy не требуется.');
@@ -1269,6 +1270,7 @@ async function enablePushNotifications(){
     if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('Браузер не вернул ключи push-подписки.');
     const {error}=await db.from('push_subscriptions').upsert({user_id:me.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth},{onConflict:'user_id,endpoint'});
     if(error)throw new Error('Supabase не сохранил подписку: '+error.message);
+    localStorage.setItem('block_push_enabled_v1','1');
     report('Web Push подключён и сохранён в Supabase.');
     button.textContent='🔔 Уведомления включены';
     toast('Уведомления подключены на этом устройстве.');
@@ -1278,6 +1280,38 @@ async function enablePushNotifications(){
     button.textContent=window.BlockNativeNotifications?.isNative?.()?'Повторить запуск фоновой службы':'Повторить подключение';
     toast(error?.message||String(error));
   }finally{button.disabled=false;}
+}
+async function restorePushDelivery(){
+  if(!me||!db)return;
+  const nativeApi=window.BlockNativeNotifications;
+  try{
+    const {data,error}=await db.auth.getSession();
+    if(error||!data?.session)return;
+    if(nativeApi?.isNative?.()){
+      if(localStorage.getItem('block_push_enabled_v1')!=='1')return;
+      const permission=await nativeApi.requestPermission();
+      if(permission!=='granted')return;
+      await nativeApi.startBackgroundMonitoring({
+        url:SUPABASE_URL,anon:SUPABASE_ANON_KEY,userId:me.id,
+        accessToken:data.session.access_token,refreshToken:data.session.refresh_token
+      });
+      return;
+    }
+    if(!window.isSecureContext||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted')return;
+    const baseUrl=new URL('./',document.baseURI);
+    const registration=await navigator.serviceWorker.register(new URL('sw.js',baseUrl),{scope:baseUrl.pathname,updateViaCache:'none'});
+    await navigator.serviceWorker.ready;
+    const subscription=await registration.pushManager.getSubscription();
+    if(!subscription)return;
+    const json=subscription.toJSON();
+    if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)return;
+    const {error:saveError}=await db.from('push_subscriptions').upsert(
+      {user_id:me.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth},
+      {onConflict:'user_id,endpoint'}
+    );
+    if(saveError)throw saveError;
+    localStorage.setItem('block_push_enabled_v1','1');
+  }catch(error){console.warn('[BLOCK push restore]',error);}
 }
 async function notifyNativeIncomingMessage(message){
   const api=window.BlockNativeNotifications;
@@ -1301,8 +1335,8 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authErro
  const username=$('username').value.trim().toLowerCase(),password=$('password').value;
  if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('Логин: 3–24 символа, только латинские буквы, цифры и _.');
  const email=username+'@block.invalid';
- if(registerMode){const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;if(!data.session){$('authError').textContent='Аккаунт создан, но вход не завершён. Отключи Confirm email в Supabase → Authentication → Providers → Email, затем зарегистрируйся снова.';return}me=data.user;await loadProfile();startPresence();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls after sign-up]',err))}
- else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;me=data.user;await loadProfile();startPresence();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls after sign-in]',err))}
+ if(registerMode){const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;if(!data.session){$('authError').textContent='Аккаунт создан, но вход не завершён. Отключи Confirm email в Supabase → Authentication → Providers → Email, затем зарегистрируйся снова.';return}me=data.user;await loadProfile();startPresence();void restorePushDelivery();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls after sign-up]',err))}
+ else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;me=data.user;await loadProfile();startPresence();void restorePushDelivery();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls after sign-in]',err))}
  localStorage.setItem(KEY,'1');await loadUsers();
  }catch(err){$('authError').textContent=errorText(err)}finally{$('authSubmit').disabled=false;authMode()}});
 async function loadUsers(){show('pickScreen');$('usersList').innerHTML='<div class="empty">Загружаем пользователей…</div>';try{const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').neq('id',me.id).order('username');if(error)throw error;const active=localStorage.getItem(ACTIVE_CHAT);if(active==='self'){await openFriend(me);return}if(!data.length){$('usersList').innerHTML='<div class="empty">Пока никто не зарегистрировался. Можно открыть ⭐ Избранное из окна чата.</div>';return}const saved=localStorage.getItem(FRIEND),chosen=data.find(u=>String(u.id)===saved);if(chosen){await openFriend(chosen);return}$('usersList').innerHTML='';data.forEach(u=>{const b=document.createElement('button');b.className='user-row';b.innerHTML='<div class="avatar">'+avatarMarkup(u)+'</div><div><div class="user-name">'+esc(friendDisplayName(u))+'</div><div class="user-hint">'+esc(u.status_text||'Нажми, чтобы открыть личный чат')+'</div></div>';b.addEventListener('click',()=>openFriend(u));$('usersList').appendChild(b)})}catch(err){$('usersError').textContent=errorText(err);$('usersList').innerHTML='<div class="empty">Не удалось загрузить пользователей. Проверь SQL-настройку Supabase.</div>'}}
@@ -2032,7 +2066,7 @@ $('deleteAccountBtn').addEventListener('click',async()=>{
   }
 });
 $('logoutBtn').addEventListener('click',async()=>{if(bsChannel){await db.removeChannel(bsChannel);bsChannel=null}await window.blockDirectLogout?.();if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime)db.removeChannel(groupRealtime);groupRealtime=null;await endVoiceCall(true);if(callChannel)db.removeChannel(callChannel);callChannel=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;try{await window.BlockNativeNotifications?.stopBackgroundMonitoring?.()}catch(e){console.warn('[BLOCK background service stop]',e)}await db.auth.signOut();localStorage.removeItem(KEY);localStorage.removeItem(FRIEND);me=null;friend=null;show('authScreen');setConnection('не подключено')});
-async function boot(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('ВСТАВЬТЕ_')){show('authScreen');$('authError').textContent='Нужно добавить URL и публичный ключ проекта Supabase в настройки сайта.';setConnection('не настроено');return}try{await ensureSupabaseClient();const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){show('authScreen');setConnection('не подключено');return}me=data.session.user;await loadProfile();startPresence();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls]',err));await loadUsers()}catch(err){show('authScreen');$('authError').textContent='Не удалось подключиться к Supabase: '+errorText(err);setConnection('ошибка подключения')}}
+async function boot(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('ВСТАВЬТЕ_')){show('authScreen');$('authError').textContent='Нужно добавить URL и публичный ключ проекта Supabase в настройки сайта.';setConnection('не настроено');return}try{await ensureSupabaseClient();const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){show('authScreen');setConnection('не подключено');return}me=data.session.user;await loadProfile();startPresence();void restorePushDelivery();blockDirectSetupInbox().catch(err=>console.warn('[BLOCK direct calls]',err));await loadUsers()}catch(err){show('authScreen');$('authError').textContent='Не удалось подключиться к Supabase: '+errorText(err);setConnection('ошибка подключения')}}
 
 
 let blockNotes=[],activeNoteId=null,noteSaveTimer=null,renderedNoteId=null;
