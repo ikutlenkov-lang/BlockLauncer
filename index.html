@@ -3848,6 +3848,7 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>
    <button class="block-portal-card" type="button" data-block-app="weather"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🌦️</div><h3>BLOCK WEATHER</h3><p>Погода сейчас, прогноз по часам и на ближайшие 7 дней.</p></button>
    <button class="block-portal-card block-animations-tile" type="button" data-block-app="animations"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✨</div><h3>BLOCK ANIMATIONS</h3><p>Интерактивные эффекты, живые карточки и приятные микровзаимодействия.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="performance"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⚡</div><h3>BLOCK PERFORMANCE</h3><p>Настройки скорости, мониторинг плавности и диагностика нагрузки.</p></button>
   </div>
   
   <section class="block-projects-section" aria-label="Проекты BLOCK">
@@ -3951,11 +3952,12 @@ authMode();boot();
   utilities:{icon:'⏳',title:'BLOCK UTILITIES',status:'ПОЛЕЗНЫЕ ИНСТРУМЕНТЫ'},
   weather:{icon:'🌦️',title:'BLOCK WEATHER',status:'ПОГОДА · ПРОГНОЗ НА 7 ДНЕЙ · OPEN-METEO'},
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'},
-  animations:{icon:'✨',title:'BLOCK ANIMATIONS',status:'ИНТЕРАКТИВНАЯ ЗОНА ЭФФЕКТОВ'}
+  animations:{icon:'✨',title:'BLOCK ANIMATIONS',status:'ИНТЕРАКТИВНАЯ ЗОНА ЭФФЕКТОВ'},
+  performance:{icon:'⚡',title:'BLOCK PERFORMANCE',status:'ПРОИЗВОДИТЕЛЬНОСТЬ · МОНИТОРИНГ'}
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='none'}
- function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';window.scrollTo({top:0,behavior:'auto'})}
+ function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';window.scrollTo({top:0,behavior:'auto'})}
  window.blockReturnToEcosystemHome=showHome;
  function detailBase(key,body){
   const a=apps[key];home.style.display='none';detail.style.display='block';
@@ -3966,6 +3968,82 @@ authMode();boot();
   let old=detail.querySelector('.block-app-shell');if(old)old.remove();
   const wrap=document.createElement('div');wrap.className='block-app-shell';wrap.innerHTML=body;detail.appendChild(wrap);
   return wrap;
+ }
+ function openPerformance(){
+  const markup = `
+   <style>
+    .bp-wrap{max-width:850px;margin:0 auto;color:#edf4ff}
+    .bp-hero{padding:19px;border:1px solid #45648d;border-radius:20px;background:radial-gradient(circle at 100% 0,#4385db35,transparent 48%),linear-gradient(145deg,#172b47,#101a2b);margin-bottom:15px}
+    .bp-kicker{font-size:10px;letter-spacing:1.5px;color:#91bcff;font-weight:850}
+    .bp-hero h3{font-size:23px;margin:7px 0}.bp-hero p,.bp-card p{color:#9eafc9;font-size:12px;line-height:1.55;margin:0}
+    .bp-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+    .bp-mode{padding:14px 9px;border:1px solid #344966;border-radius:15px;background:#111e31;color:#dceaff;text-align:center;min-width:0}
+    .bp-mode b{display:block;font-size:13px;margin:5px 0}.bp-mode small{display:block;color:#93a8c6;font-size:10px;line-height:1.35}
+    .bp-mode[aria-pressed=true]{border-color:#80b5ff;background:linear-gradient(145deg,#244b7a,#172c49);box-shadow:0 0 0 2px #73aaff22}
+    .bp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .bp-card{padding:15px;border:1px solid #2d405e;border-radius:16px;background:linear-gradient(145deg,#17243a,#101827);min-width:0}
+    .bp-card span{display:block;color:#91a9c8;font-size:10px}.bp-card strong{display:block;font-size:23px;margin:5px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .bp-card p{font-size:10px}.bp-section{font-size:14px;margin:20px 0 9px}.bp-note{padding:12px;border:1px solid #344966;border-radius:13px;background:#101d30;color:#aebfda;font-size:11px;line-height:1.55;margin-top:12px}
+    .bp-refresh{margin-top:12px;padding:11px 14px;border:1px solid #45648d;border-radius:11px;background:#203653;color:#eaf3ff;font-weight:750}
+    @media(max-width:520px){.bp-modes{gap:6px}.bp-mode{padding:12px 5px}.bp-grid{gap:8px}.bp-card{padding:12px}.bp-card strong{font-size:20px}}
+   </style>
+   <div class="bp-wrap" id="bpRoot">
+    <div class="bp-hero"><div class="bp-kicker">BLOCK SYSTEM TOOLS</div><h3>Больше плавности. Меньше нагрузки.</h3><p>Выбери, насколько лёгким должен быть интерфейс. Настройка сохраняется на этом устройстве.</p></div>
+    <h3 class="bp-section">Режим производительности</h3>
+    <div class="bp-modes" role="group" aria-label="Режим производительности">
+     <button class="bp-mode" type="button" data-bp-mode="low"><span>🪶</span><b>Низкий</b><small>Максимальная лёгкость</small></button>
+     <button class="bp-mode" type="button" data-bp-mode="medium"><span>⚖️</span><b>Средний</b><small>Баланс скорости и вида</small></button>
+     <button class="bp-mode" type="button" data-bp-mode="high"><span>✨</span><b>Высокий</b><small>Полные эффекты</small></button>
+    </div>
+    <h3 class="bp-section">Мониторинг устройства</h3>
+    <div class="bp-grid">
+     <div class="bp-card"><span>Плавность интерфейса</span><strong id="bpFps">Измеряем…</strong><p id="bpFpsHint">Оценка кадров в секунду, пока открыт этот экран.</p></div>
+     <div class="bp-card"><span>Память JavaScript</span><strong id="bpMemory">—</strong><p>Доступно только в браузерах, которые предоставляют эту метрику.</p></div>
+     <div class="bp-card"><span>Логические ядра</span><strong id="bpCores">—</strong><p>Информация браузера об устройстве, не измерение загрузки CPU.</p></div>
+     <div class="bp-card"><span>Сетевые ресурсы</span><strong id="bpResources">—</strong><p>Количество ресурсов, зарегистрированных Performance API.</p></div>
+    </div>
+    <div class="bp-note" id="bpStatus" role="status">Мониторинг работает только пока открыт BLOCK Performance. Он не отправляет данные на сервер.</div>
+    <button class="bp-refresh" id="bpRefresh" type="button">↻ Обновить показатели</button>
+    <div class="bp-note">Важно: браузер не разрешает веб-приложению достоверно читать температуру телефона, реальную загрузку процессора или общий объём занятой оперативной памяти. Здесь показываются только доступные браузеру показатели.</div>
+   </div>`;
+  const w=detailBase('performance',markup);
+  const root=w.querySelector('#bpRoot');
+  const modes=[...w.querySelectorAll('[data-bp-mode]')];
+  const storageKey='block_performance_mode_v1';
+  const readMode=()=>{try{return localStorage.getItem(storageKey)||'high'}catch{return 'high'}};
+  const applyMode=mode=>{
+   if(!['low','medium','high'].includes(mode))mode='high';
+   try{localStorage.setItem(storageKey,mode)}catch{}
+   document.documentElement.dataset.blockPerformance=mode;
+   modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bpMode===mode)));
+   w.querySelector('#bpStatus').textContent='Активен режим «'+({low:'Низкий',medium:'Средний',high:'Высокий'}[mode])+'». Настройка сохранена на этом устройстве.';
+  };
+  modes.forEach(b=>b.addEventListener('click',()=>applyMode(b.dataset.bpMode)));
+  const updateMetrics=()=>{
+   const mem=performance.memory;
+   w.querySelector('#bpMemory').textContent=mem?.usedJSHeapSize?Math.round(mem.usedJSHeapSize/1048576)+' МБ':'Недоступно';
+   w.querySelector('#bpCores').textContent=navigator.hardwareConcurrency?String(navigator.hardwareConcurrency):'—';
+   const entries=performance.getEntriesByType?.('resource')||[];
+   w.querySelector('#bpResources').textContent=String(entries.length);
+  };
+  let raf=0,frames=0,last=0,alive=true;
+  const sample=now=>{
+   if(!alive||!root.isConnected)return;
+   frames++;
+   if(!last)last=now;
+   if(now-last>=1000){
+    const fps=Math.round(frames*1000/(now-last));
+    w.querySelector('#bpFps').textContent=fps+' FPS';
+    w.querySelector('#bpFpsHint').textContent=fps>=50?'Хорошая плавность на этом экране.':fps>=30?'Есть заметные просадки кадров.':'Обнаружены сильные просадки кадров.';
+    frames=0;last=now;
+   }
+   raf=requestAnimationFrame(sample);
+  };
+  applyMode(readMode());updateMetrics();raf=requestAnimationFrame(sample);
+  w.querySelector('#bpRefresh').addEventListener('click',updateMetrics);
+  const observer=window.PerformanceObserver?(()=>{try{const o=new PerformanceObserver(list=>{if(list.getEntries().length)w.querySelector('#bpStatus').textContent='Браузер зафиксировал длительную задачу. Это может вызывать рывки интерфейса.'});o.observe({type:'longtask',buffered:true});return o}catch{return null}})():null;
+  const oldStop=window.__blockPerformanceStop;
+  window.__blockPerformanceStop=()=>{alive=false;cancelAnimationFrame(raf);observer?.disconnect();if(oldStop)oldStop()};
  }
  function openAnimations(){
   const w=detailBase('animations',`
@@ -4851,6 +4929,7 @@ authMode();boot();
   if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}
   if(key==='weather'){openWeather();return}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=document.getElementById('vitaBackToBlock');if(back)back.addEventListener('click',()=>window.blockReturnToEcosystemHome?.(),{once:true});const vita=document.getElementById('blockVitaApp');if(vita){['winter','spring','summer','autumn'].forEach(season=>vita.classList.toggle('block-vita-season-'+season,portal.classList.contains('block-season-'+season)))}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
+  if(key==='performance'){openPerformance();return}
   if(key==='animations'){openAnimations();return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
@@ -6503,6 +6582,25 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 .block-together-card .tool-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 #blockTogetherCopy:disabled{opacity:.45}
 @media(max-width:650px){#blockTogetherOpen{font-size:11px;padding:7px 9px}.block-together-card .schedule-actions{grid-template-columns:1fr}}
+</style>
+
+<style id="block-performance-modes-v1">
+html[data-block-performance="medium"] #blockEcosystemHome:before,
+html[data-block-performance="medium"] #blockEcosystemHome .block-portal-mark,
+html[data-block-performance="medium"] #blockEcosystemHome .block-portal-mark:after,
+html[data-block-performance="medium"] #blockEcosystemHome .block-portal-hero:after,
+html[data-block-performance="medium"] #blockEcosystemHome .block-portal-card .block-portal-icon{animation:none!important}
+html[data-block-performance="medium"] .window,
+html[data-block-performance="medium"] #blockEcosystemHome .block-portal-card,
+html[data-block-performance="medium"] #blockEcosystemHome .block-portal-hero{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-block-performance="low"] *,
+html[data-block-performance="low"] *:before,
+html[data-block-performance="low"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-block-performance="low"] .window,
+html[data-block-performance="low"] #blockEcosystemHome .block-portal-card,
+html[data-block-performance="low"] #blockEcosystemHome .block-portal-hero,
+html[data-block-performance="low"] .profile-modal,
+html[data-block-performance="low"] .group-poll-modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 </style>
 </body>
 <!-- BLOCK WINTER PUBLISH REFRESH 2026-12-16 -->
