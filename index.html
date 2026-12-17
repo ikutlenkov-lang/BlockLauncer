@@ -4509,6 +4509,8 @@ authMode();boot();
   // Add a consistent expand/collapse control to every playable Arcade panel.
   const arcadeStyle=document.createElement('style');arcadeStyle.id='block-arcade-fullscreen-style';arcadeStyle.textContent=`
    #blockPortalDetail .block-app-panel.block-game-fullscreen{position:fixed!important;inset:10px!important;z-index:100050!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;border-radius:22px!important;background:#0b1728!important;box-shadow:0 20px 90px #000b!important;padding:22px!important}
+    #blockPortalDetail #blockSnowCanvas{display:block!important;width:100%!important;height:clamp(360px,58vh,620px)!important;max-height:none!important;object-fit:fill!important;touch-action:none!important;cursor:crosshair!important}
+    @media(max-width:600px){#blockPortalDetail #blockSnowCanvas{height:clamp(330px,54vh,520px)!important}#blockPortalDetail .block-app-panel:has(#blockSnowCanvas){padding:12px!important}#blockPortalDetail #blockSnowHint{font-size:11px!important;left:8px!important;bottom:8px!important;padding:7px 9px!important}}
    #blockPortalDetail .block-game-fullscreen .block-game-fullscreen-toggle{position:sticky;float:right;top:0;z-index:5;margin:-8px -8px 8px 12px}
    .block-game-fullscreen-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:36px;padding:0 10px;border:1px solid #ffffff35;border-radius:11px;background:#1b3550;color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px #0003}
    .block-game-fullscreen-toggle:hover{background:#2b5277}
@@ -4532,19 +4534,28 @@ authMode();boot();
   const SW=180,SH=88;let snowDepth=new Float32Array(SW*SH),leafPile=new Float32Array(SW*SH),snowTimer=null,snowFrame=0,snowPointer=null,snowMode='snow',leaves=[],leafSpawn=0;
   const snowStatus=w.querySelector('#blockSnowStatus'),snowPercent=w.querySelector('#blockSnowPercent'),snowHint=w.querySelector('#blockSnowHint');
   const snowIndex=(x,y)=>y*SW+x;
-  const seedSnow=()=>{for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const edge=Math.min(x,SW-1-x,y,SH-1-y);snowDepth[snowIndex(x,y)]=Math.max(.18,Math.min(1,.66+Math.random()*.31+(Math.sin(x*.11+y*.07)*.07)+(edge<3?-.12:0)));leafPile[snowIndex(x,y)]=0}leaves=[];leafSpawn=0};
-  const yardBase=()=>{
+  const yardBackground=document.createElement('canvas');yardBackground.width=snowCanvas.width;yardBackground.height=snowCanvas.height;const yardBackgroundCtx=yardBackground.getContext('2d');
+  const leafGround=document.createElement('canvas');leafGround.width=snowCanvas.width;leafGround.height=snowCanvas.height;const leafGroundCtx=leafGround.getContext('2d');
+  const seedSnow=()=>{for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const edge=Math.min(x,SW-1-x,y,SH-1-y);snowDepth[snowIndex(x,y)]=Math.max(.18,Math.min(1,.66+Math.random()*.31+(Math.sin(x*.11+y*.07)*.07)+(edge<3?-.12:0)));leafPile[snowIndex(x,y)]=0}leaves=[];leafSpawn=0;leafGroundCtx.clearRect(0,0,leafGround.width,leafGround.height)};
+  const yardBase=(target=snowCtx)=>{
    const cw=snowCanvas.width,ch=snowCanvas.height;
-   const asphalt=snowCtx.createLinearGradient(0,0,cw,ch);asphalt.addColorStop(0,'#343b43');asphalt.addColorStop(.5,'#252d35');asphalt.addColorStop(1,'#3a4249');snowCtx.fillStyle=asphalt;snowCtx.fillRect(0,0,cw,ch);
-   for(let i=0;i<1150;i++){const x=(i*193.7)%cw,y=(i*97.3)%ch;snowCtx.fillStyle=i%3?'#d4dde3':'#090f15';snowCtx.globalAlpha=.06+(i%5)*.018;snowCtx.fillRect(x,y,1+(i%3),1+(i%2))}
-   snowCtx.globalAlpha=1;snowCtx.strokeStyle='#aeb9c2';snowCtx.globalAlpha=.18;snowCtx.lineWidth=3;snowCtx.setLineDash([20,17]);snowCtx.beginPath();snowCtx.moveTo(35,20);snowCtx.lineTo(35,ch-20);snowCtx.moveTo(cw-38,20);snowCtx.lineTo(cw-38,ch-20);snowCtx.stroke();snowCtx.setLineDash([]);snowCtx.globalAlpha=1;
-   snowCtx.strokeStyle='#111820';snowCtx.globalAlpha=.48;snowCtx.lineWidth=2;for(let i=0;i<18;i++){const x=(i*71+23)%cw,y=(i*113+41)%ch;snowCtx.beginPath();snowCtx.moveTo(x,y);snowCtx.lineTo(x+5+(i%4)*3,y+3+(i%3)*5);snowCtx.lineTo(x+9+(i%5)*2,y+1);snowCtx.stroke()}snowCtx.globalAlpha=1;
+   const asphalt=target.createLinearGradient(0,0,cw,ch);asphalt.addColorStop(0,'#343b43');asphalt.addColorStop(.5,'#252d35');asphalt.addColorStop(1,'#3a4249');target.fillStyle=asphalt;target.fillRect(0,0,cw,ch);
+   for(let i=0;i<360;i++){const x=(i*193.7)%cw,y=(i*97.3)%ch;target.fillStyle=i%3?'#d4dde3':'#090f15';target.globalAlpha=.06+(i%5)*.018;target.fillRect(x,y,1+(i%3),1+(i%2))}
+   target.globalAlpha=1;target.strokeStyle='#aeb9c2';target.globalAlpha=.18;target.lineWidth=3;target.setLineDash([20,17]);target.beginPath();target.moveTo(35,20);target.lineTo(35,ch-20);target.moveTo(cw-38,20);target.lineTo(cw-38,ch-20);target.stroke();target.setLineDash([]);target.globalAlpha=1;
+   target.strokeStyle='#111820';target.globalAlpha=.48;target.lineWidth=2;for(let i=0;i<18;i++){const x=(i*71+23)%cw,y=(i*113+41)%ch;target.beginPath();target.moveTo(x,y);target.lineTo(x+5+(i%4)*3,y+3+(i%3)*5);target.lineTo(x+9+(i%5)*2,y+1);target.stroke()}target.globalAlpha=1;
   };
-  const drawMaple=(x,y,size,angle,color,alpha=1)=>{
-   snowCtx.save();snowCtx.translate(x,y);snowCtx.rotate(angle);snowCtx.scale(size,size);snowCtx.globalAlpha=alpha;
-   snowCtx.fillStyle=color;snowCtx.strokeStyle='#6d351c';snowCtx.lineWidth=1.05;
-   snowCtx.beginPath();snowCtx.moveTo(0,13);snowCtx.lineTo(-3,6);snowCtx.lineTo(-11,10);snowCtx.lineTo(-9,1);snowCtx.lineTo(-17,-3);snowCtx.lineTo(-8,-5);snowCtx.lineTo(-10,-15);snowCtx.lineTo(-2,-10);snowCtx.lineTo(0,-20);snowCtx.lineTo(3,-10);snowCtx.lineTo(11,-16);snowCtx.lineTo(9,-6);snowCtx.lineTo(18,-3);snowCtx.lineTo(9,2);snowCtx.lineTo(12,10);snowCtx.lineTo(3,6);snowCtx.closePath();snowCtx.fill();snowCtx.stroke();
-   snowCtx.strokeStyle='#f9bd71';snowCtx.lineWidth=.8;snowCtx.beginPath();snowCtx.moveTo(0,12);snowCtx.lineTo(0,-17);snowCtx.moveTo(0,-2);snowCtx.lineTo(-9,-9);snowCtx.moveTo(0,-5);snowCtx.lineTo(9,-10);snowCtx.moveTo(0,3);snowCtx.lineTo(-9,4);snowCtx.moveTo(0,3);snowCtx.lineTo(9,4);snowCtx.stroke();snowCtx.restore();
+  yardBase(yardBackgroundCtx);
+  const drawMaple=(x,y,size,angle,color,alpha=1,target=snowCtx)=>{
+   target.save();target.translate(x,y);target.rotate(angle);target.scale(size,size);target.globalAlpha=alpha;
+   target.fillStyle=color;target.strokeStyle='#6d351c';target.lineWidth=1.05;
+   target.beginPath();target.moveTo(0,13);target.lineTo(-3,6);target.lineTo(-11,10);target.lineTo(-9,1);target.lineTo(-17,-3);target.lineTo(-8,-5);target.lineTo(-10,-15);target.lineTo(-2,-10);target.lineTo(0,-20);target.lineTo(3,-10);target.lineTo(11,-16);target.lineTo(9,-6);target.lineTo(18,-3);target.lineTo(9,2);target.lineTo(12,10);target.lineTo(3,6);target.closePath();target.fill();target.stroke();
+   target.strokeStyle='#f9bd71';target.lineWidth=.8;target.beginPath();target.moveTo(0,12);target.lineTo(0,-17);target.moveTo(0,-2);target.lineTo(-9,-9);target.moveTo(0,-5);target.lineTo(9,-10);target.moveTo(0,3);target.lineTo(-9,4);target.moveTo(0,3);target.lineTo(9,4);target.stroke();target.restore();
+  };
+  const seedLeafGround=()=>{
+   leafGroundCtx.clearRect(0,0,leafGround.width,leafGround.height);leafPile.fill(0);leaves=[];
+   const colors=['#e85b24','#f07b28','#c94a24','#f2a13a','#b83c25','#d96a24','#e99a32'];
+   for(let i=0;i<1050;i++){const x=8+Math.random()*(leafGround.width-16),y=8+Math.random()*(leafGround.height-16),size=.38+Math.random()*.42;drawMaple(x,y,size,Math.random()*Math.PI*2,colors[i%colors.length],.9,leafGroundCtx);const gx=Math.min(SW-1,Math.floor(x/leafGround.width*SW)),gy=Math.min(SH-1,Math.floor(y/leafGround.height*SH));leafPile[snowIndex(gx,gy)]=Math.min(1.5,leafPile[snowIndex(gx,gy)]+.12)}
+   for(let i=0;i<85;i++){const cx=Math.random()*leafGround.width,cy=Math.random()*leafGround.height;for(let j=0;j<4;j++){const x=cx+(Math.random()-.5)*48,y=cy+(Math.random()-.5)*38;drawMaple(x,y,.55+Math.random()*.35,Math.random()*Math.PI*2,colors[(i+j)%colors.length],.96,leafGroundCtx)}}
   };
   const snowStats=()=>{
    let total=0,remain=0;
@@ -4559,14 +4570,15 @@ authMode();boot();
    for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,dist=dx*dx+dy*dy;if(dist<1)snowDepth[snowIndex(x,y)]=Math.max(0,snowDepth[snowIndex(x,y)]-.24*(1-dist*.45))}
   };
   const rakeLeaves=(px,py)=>{
-   const radius=48;
+   const radius=86;
    for(let i=leaves.length-1;i>=0;i--){const leaf=leaves[i];if(Math.hypot(leaf.x-px,leaf.y-py)<radius+leaf.size*8)leaves.splice(i,1)}
-   const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=11,ry=9;
-   for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,d=dx*dx+dy*dy;if(d<1)leafPile[snowIndex(x,y)]=Math.max(0,leafPile[snowIndex(x,y)]-.17*(1-d*.35))}
+   leafGroundCtx.save();leafGroundCtx.globalCompositeOperation='destination-out';leafGroundCtx.beginPath();leafGroundCtx.arc(px,py,radius,0,Math.PI*2);leafGroundCtx.fill();leafGroundCtx.restore();
+   const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=18,ry=15;
+   for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,d=dx*dx+dy*dy;if(d<1)leafPile[snowIndex(x,y)]=Math.max(0,leafPile[snowIndex(x,y)]-.72*(1-d*.35))}
   };
-  const spawnLeaf=()=>{if(leaves.length>=170)return;const colors=['#e85b24','#f07b28','#c94a24','#f2a13a','#b83c25','#d96a24'];leaves.push({x:Math.random()*snowCanvas.width,y:-15-Math.random()*50,vx:(Math.random()-.5)*1.5,vy:.4+Math.random()*.8,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.09,size:.65+Math.random()*.6,color:colors[Math.floor(Math.random()*colors.length)],settled:false})};
+  const spawnLeaf=()=>{if(leaves.length>=90)return;const colors=['#e85b24','#f07b28','#c94a24','#f2a13a','#b83c25','#d96a24'];leaves.push({x:Math.random()*snowCanvas.width,y:-15-Math.random()*50,vx:(Math.random()-.5)*1.5,vy:.4+Math.random()*.8,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.09,size:.65+Math.random()*.6,color:colors[Math.floor(Math.random()*colors.length)],settled:false})};
   const updateLeaves=()=>{
-   if(snowFrame%5===0)spawnLeaf();
+   if(snowFrame%8===0)spawnLeaf();
    const w=snowCanvas.width,h=snowCanvas.height;
    for(let i=leaves.length-1;i>=0;i--){const l=leaves[i];if(l.settled)continue;l.vx+=Math.sin(snowFrame*.018+l.y*.02)*.012;l.vy+=.025;l.vx*=.995;l.x+=l.vx;l.y+=l.vy;l.angle+=l.spin;
     if(l.x<8||l.x>w-8){l.vx*=-.55;l.x=Math.max(8,Math.min(w-8,l.x))}
@@ -4575,13 +4587,12 @@ authMode();boot();
    if(snowFrame%12===0){for(let i=0;i<2;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);leafPile[snowIndex(x,y)]=Math.min(2.4,leafPile[snowIndex(x,y)]+.008)}}
   };
   const snowScene=()=>{
-   const cw=snowCanvas.width,ch=snowCanvas.height;yardBase();
+   const cw=snowCanvas.width,ch=snowCanvas.height;snowCtx.drawImage(yardBackground,0,0);
    if(snowMode==='snow'){
     const cellW=cw/SW,cellH=ch/SH;
     for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const d=snowDepth[snowIndex(x,y)];if(d<.035)continue;const wave=Math.sin(x*.23+y*.14)*1.7,alpha=Math.min(.98,.18+d*.82);snowCtx.fillStyle=d>.72?'#f9fdff':d>.38?'#e8f3f9':'#d8e8f1';snowCtx.globalAlpha=alpha;snowCtx.fillRect(x*cellW,y*cellH-wave,cellW+1,cellH+1);if(d>.55){snowCtx.fillStyle='#fff';snowCtx.globalAlpha=.24;snowCtx.fillRect(x*cellW,y*cellH-wave,cellW+1,Math.max(1,cellH*.28))}}
    }else{
-    const cellW=cw/SW,cellH=ch/SH;
-    for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const d=leafPile[snowIndex(x,y)];if(d<.025)continue;const count=Math.min(4,Math.ceil(d*2.2));for(let j=0;j<count;j++){const ox=((x*17+j*13)%19-9)*.7,oy=((y*11+j*7)%17-8)*.6;drawMaple(x*cellW+cellW/2+ox,y*cellH+cellH/2+oy,.28+j*.025,(x*7+y*3+j)*.7,['#e85b24','#f07b28','#c94a24','#f2a13a'][((x+y+j)%4)],.86)}} 
+    snowCtx.drawImage(leafGround,0,0);
     for(const l of leaves)drawMaple(l.x,l.y,l.size,l.angle,l.color,.98);
    }
    snowCtx.globalAlpha=1;
@@ -4591,13 +4602,15 @@ authMode();boot();
   };
   const applyTool=(x,y)=>{if(snowMode==='snow')shovelSnow(x,y);else rakeLeaves(x,y)};
   const snowCoords=e=>{const r=snowCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*snowCanvas.width,y:(e.clientY-r.top)/r.height*snowCanvas.height}};
-  snowCanvas.addEventListener('pointerdown',e=>{snowCanvas.setPointerCapture(e.pointerId);snowPointer=snowCoords(e);applyTool(snowPointer.x,snowPointer.y);snowStats();snowScene()});
-  snowCanvas.addEventListener('pointermove',e=>{snowPointer=snowCoords(e);if(e.buttons||e.pressure>0){applyTool(snowPointer.x,snowPointer.y);snowStats()}snowScene()});
-  snowCanvas.addEventListener('pointerup',()=>{snowPointer=null;snowScene()});
-  snowCanvas.addEventListener('pointercancel',()=>{snowPointer=null;snowScene()});
-  snowCanvas.addEventListener('pointerleave',()=>{snowPointer=null;snowScene()});
+  let snowDragging=false,lastSnowPoint=null;
+  snowCanvas.addEventListener('pointerdown',e=>{e.preventDefault();snowDragging=true;snowCanvas.setPointerCapture(e.pointerId);lastSnowPoint=snowCoords(e);snowPointer=lastSnowPoint;applyTool(lastSnowPoint.x,lastSnowPoint.y);snowStats();snowScene()});
+  snowCanvas.addEventListener('pointermove',e=>{const point=snowCoords(e);snowPointer=point;if(snowDragging){const prev=lastSnowPoint||point,dist=Math.hypot(point.x-prev.x,point.y-prev.y),steps=Math.max(1,Math.ceil(dist/9));for(let i=1;i<=steps;i++){const x=prev.x+(point.x-prev.x)*i/steps,y=prev.y+(point.y-prev.y)*i/steps;applyTool(x,y)}lastSnowPoint=point;snowStats()}snowScene()});
+  const stopSnowPointer=()=>{snowDragging=false;lastSnowPoint=null;snowPointer=null;snowScene()};
+  snowCanvas.addEventListener('pointerup',stopSnowPointer);
+  snowCanvas.addEventListener('pointercancel',stopSnowPointer);
+  snowCanvas.addEventListener('lostpointercapture',stopSnowPointer);
   const setSnowMode=mode=>{
-   snowMode=mode;const snowBtn=w.querySelector('#blockSnowMode'),leafBtn=w.querySelector('#blockLeafMode');
+   const changed=snowMode!==mode;snowMode=mode;if(mode==='leaves'&&changed)seedLeafGround();const snowBtn=w.querySelector('#blockSnowMode'),leafBtn=w.querySelector('#blockLeafMode');
    snowBtn.classList.toggle('primary',mode==='snow');leafBtn.classList.toggle('primary',mode==='leaves');
    snowBtn.setAttribute('aria-pressed',String(mode==='snow'));leafBtn.setAttribute('aria-pressed',String(mode==='leaves'));
    snowHint.textContent=mode==='snow'?'Веди лопатой по снегу, чтобы расчистить дорожку':'Веди граблями по листьям, чтобы собрать их в кучу';
@@ -4606,7 +4619,7 @@ authMode();boot();
   };
   w.querySelector('#blockSnowMode').onclick=()=>setSnowMode('snow');
   w.querySelector('#blockLeafMode').onclick=()=>setSnowMode('leaves');
-  const startSnow=()=>{clearInterval(snowTimer);seedSnow();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowMode==='snow'){if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}}else{updateLeaves()}snowStats();snowScene()}},90)};
+  const startSnow=()=>{clearInterval(snowTimer);seedSnow();if(snowMode==='leaves')seedLeafGround();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowMode==='snow'){if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}}}else{updateLeaves()}snowStats();snowScene()},55)};
   w.querySelector('#blockSnowReset').onclick=startSnow;
   setSnowMode('snow');startSnow();
   const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
