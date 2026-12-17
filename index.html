@@ -5160,7 +5160,17 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
   }
   ctx.globalAlpha=1;raf=requestAnimationFrame(frame);
  };
- resize();window.addEventListener('resize',resize,{passive:true});
+ resize();
+ if(reduced){
+  const renderStatic=()=>{ctx.clearRect(0,0,width,height);for(const f of flakes){ctx.globalAlpha=f.alpha;drawFlake(f)}ctx.globalAlpha=1};
+  renderStatic();
+  const onResize=()=>{resize();renderStatic()};
+  window.addEventListener('resize',onResize,{passive:true});
+  const observer=new MutationObserver(()=>{if(!splash.isConnected){alive=false;observer.disconnect();window.removeEventListener('resize',onResize)}});
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  return;
+ }
+ window.addEventListener('resize',resize,{passive:true});
  raf=requestAnimationFrame(frame);
  const observer=new MutationObserver(()=>{if(!splash.isConnected){alive=false;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',resize)}});
  observer.observe(document.documentElement,{childList:true,subtree:true});
