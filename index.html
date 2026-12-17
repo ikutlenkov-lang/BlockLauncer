@@ -1045,6 +1045,14 @@ button{min-width:0;max-width:100%}
  #blockEcosystemHome .block-portal-card .block-portal-icon{transform:none!important}
 }
 </style>
+
+<style id="block-performance-pass-2026-12-17">
+#blockPortalDetail #blockSnowCanvas{display:block;width:100%;height:auto;aspect-ratio:900/440;object-fit:contain}
+@media(max-width:760px) and (hover:none){
+ #blockEcosystemHome:before,#blockEcosystemHome .block-portal-mark,#blockEcosystemHome .block-portal-mark:after,#blockEcosystemHome .block-portal-hero:after,#blockEcosystemHome .block-portal-card .block-portal-icon,.topbar .logo,#blockStartupSplash:before,#blockStartupSplash .splash-core-halo,#blockStartupSplash .splash-orbit,#blockStartupSplash .splash-star,#blockStartupSplash .splash-live-dot{animation:none!important}
+ #blockEcosystemHome .block-portal-card{animation:none!important}
+}
+</style>
 </head>
 <body>
 
@@ -1060,6 +1068,52 @@ button{min-width:0;max-width:100%}
       <div class="splash-mark">B<i class="splash-snow-cap" aria-hidden="true"></i></div>
     </div>
 </div>
+
+<script id="block-startup-snow-animation">
+(function(){
+ const splash=document.getElementById('blockStartupSplash'),canvas=document.getElementById('blockStartupSnow');
+ if(!splash||!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});if(!ctx)return;
+ let width=0,height=0,flakes=[],raf=0,alive=true,last=0;
+ const resize=()=>{
+  const dpr=Math.min(window.devicePixelRatio||1,1.25);
+  width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.max(65,Math.min(105,Math.round(width*height/8500)));
+  flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:2.1+Math.random()*2.5,vy:.85+Math.random()*1.25,vx:-.18+Math.random()*.36,phase:Math.random()*Math.PI*2,sway:.5+Math.random()*.9}));
+ };
+ const frame=now=>{
+  if(!alive||!splash.isConnected){alive=false;return}
+  if(now-last<32){raf=requestAnimationFrame(frame);return}
+  const dt=last?Math.min(2,(now-last)/16.67):1;last=now;
+  ctx.clearRect(0,0,width,height);
+  ctx.beginPath();
+  for(const f of flakes){
+   f.phase+=.018*f.sway*dt;
+   f.x+=(f.vx+Math.sin(f.phase)*.42)*dt;
+   f.y+=f.vy*dt;
+   if(f.y>height+10){f.y=-10-Math.random()*18;f.x=Math.random()*width}
+   if(f.x<-12)f.x=width+8;if(f.x>width+12)f.x=-8;
+   const radius=f.r,branch=radius*.48;
+   for(let arm=0;arm<6;arm++){
+    const angle=arm*Math.PI/3,dx=Math.cos(angle),dy=Math.sin(angle),tipX=f.x+dx*radius*1.65,tipY=f.y+dy*radius*1.65;
+    ctx.moveTo(f.x,f.y);ctx.lineTo(tipX,tipY);
+    const bx=f.x+dx*radius*.92,by=f.y+dy*radius*.92;
+    const side=radius*.42;
+    ctx.moveTo(bx,by);ctx.lineTo(bx-Math.cos(angle-.72)*side,by-Math.sin(angle-.72)*side);
+    ctx.moveTo(bx,by);ctx.lineTo(bx-Math.cos(angle+.72)*side,by-Math.sin(angle+.72)*side);
+   }
+  }
+  ctx.strokeStyle='#f2f9ff';ctx.lineWidth=1.15;ctx.lineCap='round';ctx.globalAlpha=.88;ctx.shadowColor='#b8e3ff';ctx.shadowBlur=2.2;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;
+  raf=requestAnimationFrame(frame);
+ };
+ resize();window.addEventListener('resize',resize,{passive:true});raf=requestAnimationFrame(frame);
+ const observer=new MutationObserver(()=>{
+  if(!splash.isConnected){alive=false;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',resize)}
+ });
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 
 <div class="shell"><main class="window">
 <header class="topbar"><div class="logo">B</div><div><div class="brand">BLO<span>CK</span></div><div class="tagline">единая платформа BLOCK</div></div><div class="top-actions"><button class="ghost hidden" id="pushBtn" type="button" title="Включить push-уведомления">🔔 Включить уведомления</button><div class="status"><span class="dot"></span><span id="connectionText">подключение</span></div><button class="ghost hidden" id="profileBtn">Профиль</button><button class="ghost hidden" id="logoutBtn">Выйти</button></div></header>
@@ -4622,8 +4676,8 @@ authMode();boot();
   // Add a consistent expand/collapse control to every playable Arcade panel.
   const arcadeStyle=document.createElement('style');arcadeStyle.id='block-arcade-fullscreen-style';arcadeStyle.textContent=`
    #blockPortalDetail .block-app-panel.block-game-fullscreen{position:fixed!important;inset:10px!important;z-index:100050!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;border-radius:22px!important;background:#0b1728!important;box-shadow:0 20px 90px #000b!important;padding:22px!important}
-    #blockPortalDetail #blockSnowCanvas{display:block!important;width:100%!important;height:clamp(360px,58vh,620px)!important;max-height:none!important;object-fit:fill!important;touch-action:none!important;cursor:crosshair!important}
-    @media(max-width:600px){#blockPortalDetail #blockSnowCanvas{height:clamp(330px,54vh,520px)!important}#blockPortalDetail .block-app-panel:has(#blockSnowCanvas){padding:12px!important}#blockPortalDetail #blockSnowHint{font-size:11px!important;left:8px!important;bottom:8px!important;padding:7px 9px!important}}
+    #blockPortalDetail #blockSnowCanvas{display:block!important;width:100%!important;height:auto!important;aspect-ratio:900/440!important;max-height:none!important;object-fit:contain!important;touch-action:none!important;cursor:crosshair!important}
+    @media(max-width:600px){#blockPortalDetail #blockSnowCanvas{height:auto!important;aspect-ratio:900/440!important;max-height:none!important}#blockPortalDetail .block-app-panel:has(#blockSnowCanvas){padding:12px!important}#blockPortalDetail #blockSnowHint{font-size:11px!important;left:8px!important;bottom:8px!important;padding:7px 9px!important}}
    #blockPortalDetail .block-game-fullscreen .block-game-fullscreen-toggle{position:sticky;float:right;top:0;z-index:5;margin:-8px -8px 8px 12px}
    .block-game-fullscreen-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:36px;padding:0 10px;border:1px solid #ffffff35;border-radius:11px;background:#1b3550;color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px #0003}
    .block-game-fullscreen-toggle:hover{background:#2b5277}
@@ -4644,7 +4698,7 @@ authMode();boot();
   updateSnakeMeta();paint();
   // Snow Yard: a lightweight depth-map simulation with gradual wind drift.
   const snowCanvas=w.querySelector('#blockSnowCanvas'),snowCtx=snowCanvas.getContext('2d');
-  const SW=144,SH=70;let snowDepth=new Float32Array(SW*SH),leafPile=new Float32Array(SW*SH),snowTimer=null,snowFrame=0,snowPointer=null,snowMode='snow',leaves=[],leafSpawn=0;
+  const SW=112,SH=55;let snowDepth=new Float32Array(SW*SH),leafPile=new Float32Array(SW*SH),snowTimer=null,snowFrame=0,snowPointer=null,snowMode='snow',leaves=[],leafSpawn=0;
   const snowStatus=w.querySelector('#blockSnowStatus'),snowPercent=w.querySelector('#blockSnowPercent'),snowHint=w.querySelector('#blockSnowHint');
   const snowIndex=(x,y)=>y*SW+x;
   const yardBackground=document.createElement('canvas');yardBackground.width=snowCanvas.width;yardBackground.height=snowCanvas.height;const yardBackgroundCtx=yardBackground.getContext('2d');
@@ -4747,7 +4801,7 @@ authMode();boot();
   };
   w.querySelector('#blockSnowMode').onclick=()=>setSnowMode('snow');
   w.querySelector('#blockLeafMode').onclick=()=>setSnowMode('leaves');
-  const startSnow=()=>{clearInterval(snowTimer);leafFlyers.length=0;seedSnow();if(snowMode==='leaves')seedLeafGround();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowMode==='snow'){if(snowFrame%3===0){for(let i=0;i<105;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}}}else{updateLeaves()}snowStats();snowScene()},55)};
+  const startSnow=()=>{clearInterval(snowTimer);leafFlyers.length=0;seedSnow();if(snowMode==='leaves')seedLeafGround();snowFrame=0;snowStats();snowScene();snowTimer=setInterval(()=>{snowFrame++;if(snowMode==='snow'){if(snowFrame%3===0){for(let i=0;i<42;i++){const x=Math.floor(Math.random()*SW),y=Math.floor(Math.random()*SH);if(snowDepth[snowIndex(x,y)]<.8){const nearby=(snowDepth[snowIndex(Math.max(0,x-1),y)]+snowDepth[snowIndex(Math.min(SW-1,x+1),y)])/2;snowDepth[snowIndex(x,y)]=Math.min(.86,snowDepth[snowIndex(x,y)]+.006+nearby*.003)}}}}else{updateLeaves()}if(snowFrame%10===0)snowStats();snowScene()},55)};
   w.querySelector('#blockSnowReset').onclick=startSnow;
   setSnowMode('snow');startSnow();
   const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
@@ -5137,51 +5191,7 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
   window.setTimeout(closeSplash,15000);
 })();
 </script>
-<script id="block-startup-snow-animation">
-(function(){
- const splash=document.getElementById('blockStartupSplash'),canvas=document.getElementById('blockStartupSnow');
- if(!splash||!canvas)return;
- const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});if(!ctx)return;
- let width=0,height=0,flakes=[],raf=0,alive=true,last=0;
- const resize=()=>{
-  const dpr=Math.min(window.devicePixelRatio||1,1.25);
-  width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
-  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.max(65,Math.min(105,Math.round(width*height/8500)));
-  flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:2.1+Math.random()*2.5,vy:.85+Math.random()*1.25,vx:-.18+Math.random()*.36,phase:Math.random()*Math.PI*2,sway:.5+Math.random()*.9}));
- };
- const frame=now=>{
-  if(!alive||!splash.isConnected){alive=false;return}
-  if(now-last<32){raf=requestAnimationFrame(frame);return}
-  const dt=last?Math.min(2,(now-last)/16.67):1;last=now;
-  ctx.clearRect(0,0,width,height);
-  ctx.beginPath();
-  for(const f of flakes){
-   f.phase+=.018*f.sway*dt;
-   f.x+=(f.vx+Math.sin(f.phase)*.42)*dt;
-   f.y+=f.vy*dt;
-   if(f.y>height+10){f.y=-10-Math.random()*18;f.x=Math.random()*width}
-   if(f.x<-12)f.x=width+8;if(f.x>width+12)f.x=-8;
-   const radius=f.r,branch=radius*.48;
-   for(let arm=0;arm<6;arm++){
-    const angle=arm*Math.PI/3,dx=Math.cos(angle),dy=Math.sin(angle),tipX=f.x+dx*radius*1.65,tipY=f.y+dy*radius*1.65;
-    ctx.moveTo(f.x,f.y);ctx.lineTo(tipX,tipY);
-    const bx=f.x+dx*radius*.92,by=f.y+dy*radius*.92;
-    const side=radius*.42;
-    ctx.moveTo(bx,by);ctx.lineTo(bx-Math.cos(angle-.72)*side,by-Math.sin(angle-.72)*side);
-    ctx.moveTo(bx,by);ctx.lineTo(bx-Math.cos(angle+.72)*side,by-Math.sin(angle+.72)*side);
-   }
-  }
-  ctx.strokeStyle='#f2f9ff';ctx.lineWidth=1.15;ctx.lineCap='round';ctx.globalAlpha=.88;ctx.shadowColor='#b8e3ff';ctx.shadowBlur=2.2;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;
-  raf=requestAnimationFrame(frame);
- };
- resize();window.addEventListener('resize',resize,{passive:true});raf=requestAnimationFrame(frame);
- const observer=new MutationObserver(()=>{
-  if(!splash.isConnected){alive=false;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',resize)}
- });
- observer.observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
+
 
 <div class="block-direct-stage hidden" id="blockDirectStage">
    <div class="block-direct-stage-top"><span class="block-direct-secure">🔒 BLOCK · ЛИЧНЫЙ ЗВОНОК</span></div>
