@@ -701,6 +701,8 @@ button{min-width:0;max-width:100%}
 #blockStartupSplash .splash-mark{position:relative;z-index:2;width:82px;height:82px;border:1px solid #d6eaff75;border-radius:26px;display:grid;place-items:center;overflow:hidden;font-size:46px;font-weight:950;letter-spacing:-5px;color:#f7fbff;background:linear-gradient(145deg,#9bcfff 0%,#528cf2 53%,#715fe9 100%);box-shadow:0 13px 46px #4b91ff70,0 0 0 8px #8abaff0b,inset 0 1px 0 #ffffffa8;animation:blockSplashCore 2.5s ease-in-out infinite}
 #blockStartupSplash .splash-mark:before{content:"";position:absolute;inset:-45% auto -45% -65%;width:42%;background:linear-gradient(90deg,transparent,#ffffff90,transparent);transform:rotate(25deg);animation:blockSplashShine 3.6s ease-in-out infinite}
 #blockStartupSplash .splash-mark:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff38;border-radius:20px;pointer-events:none}
+#blockStartupSplash .splash-snow-cap{position:absolute;z-index:4;top:1px;left:9px;width:62px;height:10px;border-radius:60% 48% 42% 36%;pointer-events:none;background:radial-gradient(ellipse at 12% 80%,#fff 0 23%,transparent 25%),radial-gradient(ellipse at 34% 52%,#f8fcff 0 34%,transparent 36%),radial-gradient(ellipse at 59% 68%,#eaf6ff 0 30%,transparent 32%),radial-gradient(ellipse at 83% 75%,#fff 0 22%,transparent 24%);filter:drop-shadow(0 1px 2px #dff3ffb0)}
+#blockStartupSplash .splash-snow-cap:after{content:"";position:absolute;left:16px;top:6px;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:19px -2px 0 #f7fcff,36px 0 0 #fff;opacity:.9}
 #blockStartupSplash .splash-star{position:absolute;width:4px;height:4px;border-radius:50%;background:#d9ecff;box-shadow:0 0 12px 3px #72adff88;animation:blockSplashStar 2.8s ease-in-out infinite}
 #blockStartupSplash .splash-star-a{left:17px;top:54px}
 #blockStartupSplash .splash-star-b{right:18px;top:47px;width:3px;height:3px;animation-delay:.6s}
@@ -1031,6 +1033,18 @@ button{min-width:0;max-width:100%}
 }
 </style>
 
+<style id="block-mobile-performance-tune">
+@media(max-width:760px) and (hover:none){
+ #blockEcosystemHome:before,
+ #blockEcosystemHome .block-portal-mark,
+ #blockEcosystemHome .block-portal-mark:after,
+ #blockEcosystemHome .block-portal-hero:after,
+ #blockEcosystemHome .block-portal-card .block-portal-icon,
+ .topbar .logo{animation:none!important}
+ #blockEcosystemHome .block-portal-card{transition:transform .16s ease,border-color .16s ease!important}
+ #blockEcosystemHome .block-portal-card .block-portal-icon{transform:none!important}
+}
+</style>
 </head>
 <body>
 
@@ -1043,7 +1057,7 @@ button{min-width:0;max-width:100%}
       <i class="splash-star splash-star-a"></i>
       <i class="splash-star splash-star-b"></i>
       <i class="splash-star splash-star-c"></i>
-      <div class="splash-mark">B</div>
+      <div class="splash-mark">B<i class="splash-snow-cap" aria-hidden="true"></i></div>
     </div>
 </div>
 
@@ -4630,7 +4644,7 @@ authMode();boot();
   updateSnakeMeta();paint();
   // Snow Yard: a lightweight depth-map simulation with gradual wind drift.
   const snowCanvas=w.querySelector('#blockSnowCanvas'),snowCtx=snowCanvas.getContext('2d');
-  const SW=180,SH=88;let snowDepth=new Float32Array(SW*SH),leafPile=new Float32Array(SW*SH),snowTimer=null,snowFrame=0,snowPointer=null,snowMode='snow',leaves=[],leafSpawn=0;
+  const SW=144,SH=70;let snowDepth=new Float32Array(SW*SH),leafPile=new Float32Array(SW*SH),snowTimer=null,snowFrame=0,snowPointer=null,snowMode='snow',leaves=[],leafSpawn=0;
   const snowStatus=w.querySelector('#blockSnowStatus'),snowPercent=w.querySelector('#blockSnowPercent'),snowHint=w.querySelector('#blockSnowHint');
   const snowIndex=(x,y)=>y*SW+x;
   const yardBackground=document.createElement('canvas');yardBackground.width=snowCanvas.width;yardBackground.height=snowCanvas.height;const yardBackgroundCtx=yardBackground.getContext('2d');
@@ -5127,52 +5141,44 @@ const {data:{session}}=await supabase.auth.getSession();if(session){try{await au
 (function(){
  const splash=document.getElementById('blockStartupSplash'),canvas=document.getElementById('blockStartupSnow');
  if(!splash||!canvas)return;
- const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+ const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});if(!ctx)return;
  let width=0,height=0,flakes=[],raf=0,alive=true,last=0;
- const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const resize=()=>{
-  const dpr=Math.min(window.devicePixelRatio||1,1.7);
+  const dpr=Math.min(window.devicePixelRatio||1,1.25);
   width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.max(58,Math.min(150,Math.round(width*height/6100)));
-  flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:2.1+Math.random()*3.1,vy:(reduced?.65:.95)+Math.random()*(reduced?.7:1.75),vx:-.22+Math.random()*.44,phase:Math.random()*Math.PI*2,sway:.35+Math.random()*1.1,alpha:.48+Math.random()*.48}));
- };
- const drawFlake=f=>{
-  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.sin(f.phase)*.18);
-  ctx.strokeStyle='#f1f9ff';ctx.lineWidth=Math.max(.8,f.r*.22);ctx.lineCap='round';
-  ctx.shadowColor='#b8e3ff';ctx.shadowBlur=f.r>3.5?5:2;
-  for(let arm=0;arm<6;arm++){
-   ctx.save();ctx.rotate(arm*Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-f.r*1.65);
-   ctx.moveTo(0,-f.r*.88);ctx.lineTo(-f.r*.42,-f.r*1.25);
-   ctx.moveTo(0,-f.r*.88);ctx.lineTo(f.r*.42,-f.r*1.25);ctx.stroke();ctx.restore();
-  }
-  ctx.restore();
+  const count=Math.max(65,Math.min(105,Math.round(width*height/8500)));
+  flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:2.1+Math.random()*2.5,vy:.85+Math.random()*1.25,vx:-.18+Math.random()*.36,phase:Math.random()*Math.PI*2,sway:.5+Math.random()*.9}));
  };
  const frame=now=>{
   if(!alive||!splash.isConnected){alive=false;return}
-  if(now-last<24){raf=requestAnimationFrame(frame);return}last=now;
+  if(now-last<32){raf=requestAnimationFrame(frame);return}
+  const dt=last?Math.min(2,(now-last)/16.67):1;last=now;
   ctx.clearRect(0,0,width,height);
+  ctx.beginPath();
   for(const f of flakes){
-   f.phase+=.012*f.sway;f.x+=f.vx+Math.sin(f.phase)*.48;f.y+=f.vy;
-   if(f.y>height+12){f.y=-12;f.x=Math.random()*width}
-   if(f.x<-14)f.x=width+10;if(f.x>width+14)f.x=-10;
-   ctx.globalAlpha=f.alpha;drawFlake(f);
+   f.phase+=.018*f.sway*dt;
+   f.x+=(f.vx+Math.sin(f.phase)*.42)*dt;
+   f.y+=f.vy*dt;
+   if(f.y>height+10){f.y=-10-Math.random()*18;f.x=Math.random()*width}
+   if(f.x<-12)f.x=width+8;if(f.x>width+12)f.x=-8;
+   const radius=f.r,branch=radius*.48;
+   for(let arm=0;arm<6;arm++){
+    const angle=arm*Math.PI/3,dx=Math.cos(angle),dy=Math.sin(angle),tipX=f.x+dx*radius*1.65,tipY=f.y+dy*radius*1.65;
+    ctx.moveTo(f.x,f.y);ctx.lineTo(tipX,tipY);
+    const bx=f.x+dx*radius*.92,by=f.y+dy*radius*.92;
+    const side=radius*.42;
+    ctx.moveTo(bx,by);ctx.lineTo(bx-Math.cos(angle-.72)*side,by-Math.sin(angle-.72)*side);
+    ctx.moveTo(bx,by);ctx.lineTo(bx-Math.cos(angle+.72)*side,by-Math.sin(angle+.72)*side);
+   }
   }
-  ctx.globalAlpha=1;raf=requestAnimationFrame(frame);
+  ctx.strokeStyle='#f2f9ff';ctx.lineWidth=1.15;ctx.lineCap='round';ctx.globalAlpha=.88;ctx.shadowColor='#b8e3ff';ctx.shadowBlur=2.2;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;
+  raf=requestAnimationFrame(frame);
  };
- resize();
- if(reduced){
-  const renderStatic=()=>{ctx.clearRect(0,0,width,height);for(const f of flakes){ctx.globalAlpha=f.alpha;drawFlake(f)}ctx.globalAlpha=1};
-  renderStatic();
-  const onResize=()=>{resize();renderStatic()};
-  window.addEventListener('resize',onResize,{passive:true});
-  const observer=new MutationObserver(()=>{if(!splash.isConnected){alive=false;observer.disconnect();window.removeEventListener('resize',onResize)}});
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  return;
- }
- window.addEventListener('resize',resize,{passive:true});
- raf=requestAnimationFrame(frame);
- const observer=new MutationObserver(()=>{if(!splash.isConnected){alive=false;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',resize)}});
+ resize();window.addEventListener('resize',resize,{passive:true});raf=requestAnimationFrame(frame);
+ const observer=new MutationObserver(()=>{
+  if(!splash.isConnected){alive=false;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',resize)}
+ });
  observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
