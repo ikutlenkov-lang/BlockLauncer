@@ -932,6 +932,100 @@ button{min-width:0;max-width:100%}
 .theme-light .block-idea-item{background:#fff;border-color:#c8d3e4}.theme-light .block-idea-text{color:#182235}
 @media(max-width:600px){.ideas-compose-footer{align-items:stretch;flex-direction:column}.ideas-compose-footer button{width:100%}.ideas-feed-head{align-items:flex-start}.block-idea-item{padding:14px}}
 </style>
+<style id="block-weather-mobile-optimization">
+/* BLOCK Weather — compact, touch-friendly phone layout */
+#blockPortalDetail:has(.block-weather){
+ box-sizing:border-box;
+ width:min(900px,calc(100vw - 28px));
+ max-width:calc(100vw - 28px);
+ max-height:calc(100dvh - 28px);
+ overflow-x:hidden;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+}
+#blockPortalDetail:has(.block-weather) .block-app-shell{width:100%;min-width:0;margin-top:0}
+.block-weather{width:100%;min-width:0}
+.block-weather-head>div{min-width:0}
+.block-weather-locate{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}
+.block-weather-locate>span:first-child{font-size:17px;line-height:1}
+@media(max-width:600px){
+ #blockPortalDetail:has(.block-weather){
+  width:calc(100vw - 12px);
+  max-width:calc(100vw - 12px);
+  max-height:calc(100dvh - 10px);
+  padding:12px 10px calc(96px + env(safe-area-inset-bottom))!important;
+  border-radius:19px;
+  overflow-x:hidden;
+  overflow-y:auto;
+ }
+ #blockPortalDetail:has(.block-weather) .block-app-shell{margin-top:0}
+ .block-weather{gap:11px}
+ .block-weather-head{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 42px;
+  align-items:center;
+  gap:9px;
+ }
+ .block-weather-kicker{font-size:9px;letter-spacing:1.3px}
+ .block-weather-head h2{font-size:25px;margin:2px 0}
+ .block-weather-head p{font-size:10px;line-height:1.35}
+ .block-weather-locate{
+  width:42px;height:42px;min-height:42px;padding:0;
+  border-radius:13px;font-size:0;gap:0;
+ }
+ .block-weather-locate>span:first-child{font-size:21px}
+ .block-weather-locate-label{display:none}
+ .block-weather-search{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 76px;
+  gap:7px;
+  width:100%;
+ }
+ .block-weather-search .block-app-input{
+  width:100%;min-width:0;height:44px;padding:10px 11px;font-size:16px;
+ }
+ .block-weather-search .block-app-btn{
+  min-width:0;min-height:44px;padding:9px 10px;font-size:12px;
+ }
+ .block-weather-results{min-width:0}
+ .block-weather-result{min-height:42px;font-size:12px}
+ .block-weather-status-line{min-height:32px;gap:7px}
+ .block-weather-status{font-size:10px;line-height:1.4}
+ .block-weather-refresh{min-height:34px;padding:7px 9px}
+ .block-weather-current{
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  min-height:0;
+  padding:15px;
+  border-radius:18px;
+ }
+ .block-weather-temp-row strong{font-size:56px}
+ .block-weather-metrics{gap:7px}
+ .block-weather-metrics>div{padding:10px;border-radius:12px}
+ .block-weather-metrics strong{font-size:14px}
+ .block-weather-section{padding:12px;border-radius:15px}
+ .block-weather-section-head{margin-bottom:9px}
+ .block-weather-section-head h3{font-size:14px}
+ .block-weather-hours{grid-auto-columns:69px;gap:6px}
+ .block-weather-hour{padding:9px 4px}
+ .block-weather-day{
+  grid-template-columns:minmax(72px,1fr) 25px auto 37px;
+  gap:6px;padding:10px 2px;
+ }
+ .block-weather-day-desc{display:none}
+ .block-weather-day-name{font-size:10px}
+ .block-weather-day strong{font-size:10px}
+ .block-weather-day small{font-size:9px}
+ .block-weather-footer{font-size:9px}
+}
+@media(max-width:360px){
+ .block-weather-head h2{font-size:23px}
+ .block-weather-search{grid-template-columns:minmax(0,1fr) 68px}
+ .block-weather-day{grid-template-columns:minmax(65px,1fr) 23px auto 34px;gap:4px}
+ .block-weather-temp-row strong{font-size:50px}
+}
+</style>
+
 </head>
 <body>
 
@@ -3731,7 +3825,7 @@ authMode();boot();
  function openWeather(){
   const markup = [
    '<div class="block-weather">',
-   ' <header class="block-weather-head"><div><div class="block-weather-kicker">BLOCK · WEATHER</div><h2>Погода</h2><p>Точный город, текущие условия и прогноз на неделю.</p></div><button class="block-weather-locate" id="blockWeatherLocate" type="button">⌖ Моё местоположение</button></header>',
+   ' <header class="block-weather-head"><div><div class="block-weather-kicker">BLOCK · WEATHER</div><h2>Погода</h2><p>Точный город, текущие условия и прогноз на неделю.</p></div><button class="block-weather-locate" id="blockWeatherLocate" type="button" aria-label="Определить моё местоположение" title="Определить моё местоположение"><span aria-hidden="true">⌖</span><span class="block-weather-locate-label">Моё местоположение</span></button></header>',
    ' <div class="block-weather-search"><input class="block-app-input" id="blockWeatherSearch" type="search" maxlength="80" placeholder="Найти город, например Казань" autocomplete="off"><button class="block-app-btn primary" id="blockWeatherSearchBtn" type="button">Найти</button></div>',
    ' <div class="block-weather-results" id="blockWeatherResults" role="listbox" aria-label="Результаты поиска городов"></div>',
    ' <div class="block-weather-status-line"><div class="block-weather-status" id="blockWeatherStatus" role="status" aria-live="polite">Загружаем прогноз…</div><button class="block-weather-refresh" id="blockWeatherRefresh" type="button">↻ Обновить</button></div>',
