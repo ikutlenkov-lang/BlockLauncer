@@ -1095,10 +1095,15 @@ button{min-width:0;max-width:100%}
 </style>
 
 <style id="block-new-year-startup-art">
-/* Festive New Year artwork behind the existing BLOCK mark and falling snow. */
-#blockStartupSplash{background-image:linear-gradient(180deg,rgba(3,12,27,.10),rgba(3,12,27,.32)),url("https://mir-s3-cdn-cf.behance.net/projects/max_808/ddb069215046545.Y3JvcCwxMjQ5LDk3Nyw0ODgsMA.png")!important;background-size:cover!important;background-position:center 44%!important;background-repeat:no-repeat!important}
-#blockStartupSplash .splash-inner{position:absolute!important;top:4vh!important;left:50%!important;inset-inline:auto!important;transform:translateX(-50%)!important;width:auto!important;z-index:5!important}
-#blockStartupSplash .splash-stage{transform:scale(.62)!important;transform-origin:top center!important;margin:0 auto!important}
+/* BLOCK New Year splash: branded dark background, logo and text only. */
+#blockStartupSplash{background:radial-gradient(ellipse at 50% 32%,#1a3152 0%,#0c1729 48%,#050912 100%)!important;background-image:radial-gradient(ellipse at 50% 32%,#1a3152 0%,#0c1729 48%,#050912 100%)!important}
+#blockStartupSplash:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#7eb8ff12 0,transparent 58%),linear-gradient(180deg,#07101b22,#02050b55)}
+#blockStartupSplash .splash-inner{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;width:min(360px,100%)!important;z-index:5!important}
+#blockStartupSplash .splash-stage{transform:none!important;transform-origin:center!important;margin:0 auto 18px!important}
+#blockStartupSplash .splash-mark{width:104px;height:104px;border-radius:32px;font-size:54px;box-shadow:0 18px 60px #397de855,inset 0 1px 0 #ffffff70}
+#blockStartupSplash .splash-name{display:block!important;margin-top:4px!important;font-size:22px!important;letter-spacing:7px!important}
+#blockStartupSplash .splash-newyear{display:block;margin-top:24px;color:#f4f7ff;font-size:clamp(27px,7vw,38px);font-weight:850;letter-spacing:.2px;line-height:1.15;text-shadow:0 5px 28px #9bc9ff35}
+#blockStartupSplash .splash-caption,#blockStartupSplash .splash-track,#blockStartupSplash .splash-status-row,#blockStartupSplash .splash-draw-hint{display:none!important}
 #blockStartupSplash .splash-ambience{z-index:3!important}
 </style>
 </head>
@@ -1114,6 +1119,7 @@ button{min-width:0;max-width:100%}
       <i class="splash-star splash-star-a"></i><i class="splash-star splash-star-b"></i><i class="splash-star splash-star-c"></i>
       <div class="splash-mark">B<i class="splash-snow-cap" aria-hidden="true"></i></div>
     </div>
+    <div class="splash-newyear">С Новым годом!</div>
     <div class="splash-name">BLO<span>CK</span></div>
     <p class="splash-caption">Загружаем цифровой мир BLOCK</p>
    <div class="splash-track" aria-label="Идёт загрузка"><div class="splash-progress"></div></div>
@@ -4110,7 +4116,7 @@ authMode();boot();
  }
 function openUpdates(){
   const updates=[
-   {date:'18 декабря 2026',title:'Новогодний экран загрузки BLOCK',tag:'НОВОГОДНЕЕ ОФОРМЛЕНИЕ',summary:'На стартовом экране появилась праздничная зимняя иллюстрация с золотой надписью Happy New Year на фоне заснеженного леса и фейерверков.',added:['Добавлена найденная в интернете новогодняя иллюстрация на весь экран загрузки.','Сохранён логотип BLOCK, а падающий снег продолжает двигаться поверх изображения.'],improved:['Иллюстрация занимает весь экран и затемнена мягким слоем, чтобы логотип оставался заметным.','Логотип уменьшен и перенесён выше, чтобы не перекрывать праздничную надпись.'],fixed:['Существующая анимация снега и логика закрытия экрана загрузки сохранены.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
+   {date:'18 декабря 2026',title:'Новогодний экран загрузки BLOCK',tag:'НОВОГОДНЕЕ ОФОРМЛЕНИЕ',summary:'Стартовый экран получил тёмное оформление BLOCK, фирменный логотип и крупную надпись «С Новым годом!» — без сторонней картинки и лишних элементов.',added:['Добавлена отдельная текстовая надпись «С Новым годом!».','Сохранён фирменный логотип BLOCK и лёгкая анимация падающего снега.'],improved:['Вместо чужого изображения используется тёмный фирменный фон с мягким голубым свечением.','Логотип и поздравление выровнены по центру и хорошо читаются на экране телефона.'],fixed:['Полностью удалён внешний фон-картинка с фейерверками и заснеженным лесом.','Убрано прежнее уменьшение и смещение логотипа.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Обновлён журнал BLOCK UPDATES',tag:'НОВЫЙ ИНТЕРФЕЙС',summary:'Теперь историю BLOCK можно читать как полноценные заметки о релизах, а не как список технических коммитов.',added:['Каждое обновление открывается отдельной подробной страницей внутри BLOCK.','В подробностях отдельно показаны новые возможности, улучшения и исправления.','Добавлены ссылки на исходный коммит и страницу сборок GitHub.'],improved:['Заголовки и описания написаны по-русски и понятным языком.','История больше не подменяет описание обновления сообщением разработчика из GitHub.'],fixed:['Убрана необходимость разбираться в технических названиях коммитов, чтобы понять, что изменилось.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Arcade: игры доступны без регистрации',tag:'BLOCK ARCADE',summary:'В локальные игры BLOCK ARCADE теперь можно заходить без аккаунта. Вход нужен только для сетевых возможностей.',added:['Офлайн-игры доступны без регистрации.'],improved:['Онлайн-приглашения и сетевые функции отделены от локального режима.','Если пользователь не вошёл в аккаунт, онлайн-элементы объясняют, почему требуется вход.'],fixed:['Исправлена отправка форм в Messenger и BLOCK LIVE, чтобы нажатие кнопок не приводило к обычной перезагрузке страницы.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/6b70b1f6f72b287aa6a983c43026079328bceb15',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Исправлен запуск BLOCK ARCADE',tag:'BLOCK ARCADE',summary:'Исправлена проблема, из-за которой аркадный раздел мог не запускаться после стартовой анимации.',added:['Сохранён доступ к локальным играм в разделе Arcade.'],improved:['Подготовка раздела к запуску стала аккуратнее работать с состоянием приложения.'],fixed:['Устранена ошибка инициализации Arcade после анимации.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/e006d16a0e1c7fd7eb30b732d7c6d722e22f43d5',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
