@@ -1083,6 +1083,16 @@ button{min-width:0;max-width:100%}
 #blockStartupSplash .splash-track{margin-top:25px!important}
 @media(prefers-reduced-motion:reduce){#blockStartupSplash .splash-mark,#blockStartupSplash .splash-orbit,#blockStartupSplash .splash-core-halo,#blockStartupSplash .splash-star,#blockStartupSplash .splash-progress,#blockStartupSplash .splash-live-dot,#blockStartupSplash .splash-loading-dots i{animation:none!important}}
 </style>
+<style id="block-splash-no-text">
+/* Keep the animated emblem and snow; hide all startup copy and loading labels. */
+#blockStartupSplash .splash-name,
+#blockStartupSplash .splash-caption,
+#blockStartupSplash .splash-track,
+#blockStartupSplash .splash-status-row,
+#blockStartupSplash .splash-draw-hint {display:none!important}
+#blockStartupSplash .splash-inner{width:auto}
+#blockStartupSplash .splash-stage{margin:0 auto}
+</style>
 </head>
 <body>
 
@@ -1706,7 +1716,6 @@ function presenceIsOnline(id){if(!presenceChannel)return false;const state=prese
 window.BLOCK_APP_BRIDGE={
  get db(){return db},
  get me(){return me},
- setMe(value){if(value)me=value},
  get presenceChannel(){return presenceChannel},
  get blockArcadeChannel(){return blockArcadeChannel},
  set blockArcadeChannel(value){blockArcadeChannel=value},
@@ -4838,42 +4847,14 @@ function openAnimations(){
    refresh();upload.addEventListener('change',async()=>{const list=[...upload.files];for(const file of list){await new Promise(resolve=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id:crypto.randomUUID(),name:file.name,size:file.size,created:Date.now(),blob:file});tx.oncomplete=resolve;tx.onerror=resolve})}upload.value='';refresh()});
   };
  }
- async function openArcade(){
-  // Open the module shell first. Previously a missing/not-yet-restored auth bridge
-  // returned before detailBase(), leaving the user on the ecosystem home screen.
-  const w=detailBase('arcade',`
-   <div class="block-app-panel" style="text-align:center;padding:22px">
-    <div style="font-size:34px;margin-bottom:8px">🎮</div>
-    <strong>Запускаем BLOCK ARCADE…</strong>
-    <div class="block-app-muted" id="blockArcadeBootStatus" style="margin-top:8px">Подключаем профиль и игровые сервисы.</div>
-   </div>`);
-  const status=w.querySelector('#blockArcadeBootStatus');
-  let bridge=window.BLOCK_APP_BRIDGE;
-  let db=bridge?.db||null,me=bridge?.me||null;
-  if(!db||!me){
-   try{
-    if(typeof ensureSupabaseClient==='function'){
-     db=db||await ensureSupabaseClient();
-     const {data,error}=await db.auth.getSession();
-     if(error)throw error;
-     if(data?.session?.user){
-      me=me||data.session.user;
-      if(window.BLOCK_APP_BRIDGE?.setMe)window.BLOCK_APP_BRIDGE.setMe(me);
-     }
-    }
-   }catch(error){console.error('[BLOCK ARCADE auth restore]',error)}
-   bridge=window.BLOCK_APP_BRIDGE;
-   db=db||bridge?.db||null;
-   me=me||bridge?.me||null;
-  }
-  if(!db||!me){
-   if(status)status.textContent='Не удалось получить профиль BLOCK. Проверь вход в аккаунт и нажми «Игры» ещё раз.';
-   return;
-  }
+ function openArcade(){
+  const bridge=window.BLOCK_APP_BRIDGE;
+  if(!bridge?.db||!bridge?.me){document.getElementById('blockPortalDetailText').textContent='Сначала войди в аккаунт BLOCK.';return}
+  const db=bridge.db,me=bridge.me;
   let arcadeChannel=bridge.blockArcadeChannel||null;
   const presenceIsOnline=id=>bridge.presenceIsOnline?.(id)||false;
   const formatLastSeen=value=>bridge.formatLastSeen?.(value)||'Не в сети';
-  w.innerHTML=`
+  const w=detailBase('arcade',`
    <div class="block-app-two">
     <div class="block-app-panel" style="grid-column:1/-1">
      <h3 style="margin:0 0 5px">⭕ Крестики-нолики онлайн</h3>
@@ -5098,7 +5079,7 @@ function openAnimations(){
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=document.getElementById('vitaBackToBlock');if(back)back.addEventListener('click',()=>window.blockReturnToEcosystemHome?.(),{once:true});const vita=document.getElementById('blockVitaApp');if(vita){['winter','spring','summer','autumn'].forEach(season=>vita.classList.toggle('block-vita-season-'+season,portal.classList.contains('block-season-'+season)))}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
   if(key==='performance'){openPerformance();return}
   if(key==='updates'){openUpdates();return}
-  if(key==='animations'){openAnimations();return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){void openArcade().catch(error=>{console.error('[BLOCK ARCADE launch]',error);const node=document.getElementById('blockPortalDetailText');if(node)node.textContent='Не удалось открыть BLOCK ARCADE: '+(error?.message||String(error))});return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
+  if(key==='animations'){openAnimations();return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='utilities'){openUtilities();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
