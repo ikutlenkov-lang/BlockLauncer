@@ -1288,6 +1288,43 @@ window.__blockCallControlActions=blockCallControlActions;
 window.blockDirectCallFriend=blockCallControlActions.friendCallBtn;
 window.__blockCallsHandlersReady=true;
 
+const BLOCK_AUTH_STORAGE_KEY='sb-bohnivogyrohzbawyxpe-auth-token';
+let blockAuthStorageDbPromise=null;
+function blockAuthStorageDb(){
+ if(blockAuthStorageDbPromise)return blockAuthStorageDbPromise;
+ blockAuthStorageDbPromise=new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error('IndexedDB недоступен'));return}
+  const request=indexedDB.open('BLOCK_AUTH_STORAGE',1);
+  request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains('sessions'))d.createObjectStore('sessions')};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('Не удалось открыть хранилище сессии'));
+  request.onblocked=()=>reject(new Error('Хранилище сессии заблокировано другой вкладкой'));
+ });
+ return blockAuthStorageDbPromise;
+}
+const blockPersistentAuthStorage={
+ async getItem(key){
+  try{
+   const d=await blockAuthStorageDb();
+   const value=await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readonly'),req=tx.objectStore('sessions').get(key);req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error)});
+   if(value!==null)return value;
+  }catch(error){console.warn('[BLOCK auth storage: IndexedDB read]',error)}
+  try{
+   const value=localStorage.getItem(key);
+   if(value!==null){try{const d=await blockAuthStorageDb();await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch{}}
+   return value;
+  }catch(error){console.warn('[BLOCK auth storage: localStorage read]',error);return null}
+ },
+ async setItem(key,value){
+  let stored=false;
+  try{const d=await blockAuthStorageDb();await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(String(value),key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});stored=true}catch(error){console.warn('[BLOCK auth storage: IndexedDB write]',error)}
+  try{localStorage.setItem(key,String(value));stored=true}catch(error){console.warn('[BLOCK auth storage: localStorage write]',error)}
+  if(!stored)throw new Error('Не удалось сохранить вход на устройстве. Проверь свободное место и настройки хранения браузера.');
+ },
+ async removeItem(key){
+  try{const d=await blockAuthStorageDb();await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(error){console.warn('[BLOCK auth storage: IndexedDB remove]',error)}
+  try{localStorage.removeItem(key)}catch{}
+};
 async function ensureSupabaseClient(){
  if(db)return db;
  if(dbInitPromise)return dbInitPromise;
@@ -1299,20 +1336,20 @@ async function ensureSupabaseClient(){
    }
   }
   if(typeof sdk.createClient!=='function')throw new Error('Библиотека Supabase загрузилась некорректно.');
-  // Keep the existing default storage key so already signed-in users retain their session.
-  // Supabase stores the refreshable session in localStorage and refreshes access tokens automatically.
+  // Keep the original Supabase key and migrate any existing localStorage session
+  // into IndexedDB. Keep a localStorage mirror as a compatibility fallback.
   db=sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
    auth:{
     persistSession:true,
     autoRefreshToken:true,
     detectSessionInUrl:true,
-    storage:window.localStorage,
-    storageKey:'sb-bohnivogyrohzbawyxpe-auth-token'
+    storage:blockPersistentAuthStorage,
+    storageKey:BLOCK_AUTH_STORAGE_KEY
    }
   });
   window.BLOCK_SUPABASE_CLIENT=db;
   db.auth.onAuthStateChange((event,session)=>{
-   if(event==='SIGNED_OUT'){me=null;friend=null;return}
+   if(event==='SIGNED_OUT'){me=null;friend=null;try{localStorage.removeItem('block_supabase_session_v1')}catch{}return}
    if(session?.user){me=session.user;try{localStorage.setItem('block_supabase_session_v1','1')}catch{}}
   });
   return db;
