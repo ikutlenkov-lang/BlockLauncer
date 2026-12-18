@@ -4914,7 +4914,7 @@ function openAnimations(){
     </div>
    </div>`;
   const arcadeDailyKey='block_arcade_daily_v1';
-  const localDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const localDay=()=>new Date().toISOString().slice(0,10);
   const dailyTasks=[
    {id:'clicks',title:'Кликер: 20 кликов',hint:'Набери 20 кликов за день.',goal:20,unit:'/ 20'},
    {id:'reaction',title:'Молниеносная реакция',hint:'Покажи результат быстрее 500 мс.',goal:1,unit:'выполнено'},
@@ -4948,6 +4948,7 @@ function openAnimations(){
     let people=[];
     if(ids.length){const result=await db.from('profiles').select('id,username').in('id',ids);if(result.error)throw result.error;people=result.data||[]}
     const names=new Map(people.map(x=>[String(x.id),x.username]));
+    const ownScore=(data||[]).find(x=>String(x.user_id)===String(me.id));if(ownScore){dailyState.xp=Number(ownScore.xp)||0;saveDaily();renderDaily()}
     host.innerHTML=(data||[]).map((x,i)=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #ffffff16;border-radius:11px;background:#07132355"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.')+' '+String(names.get(String(x.user_id))||'Игрок BLOCK').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+(String(x.user_id)===String(me.id)?' · ты':'')+'</span><strong style="color:#91bfff;white-space:nowrap">'+Number(x.xp||0)+' XP</strong></div>').join('')||'<div class="block-app-muted">Пока никто не набрал XP. Стань первым!</div>';
     label.textContent='Топ-10 по Arcade XP';
    }catch(error){label.textContent='Рейтинг пока недоступен';host.innerHTML='<div class="block-app-muted">Не удалось загрузить рейтинг. Проверь настройку таблицы BLOCK ARCADE в Supabase.</div>';console.warn('[BLOCK ARCADE leaderboard]',error)}
