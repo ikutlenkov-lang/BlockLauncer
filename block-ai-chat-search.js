@@ -8,8 +8,9 @@
   const q=String(value||'').trim();
   if(!/(?:чат|сообщен|переписк|диалог|писал|писала|написал|написала|отправил|отправлял|кто мне писал|кто написал)/i.test(q))return null;
   const quoted=q.match(/["«]([^"»]{2,100})["»]/);
-  const username=(q.match(/(?:от|с|у|пользовател[яе]|друг[а-яё]*\s+по имени)\s+([a-z0-9_]{3,24})/i)||q.match(/(?:чат|переписк|диалог)\s+(?:с|от)\s+([a-z0-9_]{3,24})/i)||[])[1]||'';
-  const lastIncoming=/(?:кто.{0,45}(?:последн|недавно).{0,35}(?:писал|написал)|кто мне (?:писал|написал)|последн(?:ее|ий|юю).{0,35}сообщен.{0,25}от|сообщен.{0,35}от\s+друг)/i.test(q);
+  const rawUsername=(q.match(/(?:от|с|у|пользовател[яе]|друг[а-яё]*\s+по имени)\s+([a-z0-9_]{3,24})/i)||q.match(/(?:чат|переписк|диалог)\s+(?:с|от)\s+([a-z0-9_]{3,24})/i)||[])[1]||'';
+  const username=/^(?:друг|друга|друзья|какого|какой|кого|него|меня|тебя)$/i.test(rawUsername)?'':rawUsername;
+  const lastIncoming=/(?:кто.{0,45}(?:последн|недавно).{0,35}(?:писал|написал)|кто мне (?:писал|написал)|последн.{0,45}сообщен.{0,35}от|сообщен.{0,35}от\s+(?:друг|пользоват))/i.test(q);
   const lastOutgoing=/(?:последн.{0,30}(?:сообщен|писал|отправил).{0,25}(?:я|мной)|что я.{0,30}(?:писал|отправил)|мое последнее сообщение)/i.test(q);
   const searchText=!!quoted||/(?:найди|поищи|отыщи|поиск|содержит|с фразой|со словом)/i.test(q);
   const history=/(?:покажи|найди|посмотри).{0,30}(?:всю перепис|историю перепис|историю чата|сообщения за)|(?:вся переписка|история чата)/i.test(q);
@@ -59,7 +60,7 @@
    fetchDirect(intent.lastIncoming?'incoming':intent.lastOutgoing?'outgoing':'all'),
    (!intent.lastIncoming&&!intent.lastOutgoing&&!intent.searchText)?Promise.resolve([]):Promise.resolve([])
   ]);
-  direct=[...directA,...directB];
+  direct=[...new Map([...directA,...directB].map(m=>[String(m.id),m])).values()];
   let groups=[],groupMessages=[];
   if(!friend){
    const {data:gData,error:gError}=await client.rpc('block_my_groups');
