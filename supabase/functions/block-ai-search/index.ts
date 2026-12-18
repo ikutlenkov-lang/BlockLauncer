@@ -443,6 +443,37 @@ function validSearxInstances() {
   return unique;
 }
 
+async function readResponseTextLimited(response, maxBytes) {
+  const declaredLength = Number(response.headers.get("content-length") || "0");
+  if (declaredLength > maxBytes) return "";
+  const reader = response.body?.getReader();
+  if (!reader) return "";
+  const chunks = [];
+  let total = 0;
+  try {
+    while (total < maxBytes) {
+      const part = await reader.read();
+      if (part.done) break;
+      const bytes = part.value instanceof Uint8Array ? part.value : new Uint8Array(part.value);
+      const slice = bytes.subarray(0, Math.min(bytes.length, maxBytes - total));
+      if (slice.length) {
+        chunks.push(slice);
+        total += slice.length;
+      }
+      if (slice.length < bytes.length || total >= maxBytes) break;
+    }
+  } finally {
+    try { await reader.cancel(); } catch {}
+  }
+  const joined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    joined.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return new TextDecoder("utf-8").decode(joined);
+}
+
 async function fetchSearx(base, query) {
   // Many public instances disable JSON output. Their normal /search response
   // is HTML, so the HTML fallback must omit the "format" parameter entirely.
@@ -468,7 +499,8 @@ async function fetchSearx(base, query) {
       });
       if (!response.ok) continue;
       const contentType = response.headers.get("content-type") || "";
-      const text = (await response.text()).slice(0, 900000);
+      const text = await readResponseTextLimited(response, 900000);
+      if (!text) continue;
       if (format === "json" || contentType.includes("application/json")) {
         try {
           const parsed = JSON.parse(text);
