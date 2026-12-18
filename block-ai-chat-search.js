@@ -37,6 +37,7 @@
    friend=found[0];
   }
   let direct=[];
+  const searchTerms=()=>{const source=intent.quoted||String(question||'').replace(/@?[a-z0-9_]{3,24}/gi,' ').replace(/(?:найди|найти|поищи|отыщи|поиск|сообщение|сообщения|в чатах?|в переписке|содержит|фраз[аыуе]|со словом)/gi,' ');return tokens(source).slice(0,3)};
   const cols='id,sender_id,receiver_id,content,attachment_name,created_at';
   const fetchDirect=async(kind)=>{
    let q=client.from('messages').select(cols);
@@ -48,7 +49,7 @@
    else if(kind==='outgoing')q=q.eq('sender_id',uid).neq('receiver_id',uid);
    else q=q.or('sender_id.eq.'+uid+',receiver_id.eq.'+uid);
    if(intent.searchText){
-    const terms=tokens(intent.quoted||question).slice(0,3);
+    const terms=searchTerms();
     if(intent.quoted)q=q.ilike('content','%'+escLike(intent.quoted)+'%');
     else if(terms.length)q=q.ilike('content','%'+escLike(terms[0])+'%');
    }
