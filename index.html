@@ -4116,6 +4116,7 @@ authMode();boot();
  }
 function openUpdates(){
   const updates=[
+   {date:'18 декабря 2026',title:'Ежедневные испытания BLOCK ARCADE',tag:'BLOCK ARCADE · XP',summary:'В аркаде появились ежедневные задания и общий рейтинг игроков.',added:['Четыре задания связаны с Кликером, Проверкой реакции, Змейкой и уборкой двора.','За выполнение всех заданий дня можно получить 40 Arcade XP.','Добавлен общий рейтинг игроков BLOCK с таблицей лидеров.'],improved:['Прогресс ежедневных заданий сохраняется на устройстве и обновляется по новому дню.','Задания доступны без регистрации; для общего рейтинга нужен аккаунт BLOCK.'],fixed:['Существующие мини-игры и онлайн-крестики-нолики сохранены.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Новогодний экран загрузки BLOCK',tag:'НОВОГОДНЕЕ ОФОРМЛЕНИЕ',summary:'Стартовый экран получил тёмное оформление BLOCK, фирменный логотип и крупную надпись «С Новым годом!» — без сторонней картинки и лишних элементов.',added:['Добавлена отдельная текстовая надпись «С Новым годом!».','Сохранён фирменный логотип BLOCK и лёгкая анимация падающего снега.'],improved:['Вместо чужого изображения используется тёмный фирменный фон с мягким голубым свечением.','Логотип и поздравление выровнены по центру и хорошо читаются на экране телефона.'],fixed:['Полностью удалён внешний фон-картинка с фейерверками и заснеженным лесом.','Убрано прежнее уменьшение и смещение логотипа.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Обновлён журнал BLOCK UPDATES',tag:'НОВЫЙ ИНТЕРФЕЙС',summary:'Теперь историю BLOCK можно читать как полноценные заметки о релизах, а не как список технических коммитов.',added:['Каждое обновление открывается отдельной подробной страницей внутри BLOCK.','В подробностях отдельно показаны новые возможности, улучшения и исправления.','Добавлены ссылки на исходный коммит и страницу сборок GitHub.'],improved:['Заголовки и описания написаны по-русски и понятным языком.','История больше не подменяет описание обновления сообщением разработчика из GitHub.'],fixed:['Убрана необходимость разбираться в технических названиях коммитов, чтобы понять, что изменилось.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Arcade: игры доступны без регистрации',tag:'BLOCK ARCADE',summary:'В локальные игры BLOCK ARCADE теперь можно заходить без аккаунта. Вход нужен только для сетевых возможностей.',added:['Офлайн-игры доступны без регистрации.'],improved:['Онлайн-приглашения и сетевые функции отделены от локального режима.','Если пользователь не вошёл в аккаунт, онлайн-элементы объясняют, почему требуется вход.'],fixed:['Исправлена отправка форм в Messenger и BLOCK LIVE, чтобы нажатие кнопок не приводило к обычной перезагрузке страницы.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/6b70b1f6f72b287aa6a983c43026079328bceb15',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
@@ -4863,6 +4864,15 @@ function openAnimations(){
   const formatLastSeen=value=>bridge?.formatLastSeen?.(value)||'Не в сети';
   w.innerHTML=`
    <div class="block-app-two">
+    <section class="block-app-panel" id="blockArcadeDailyPanel" style="grid-column:1/-1;border-color:#527bb7;background:linear-gradient(135deg,#152a45,#101a2b 72%)">
+     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div><div style="font-size:11px;letter-spacing:1.5px;color:#91bfff;font-weight:800">BLOCK ARCADE · КАЖДЫЙ ДЕНЬ</div><h3 style="margin:5px 0">🏆 Ежедневные испытания</h3><div class="block-app-muted">Выполняй задания в мини-играх и получай Arcade XP.</div></div>
+      <div class="block-game-stat" style="min-width:110px">ТВОЙ XP<strong id="blockArcadeXP">0</strong></div>
+     </div>
+     <div id="blockArcadeDailyTasks" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px;margin-top:14px"></div>
+     <div class="block-app-row" style="justify-content:space-between;align-items:center;margin-top:13px;flex-wrap:wrap"><span class="block-app-muted" id="blockArcadeDailyStatus" aria-live="polite">Выполни все задания дня.</span><button class="block-app-btn primary" id="blockArcadeClaim" disabled>Забрать 40 XP</button></div>
+     <div style="border-top:1px solid #ffffff18;margin-top:14px;padding-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>🌍 Рейтинг игроков BLOCK</strong><span class="block-app-muted" id="blockArcadeLeaderboardStatus">Войди в аккаунт, чтобы увидеть рейтинг.</span></div><div id="blockArcadeLeaderboard" style="display:grid;gap:7px;margin-top:9px"></div></div>
+    </section>
     <div class="block-app-panel" style="grid-column:1/-1">
      <h3 style="margin:0 0 5px">⭕ Крестики-нолики онлайн</h3>
      <div class="block-app-muted">Выбери любого пользователя BLOCK. Приглашение сохранится, даже если он сейчас не в сети.</div>
@@ -4903,6 +4913,58 @@ function openAnimations(){
      <div class="block-snake-gameover-title">ИГРА ОКОНЧЕНА</div>
     </div>
    </div>`;
+  const arcadeDailyKey='block_arcade_daily_v1';
+  const localDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const dailyTasks=[
+   {id:'clicks',title:'Кликер: 20 кликов',hint:'Набери 20 кликов за день.',goal:20,unit:'/ 20'},
+   {id:'reaction',title:'Молниеносная реакция',hint:'Покажи результат быстрее 500 мс.',goal:1,unit:'выполнено'},
+   {id:'snake',title:'Змейка: 5 очков',hint:'Собери 5 точек за одну игру.',goal:5,unit:'/ 5'},
+   {id:'yard',title:'Чистый двор: 25%',hint:'Убери четверть снега или листьев.',goal:25,unit:'%'}
+  ];
+  let dailyState;
+  try{dailyState=JSON.parse(localStorage.getItem(arcadeDailyKey)||'null')}catch{dailyState=null}
+  if(!dailyState||dailyState.day!==localDay())dailyState={day:localDay(),progress:{},claimed:false,xp:Number(dailyState?.xp)||0};
+  dailyState.progress=dailyState.progress||{};
+  const saveDaily=()=>{try{localStorage.setItem(arcadeDailyKey,JSON.stringify(dailyState))}catch{}};
+  const dailyValue=id=>Math.max(0,Number(dailyState.progress[id])||0);
+  const dailyDone=()=>dailyTasks.every(t=>dailyValue(t.id)>=t.goal);
+  const renderDaily=()=>{
+   const host=w.querySelector('#blockArcadeDailyTasks');if(!host)return;
+   host.innerHTML=dailyTasks.map(t=>{const value=Math.min(t.goal,dailyValue(t.id)),done=value>=t.goal,pct=Math.round(value/t.goal*100);return '<div style="padding:11px;border:1px solid '+(done?'#3e9d7b':'#ffffff1c')+';border-radius:13px;background:#07132366"><div style="display:flex;justify-content:space-between;gap:8px"><strong style="font-size:13px">'+t.title+'</strong><span>'+ (done?'✓':'○')+'</span></div><div class="block-app-muted" style="font-size:11px;margin-top:4px">'+t.hint+'</div><div style="height:6px;border-radius:99px;background:#ffffff18;margin-top:10px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#5b9cff,#68dfb0);border-radius:99px"></div></div><div class="block-app-muted" style="font-size:11px;margin-top:5px">'+(t.id==='reaction'?(done?'Успешно':'Ожидает результата'):(value+' '+t.unit))+'</div></div>'}).join('');
+   w.querySelector('#blockArcadeXP').textContent=String(dailyState.xp||0);
+   const claim=w.querySelector('#blockArcadeClaim');claim.disabled=!dailyDone()||dailyState.claimed;claim.textContent=dailyState.claimed?'Награда получена':'Забрать 40 XP';
+   w.querySelector('#blockArcadeDailyStatus').textContent=dailyState.claimed?'Все задания выполнены. Возвращайся завтра!':dailyDone()?'Все задания готовы — забирай награду!':'Выполнено: '+dailyTasks.filter(t=>dailyValue(t.id)>=t.goal).length+' из '+dailyTasks.length;
+  };
+  const setDailyProgress=(id,value)=>{const task=dailyTasks.find(t=>t.id===id);if(!task)return;dailyState.progress[id]=Math.max(dailyValue(id),Math.min(task.goal,Number(value)||0));saveDaily();renderDaily()};
+  const bumpDaily=(id,amount=1)=>setDailyProgress(id,dailyValue(id)+amount);
+  const loadArcadeLeaderboard=async()=>{
+   const host=w.querySelector('#blockArcadeLeaderboard'),label=w.querySelector('#blockArcadeLeaderboardStatus');
+   if(!db||!me){label.textContent='Войди в BLOCK, чтобы участвовать в рейтинге.';host.innerHTML='<div class="block-app-muted">Ежедневные задания работают и без аккаунта. Общий рейтинг доступен после входа.</div>';return}
+   label.textContent='Загружаем…';
+   try{
+    const {data,error}=await db.from('block_arcade_scores').select('user_id,xp').order('xp',{ascending:false}).order('updated_at',{ascending:true}).limit(10);
+    if(error)throw error;
+    const ids=[...new Set((data||[]).map(x=>x.user_id))];
+    let people=[];
+    if(ids.length){const result=await db.from('profiles').select('id,username').in('id',ids);if(result.error)throw result.error;people=result.data||[]}
+    const names=new Map(people.map(x=>[String(x.id),x.username]));
+    host.innerHTML=(data||[]).map((x,i)=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #ffffff16;border-radius:11px;background:#07132355"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.')+' '+String(names.get(String(x.user_id))||'Игрок BLOCK').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+(String(x.user_id)===String(me.id)?' · ты':'')+'</span><strong style="color:#91bfff;white-space:nowrap">'+Number(x.xp||0)+' XP</strong></div>').join('')||'<div class="block-app-muted">Пока никто не набрал XP. Стань первым!</div>';
+    label.textContent='Топ-10 по Arcade XP';
+   }catch(error){label.textContent='Рейтинг пока недоступен';host.innerHTML='<div class="block-app-muted">Не удалось загрузить рейтинг. Проверь настройку таблицы BLOCK ARCADE в Supabase.</div>';console.warn('[BLOCK ARCADE leaderboard]',error)}
+  };
+  w.querySelector('#blockArcadeClaim').onclick=async()=>{
+   const button=w.querySelector('#blockArcadeClaim');if(button.disabled)return;button.disabled=true;button.textContent='Сохраняем…';
+   try{
+    if(db&&me){
+     const {data,error}=await db.rpc('block_arcade_claim_daily',{p_day:dailyState.day});if(error)throw error;
+     dailyState.xp=Number(data)||dailyState.xp+40;
+    }else dailyState.xp=(Number(dailyState.xp)||0)+40;
+    dailyState.claimed=true;saveDaily();renderDaily();
+    w.querySelector('#blockArcadeDailyStatus').textContent='Получено +40 Arcade XP!';
+    await loadArcadeLeaderboard();
+   }catch(error){button.disabled=false;button.textContent='Повторить получение';w.querySelector('#blockArcadeDailyStatus').textContent='Не удалось сохранить награду: '+(error.message||'ошибка Supabase');console.warn('[BLOCK ARCADE reward]',error)}
+  };
+  renderDaily();void loadArcadeLeaderboard();
   const boardEl=w.querySelector('#blockTttBoard'),inviteStatus=w.querySelector('#blockTttInviteStatus'),incomingEl=w.querySelector('#blockTttIncoming'),matchEl=w.querySelector('#blockTttMatch');
   let activeTttRoom=null,activeTttOpponent=null,arcadeRefreshBusy=false;
   const setInviteStatus=t=>{inviteStatus.textContent=t};
@@ -4930,8 +4992,8 @@ function openAnimations(){
   let reactionTimer=null,started=0,waiting=false;
   const bestEl=w.querySelector('#blockReactionBest');bestEl.textContent='Лучший результат: '+(localStorage.getItem('block_arcade_reaction_best')||'—');
   w.querySelector('#blockReactionStart').onclick=()=>{clearTimeout(reactionTimer);waiting=true;started=0;w.querySelector('#blockReactionHit').disabled=true;w.querySelector('#blockReactionStatus').textContent='Жди зелёный сигнал…';w.querySelector('#blockReactionTime').textContent='—';reactionTimer=setTimeout(()=>{started=performance.now();w.querySelector('#blockReactionStatus').textContent='ЖМИ СЕЙЧАС!';w.querySelector('#blockReactionHit').disabled=false},1200+Math.random()*2600)};
-  w.querySelector('#blockReactionHit').onclick=()=>{if(!waiting)return;if(!started){w.querySelector('#blockReactionStatus').textContent='Слишком рано!';clearTimeout(reactionTimer)}else{const ms=Math.round(performance.now()-started);w.querySelector('#blockReactionTime').textContent=ms+' мс';w.querySelector('#blockReactionStatus').textContent='Отличная попытка!';const old=Number(localStorage.getItem('block_arcade_reaction_best')||0);if(!old||ms<old)localStorage.setItem('block_arcade_reaction_best',ms);bestEl.textContent='Лучший результат: '+localStorage.getItem('block_arcade_reaction_best')+' мс'}waiting=false;w.querySelector('#blockReactionHit').disabled=true};
-  let clicks=0;const bestKey='block_arcade_click_best';const update=()=>{w.querySelector('#blockClickCount').textContent=clicks;w.querySelector('#blockClickBest').textContent='Рекорд: '+(localStorage.getItem(bestKey)||0)};w.querySelector('#blockClickButton').onclick=()=>{clicks++;const old=Number(localStorage.getItem(bestKey)||0);if(clicks>old)localStorage.setItem(bestKey,clicks);update()};w.querySelector('#blockClickReset').onclick=()=>{clicks=0;update()};update();
+  w.querySelector('#blockReactionHit').onclick=()=>{if(!waiting)return;if(!started){w.querySelector('#blockReactionStatus').textContent='Слишком рано!';clearTimeout(reactionTimer)}else{const ms=Math.round(performance.now()-started);if(ms<=500)setDailyProgress('reaction',1);w.querySelector('#blockReactionTime').textContent=ms+' мс';w.querySelector('#blockReactionStatus').textContent='Отличная попытка!';const old=Number(localStorage.getItem('block_arcade_reaction_best')||0);if(!old||ms<old)localStorage.setItem('block_arcade_reaction_best',ms);bestEl.textContent='Лучший результат: '+localStorage.getItem('block_arcade_reaction_best')+' мс'}waiting=false;w.querySelector('#blockReactionHit').disabled=true};
+  let clicks=0;const bestKey='block_arcade_click_best';const update=()=>{w.querySelector('#blockClickCount').textContent=clicks;w.querySelector('#blockClickBest').textContent='Рекорд: '+(localStorage.getItem(bestKey)||0)};w.querySelector('#blockClickButton').onclick=()=>{clicks++;bumpDaily('clicks',1);const old=Number(localStorage.getItem(bestKey)||0);if(clicks>old)localStorage.setItem(bestKey,clicks);update()};w.querySelector('#blockClickReset').onclick=()=>{clicks=0;update()};update();
   const canvas=w.querySelector('#blockSnakeCanvas'),ctx=canvas.getContext('2d'),snakeScore=w.querySelector('#blockSnakeScore'),snakeStatus=w.querySelector('#blockSnakeStatus'),snakeBest=w.querySelector('#blockSnakeBest'),gameOver=w.querySelector('#blockSnakeGameOver');
   const gameOverHome=gameOver.parentNode,gameOverAnchor=gameOver.nextSibling;
   /* Move the finale out of animated/overflow-clipped app panels so fixed positioning is truly viewport-wide. */
@@ -4939,7 +5001,7 @@ function openAnimations(){
   const N=16,C=20;let snake=[],food={x:10,y:8},dir={x:1,y:0},next={x:1,y:0},snakeTimer=null,gameOverHideTimer=null,playing=false,points=0;
   const bestSnakeKey='block_arcade_snake_best';
   const paint=()=>{ctx.clearRect(0,0,320,320);ctx.fillStyle='#0b1a2b';ctx.fillRect(0,0,320,320);ctx.strokeStyle='#14263b';for(let i=1;i<N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(320,i*C);ctx.stroke()}ctx.fillStyle='#ff7c8d';ctx.beginPath();ctx.arc(food.x*C+10,food.y*C+10,7,0,Math.PI*2);ctx.fill();snake.forEach((p,i)=>{ctx.fillStyle=i===0?'#8fc1ff':'#4d86d6';ctx.fillRect(p.x*C+2,p.y*C+2,C-4,C-4)});};
-  const updateSnakeMeta=()=>{snakeScore.textContent=points;snakeBest.textContent='Рекорд: '+(localStorage.getItem(bestSnakeKey)||0)};
+  const updateSnakeMeta=()=>{snakeScore.textContent=points;setDailyProgress('snake',points);snakeBest.textContent='Рекорд: '+(localStorage.getItem(bestSnakeKey)||0)};
   const stopSnake=message=>{clearInterval(snakeTimer);snakeTimer=null;playing=false;if(message)snakeStatus.textContent=message};
   const showSnakeGameOver=()=>{stopSnake('Игра окончена!');clearTimeout(gameOverHideTimer);gameOver.setAttribute('aria-hidden','false');gameOver.classList.add('is-visible');gameOverHideTimer=setTimeout(()=>{gameOver.classList.remove('is-visible');gameOver.setAttribute('aria-hidden','true');gameOverHideTimer=null},420);};
   const stepSnake=()=>{dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)){paint();showSnakeGameOver();return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){points++;food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};while(snake.some(p=>p.x===food.x&&p.y===food.y))food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};const old=Number(localStorage.getItem(bestSnakeKey)||0);if(points>old)localStorage.setItem(bestSnakeKey,points);updateSnakeMeta()}else snake.pop();paint()};
@@ -5008,6 +5070,7 @@ function openAnimations(){
    else{for(const d of leafPile){total+=1;remain+=Math.min(1,d/.8)}remain+=leaves.length*.001;total+=leaves.length*.001}
    const cleared=Math.round((1-Math.min(1,remain/Math.max(1,total)))*100);
    snowPercent.textContent=cleared+'%';
+   setDailyProgress('yard',cleared);
    snowStatus.textContent=cleared>=75?'Отличная работа! Двор почти чистый.':cleared>=35?'Уже заметно чище — продолжай!':snowMode==='snow'?'Снег ещё лежит толстым слоем.':'Листьев ещё много — продолжай сгребать!';
   };
   const shovelSnow=(px,py,moveX=0,moveY=0)=>{
