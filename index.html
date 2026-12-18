@@ -4961,12 +4961,12 @@ function openAnimations(){
   updateSnakeMeta();paint();
   // Snow Yard: a lightweight depth-map simulation with gradual wind drift.
   const snowCanvas=w.querySelector('#blockSnowCanvas'),snowCtx=snowCanvas.getContext('2d');
-  const SW=112,SH=55;let snowDepth=new Float32Array(SW*SH),leafPile=new Float32Array(SW*SH),snowTimer=null,snowFrame=0,snowPointer=null,snowMode='snow',leaves=[],leafSpawn=0;
+  const SW=112,SH=55;let snowDepth=new Float32Array(SW*SH),snowPiles=new Float32Array(SW*SH),leafPile=new Float32Array(SW*SH),snowTimer=null,snowFrame=0,snowPointer=null,snowToolAngle=Math.PI/2,snowMode='snow',leaves=[],leafSpawn=0;
   const snowStatus=w.querySelector('#blockSnowStatus'),snowPercent=w.querySelector('#blockSnowPercent'),snowHint=w.querySelector('#blockSnowHint');
   const snowIndex=(x,y)=>y*SW+x;
   const yardBackground=document.createElement('canvas');yardBackground.width=snowCanvas.width;yardBackground.height=snowCanvas.height;const yardBackgroundCtx=yardBackground.getContext('2d');
   const leafGround=document.createElement('canvas');leafGround.width=snowCanvas.width;leafGround.height=snowCanvas.height;const leafGroundCtx=leafGround.getContext('2d');
-  const seedSnow=()=>{for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const edge=Math.min(x,SW-1-x,y,SH-1-y);snowDepth[snowIndex(x,y)]=Math.max(.18,Math.min(1,.66+Math.random()*.31+(Math.sin(x*.11+y*.07)*.07)+(edge<3?-.12:0)));leafPile[snowIndex(x,y)]=0}leaves=[];leafSpawn=0;leafGroundCtx.clearRect(0,0,leafGround.width,leafGround.height)};
+  const seedSnow=()=>{for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const edge=Math.min(x,SW-1-x,y,SH-1-y);snowDepth[snowIndex(x,y)]=Math.max(.18,Math.min(1,.66+Math.random()*.31+(Math.sin(x*.11+y*.07)*.07)+(edge<3?-.12:0)));snowPiles[snowIndex(x,y)]=0;leafPile[snowIndex(x,y)]=0}leaves=[];leafSpawn=0;leafGroundCtx.clearRect(0,0,leafGround.width,leafGround.height)};
   const yardBase=(target=snowCtx)=>{
    const cw=snowCanvas.width,ch=snowCanvas.height;
    const asphalt=target.createLinearGradient(0,0,cw,ch);asphalt.addColorStop(0,'#343b43');asphalt.addColorStop(.5,'#252d35');asphalt.addColorStop(1,'#3a4249');target.fillStyle=asphalt;target.fillRect(0,0,cw,ch);
@@ -4995,9 +4995,9 @@ function openAnimations(){
    snowPercent.textContent=cleared+'%';
    snowStatus.textContent=cleared>=75?'Отличная работа! Двор почти чистый.':cleared>=35?'Уже заметно чище — продолжай!':snowMode==='snow'?'Снег ещё лежит толстым слоем.':'Листьев ещё много — продолжай сгребать!';
   };
-  const shovelSnow=(px,py)=>{
-   const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,rx=8,ry=7;
-   for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,dist=dx*dx+dy*dy;if(dist<1)snowDepth[snowIndex(x,y)]=Math.max(0,snowDepth[snowIndex(x,y)]-.24*(1-dist*.45))}
+  const shovelSnow=(px,py,moveX=0,moveY=0)=>{
+   const gx=px/snowCanvas.width*SW,gy=py/snowCanvas.height*SH,moveLen=Math.hypot(moveX,moveY),dirX=moveLen>.12?moveX/moveLen:Math.cos(snowToolAngle),dirY=moveLen>.12?moveY/moveLen:Math.sin(snowToolAngle),rx=5.4,ry=3.7,frontX=gx+dirX*7.2,frontY=gy+dirY*7.2,sideX=-dirY,sideY=dirX;
+   for(let y=Math.max(0,Math.floor(gy-ry));y<Math.min(SH,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<Math.min(SW,Math.ceil(gx+rx));x++){const dx=(x-gx)/rx,dy=(y-gy)/ry,dist=dx*dx+dy*dy;if(dist>=1)continue;const idx=snowIndex(x,y),amount=Math.min(snowDepth[idx],.19*(1-dist*.42));if(amount<=.002)continue;snowDepth[idx]-=amount;const spread=((x*13+y*7)%5-2)*.42,tx=Math.round(frontX+sideX*spread),ty=Math.round(frontY+sideY*spread),add=(xx,yy,weight)=>{if(xx>=0&&xx<SW&&yy>=0&&yy<SH)snowPiles[snowIndex(xx,yy)]=Math.min(2.8,snowPiles[snowIndex(xx,yy)]+amount*weight)};add(tx,ty,.72);add(tx+Math.round(sideX),ty+Math.round(sideY),.14);add(tx-Math.round(sideX),ty-Math.round(sideY),.14)}
   };
   const leafFlyers=[];
   // Многослойный снегопад: ближние снежинки крупнее и быстрее, дальние — мельче и мягче.
@@ -5065,6 +5065,8 @@ function openAnimations(){
    if(snowMode==='snow'){
     const cellW=cw/SW,cellH=ch/SH;
     for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const d=snowDepth[snowIndex(x,y)];if(d<.035)continue;const wave=Math.sin(x*.23+y*.14)*1.7,alpha=Math.min(.98,.18+d*.82);snowCtx.fillStyle=d>.72?'#f9fdff':d>.38?'#e8f3f9':'#d8e8f1';snowCtx.globalAlpha=alpha;snowCtx.fillRect(x*cellW,y*cellH-wave,cellW+1,cellH+1);if(d>.55){snowCtx.fillStyle='#fff';snowCtx.globalAlpha=.24;snowCtx.fillRect(x*cellW,y*cellH-wave,cellW+1,Math.max(1,cellH*.28))}}
+    // Snow pushed aside by the shovel remains as soft, uneven windrows.
+    for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const p=snowPiles[snowIndex(x,y)];if(p<.025)continue;const px=(x+.5)*cellW,py=(y+.5)*cellH,rx=cellW*(.55+Math.min(1,p)*.48),ry=cellH*(.55+Math.min(1,p)*.42);snowCtx.save();snowCtx.globalAlpha=Math.min(.94,.28+p*.34);snowCtx.fillStyle='#9eb8c8';snowCtx.beginPath();snowCtx.ellipse(px+1.5,py+3,rx*1.12,ry*.92,0,0,Math.PI*2);snowCtx.fill();snowCtx.globalAlpha=Math.min(.98,.42+p*.3);snowCtx.fillStyle=p>1.1?'#f8fdff':'#eaf5fb';snowCtx.beginPath();snowCtx.ellipse(px,py,rx,ry,0,0,Math.PI*2);snowCtx.fill();snowCtx.globalAlpha=.34;snowCtx.fillStyle='#fff';snowCtx.beginPath();snowCtx.ellipse(px-rx*.18,py-ry*.3,rx*.48,ry*.27,-.2,0,Math.PI*2);snowCtx.fill();snowCtx.restore()}
    }else{
     snowCtx.drawImage(leafGround,0,0);
     for(const l of leaves)drawMaple(l.x,l.y,l.size,l.angle,l.color,.98);
@@ -5078,9 +5080,9 @@ function openAnimations(){
    snowCtx.globalAlpha=1;
    if(snowMode==='snow')drawSnowfall();
    snowCtx.globalAlpha=1;
-   if(snowPointer){snowCtx.strokeStyle=snowMode==='snow'?'#1a354b':'#ffd39b';snowCtx.lineWidth=4;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,snowMode==='snow'?25:48,0,Math.PI*2);snowCtx.stroke();snowCtx.strokeStyle='#fff';snowCtx.lineWidth=2;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,snowMode==='snow'?22:45,0,Math.PI*2);snowCtx.stroke()}
+   if(snowPointer){if(snowMode==='snow'){snowCtx.save();snowCtx.translate(snowPointer.x,snowPointer.y);snowCtx.rotate(snowToolAngle);snowCtx.lineCap='round';snowCtx.strokeStyle='#493a2d';snowCtx.lineWidth=5;snowCtx.beginPath();snowCtx.moveTo(-3,10);snowCtx.lineTo(1,-23);snowCtx.stroke();snowCtx.fillStyle='#b8c8d2';snowCtx.strokeStyle='#536879';snowCtx.lineWidth=2;snowCtx.beginPath();snowCtx.moveTo(-10,-23);snowCtx.quadraticCurveTo(0,-30,10,-23);snowCtx.lineTo(8,-12);snowCtx.quadraticCurveTo(0,-8,-8,-12);snowCtx.closePath();snowCtx.fill();snowCtx.stroke();snowCtx.restore()}else{snowCtx.strokeStyle='#ffd39b';snowCtx.lineWidth=4;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,48,0,Math.PI*2);snowCtx.stroke();snowCtx.strokeStyle='#fff';snowCtx.lineWidth=2;snowCtx.beginPath();snowCtx.arc(snowPointer.x,snowPointer.y,45,0,Math.PI*2);snowCtx.stroke()}}
   };
-  const applyTool=(x,y,dx=0,dy=0)=>{if(snowMode==='snow')shovelSnow(x,y);else rakeLeaves(x,y,dx,dy)};
+  const applyTool=(x,y,dx=0,dy=0)=>{if(snowMode==='snow'){if(Math.hypot(dx,dy)>.12)snowToolAngle=Math.atan2(dy,dx);shovelSnow(x,y,dx,dy)}else rakeLeaves(x,y,dx,dy)};
   const snowCoords=e=>{const r=snowCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*snowCanvas.width,y:(e.clientY-r.top)/r.height*snowCanvas.height}};
   let snowDragging=false,lastSnowPoint=null;
   snowCanvas.addEventListener('pointerdown',e=>{e.preventDefault();snowDragging=true;snowCanvas.setPointerCapture(e.pointerId);lastSnowPoint=snowCoords(e);snowPointer=lastSnowPoint;applyTool(lastSnowPoint.x,lastSnowPoint.y);snowStats();snowScene()});
