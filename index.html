@@ -6467,7 +6467,17 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
   }
   updateWinterMode();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',updateWinterMode,{once:true});
-  const observer=new MutationObserver(updateWinterMode);
+  const observer=new MutationObserver(records=>{
+    for(const record of records){
+      for(const node of record.addedNodes){
+        if(node.nodeType!==1) continue;
+        if(node.matches('#blockEcosystemHome,#blockVitaApp')||node.querySelector('#blockEcosystemHome,#blockVitaApp')){
+          updateWinterMode();
+          return;
+        }
+      }
+    }
+  });
   observer.observe(document.documentElement,{childList:true,subtree:true});
   setInterval(updateWinterMode,15*60*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden) updateWinterMode();});
