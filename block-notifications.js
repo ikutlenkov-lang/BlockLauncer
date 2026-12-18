@@ -192,10 +192,10 @@
     if (!id || !client) { stopUser(); return; }
     if (String(id)===String(userId) && channel) { if (button) button.hidden=false; return; }
     stopUser(); userId=String(id); button.hidden=false;
-    await refresh();
     channel=client.channel('block-notifications-'+userId)
-      .on('postgres_changes',{event:'*',schema:'public',table:'block_notifications',filter:'user_id=eq.'+userId},()=>{ refresh(); })
+      .on('postgres_changes',{event:'*',schema:'public',table:'block_notifications',filter:'user_id=eq.'+userId},()=>{ void refresh(); })
       .subscribe(status=>{ if(status==='CHANNEL_ERROR'||status==='TIMED_OUT') console.warn('[BLOCK notifications realtime]',status); });
+    await refresh();
   }
   function connect(){
     client=window.BLOCK_SUPABASE_CLIENT;
