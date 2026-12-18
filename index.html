@@ -4100,81 +4100,47 @@ authMode();boot();
   window.__blockPerformanceStop=()=>{alive=false;cancelAnimationFrame(raf);observer?.disconnect();unsubscribe();if(oldStop)oldStop()};
  }
 function openUpdates(){
-  const markup = `
-   <style>
-    .bu-wrap{width:min(900px,100%);margin:0 auto;color:#edf4ff}
-    .bu-hero{padding:20px;border:1px solid #3d5d83;border-radius:20px;background:radial-gradient(circle at 100% 0,#4385db35,transparent 48%),linear-gradient(145deg,#172b47,#101a2b);margin-bottom:15px}
-    .bu-kicker{font-size:10px;letter-spacing:1.6px;color:#91bcff;font-weight:850}.bu-hero h3{font-size:24px;margin:7px 0}.bu-hero p{margin:0;color:#a6b8d2;font-size:12px;line-height:1.55}
-    .bu-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 2px 9px}.bu-summary strong{font-size:14px}.bu-summary span{font-size:10px;color:#8fa4c2}
-    .bu-list{display:grid;gap:8px}.bu-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #2b405e;border-radius:14px;background:linear-gradient(145deg,#17243a,#101827);min-width:0}
-    .bu-item-main{flex:1;min-width:0}.bu-meta{font-size:10px;color:#8fa8cb;display:flex;flex-wrap:wrap;gap:7px}.bu-item p{margin:6px 0 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:#e4edfb}
-    .bu-item a{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid #3a5274;border-radius:10px;background:#203653;color:#b9d5ff;text-decoration:none}
-    .bu-state{padding:13px;border:1px solid #344966;border-radius:13px;background:#101d30;color:#aebfda;font-size:11px;line-height:1.5;margin:10px 0}
-    .bu-more{display:block;width:100%;margin-top:12px;padding:12px;border:1px solid #45648d;border-radius:12px;background:#203653;color:#eaf3ff;font-weight:750}
-    .bu-more:disabled{opacity:.55}
-    @media(max-width:520px){.bu-hero{padding:16px}.bu-hero h3{font-size:21px}.bu-item{padding:11px}.bu-item p{font-size:11px}}
-   </style>
-   <div class="bu-wrap" id="buRoot">
-    <div class="bu-hero"><div class="bu-kicker">THE BLOCK CHANGELOG</div><h3>BLOCK UPDATES</h3><p>Здесь собрана история изменений проекта: новые возможности, улучшения интерфейса, оптимизации и исправления. Список загружается напрямую из GitHub и пополняется после новых коммитов.</p></div>
-    <div class="bu-summary"><strong>История обновлений</strong><span id="buCount">Загружаем…</span></div>
-    <div class="bu-state" id="buStatus" role="status">Подключаемся к истории BLOCK на GitHub…</div>
-    <div class="bu-list" id="buList" aria-live="polite"></div>
-    <button class="bu-more" id="buMore" type="button">Загрузить ещё обновления</button>
-   </div>`;
+  const updates=[
+   {date:'18 декабря 2026',title:'Обновлён журнал BLOCK UPDATES',tag:'НОВЫЙ ИНТЕРФЕЙС',summary:'Теперь историю BLOCK можно читать как полноценные заметки о релизах, а не как список технических коммитов.',added:['Каждое обновление открывается отдельной подробной страницей внутри BLOCK.','В подробностях отдельно показаны новые возможности, улучшения и исправления.','Добавлены ссылки на исходный коммит и страницу сборок GitHub.'],improved:['Заголовки и описания написаны по-русски и понятным языком.','История больше не подменяет описание обновления сообщением разработчика из GitHub.'],fixed:['Убрана необходимость разбираться в технических названиях коммитов, чтобы понять, что изменилось.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
+   {date:'18 декабря 2026',title:'Arcade: игры доступны без регистрации',tag:'BLOCK ARCADE',summary:'В локальные игры BLOCK ARCADE теперь можно заходить без аккаунта. Вход нужен только для сетевых возможностей.',added:['Офлайн-игры доступны без регистрации.'],improved:['Онлайн-приглашения и сетевые функции отделены от локального режима.','Если пользователь не вошёл в аккаунт, онлайн-элементы объясняют, почему требуется вход.'],fixed:['Исправлена отправка форм в Messenger и BLOCK LIVE, чтобы нажатие кнопок не приводило к обычной перезагрузке страницы.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/6b70b1f6f72b287aa6a983c43026079328bceb15',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
+   {date:'18 декабря 2026',title:'Исправлен запуск BLOCK ARCADE',tag:'BLOCK ARCADE',summary:'Исправлена проблема, из-за которой аркадный раздел мог не запускаться после стартовой анимации.',added:['Сохранён доступ к локальным играм в разделе Arcade.'],improved:['Подготовка раздела к запуску стала аккуратнее работать с состоянием приложения.'],fixed:['Устранена ошибка инициализации Arcade после анимации.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/e006d16a0e1c7fd7eb30b732d7c6d722e22f43d5',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
+   {date:'18 декабря 2026',title:'Возвращена навигация приложения',tag:'BLOCK HOME',summary:'Восстановлена работа переходов между разделами, а стартовый экран стал чище.',added:['Возвращены переходы между основными разделами приложения.'],improved:['Убраны лишние надписи со стартового экрана загрузки.'],fixed:['Исправлена навигация, из-за которой разделы могли открываться некорректно.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/12158a9d090bdac608676b8e12c2dc3fa565cf18',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
+   {date:'18 декабря 2026',title:'Исправлена работа Arcade и авторизации',tag:'BLOCK ARCADE',summary:'Улучшена подготовка аккаунта перед запуском сетевых функций аркадного раздела.',added:['Добавлена более надёжная проверка готовности пользовательской сессии.'],improved:['Переход к сетевым функциям учитывает, успела ли загрузиться сессия.'],fixed:['Исправлены ошибки навигации и готовности сессии в BLOCK ARCADE.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/9d9631b7280a7dfa7cb8841be9fd8479ce85c3d4',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
+   {date:'18 декабря 2026',title:'Улучшено сохранение входа в BLOCK',tag:'АВТОРИЗАЦИЯ',summary:'Приложение надёжнее восстанавливает пользовательскую сессию после повторного открытия сайта.',added:['Включено автоматическое обновление пользовательской сессии.'],improved:['Общая сессия Supabase используется повторно разными разделами приложения.','Уменьшен риск одновременного создания нескольких клиентов Supabase.'],fixed:['Исправлена часть проблем, из-за которых после перезапуска страницы мог потребоваться повторный вход.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/ba6258d1ca5eaf9c4a97b05111d3ef07da0cb6ac',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
+   {date:'18 декабря 2026',title:'BLOCK стал легче и получил мониторинг производительности',tag:'BLOCK OPTIMIZATIONS',summary:'Добавлены настройки оптимизации и инструменты, которые помогают оценивать плавность интерфейса.',added:['Появился раздел BLOCK OPTIMIZATIONS с показателями FPS, памяти JavaScript и доступными сведениями об устройстве.','Добавлен выбор низкого, среднего и высокого режима производительности.'],improved:['Автоматический режим может временно облегчить визуальные эффекты при заметном падении FPS.','Оптимизированы отдельные эффекты и элементы интерфейса.'],fixed:['Улучшена устойчивость интерфейса при работе на устройствах с ограниченными ресурсами.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/74ff343e0ddf5ff02f17c6de72ff5d2486bd1f26',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'}
+  ];
+  const markup = [
+   '<style>',
+   '.bu-wrap{width:min(900px,100%);margin:0 auto;color:#edf4ff}',
+   '.bu-hero{padding:20px;border:1px solid #3d5d83;border-radius:20px;background:radial-gradient(circle at 100% 0,#4385db35,transparent 48%),linear-gradient(145deg,#172b47,#101a2b);margin-bottom:15px}',
+   '.bu-kicker{font-size:10px;letter-spacing:1.5px;color:#91bcff;font-weight:850}.bu-hero h3{font-size:24px;margin:7px 0}.bu-hero p{margin:0;color:#a6b8d2;font-size:12px;line-height:1.55}',
+   '.bu-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 2px 9px}.bu-summary strong{font-size:14px}.bu-summary span{font-size:10px;color:#8fa4c2}',
+   '.bu-list{display:grid;gap:9px}.bu-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:1px solid #2b405e;border-radius:15px;background:linear-gradient(145deg,#17243a,#101827);color:#edf4ff;cursor:pointer}.bu-entry:active{transform:scale(.99)}.bu-entry-main{flex:1;min-width:0}.bu-meta{font-size:10px;color:#8fa8cb;display:flex;flex-wrap:wrap;gap:7px}.bu-entry h4{font-size:14px;line-height:1.35;margin:6px 0 0}.bu-entry p{margin:5px 0 0;font-size:12px;line-height:1.45;color:#b9c9df}.bu-entry-arrow{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid #3a5274;border-radius:11px;background:#203653;color:#b9d5ff;font-size:20px}',
+   '.bu-tag{color:#a9caff;font-weight:800;letter-spacing:.5px}.bu-detail{border:1px solid #304967;border-radius:17px;background:linear-gradient(145deg,#17243a,#101827);padding:17px}.bu-back{border:1px solid #3a5274;border-radius:11px;padding:9px 12px;background:#203653;color:#eaf3ff;font-weight:750;margin-bottom:16px}.bu-detail h4{font-size:21px;line-height:1.3;margin:7px 0}.bu-detail-intro{font-size:13px;line-height:1.6;color:#b9c9df;margin:0 0 18px}.bu-detail-section{margin:16px 0}.bu-detail-section h5{font-size:13px;margin:0 0 8px}.bu-detail-section ul{padding-left:19px;margin:0;color:#cbd8e9;font-size:12px;line-height:1.65}.bu-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.bu-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #45648d;border-radius:11px;background:#203653;color:#eaf3ff;padding:11px 13px;font-size:12px;font-weight:750}.bu-link.secondary{background:#121f32}.bu-empty{padding:14px;border:1px solid #344966;border-radius:13px;color:#aebfda;font-size:12px}',
+   '@media(max-width:520px){.bu-hero{padding:16px}.bu-hero h3{font-size:21px}.bu-entry{padding:12px}.bu-detail{padding:14px}.bu-detail h4{font-size:19px}}',
+   '</style>',
+   '<div class="bu-wrap" id="buRoot">',
+   '<div class="bu-hero"><div class="bu-kicker">ИСТОРИЯ РАЗВИТИЯ BLOCK</div><h3>BLOCK UPDATES</h3><p>Здесь мы рассказываем о каждом обновлении простыми словами: что появилось, что стало лучше и какие ошибки исправлены. Нажми на запись, чтобы прочитать подробности и открыть сборки проекта.</p></div>',
+   '<div class="bu-summary"><strong id="buHeading">Последние обновления</strong><span>'+updates.length+' публикаций</span></div>',
+   '<div class="bu-list" id="buList"></div>',
+   '<section class="bu-detail" id="buDetail" hidden></section>',
+   '</div>'
+  ].join('');
   const w=detailBase('updates',markup);
-  const list=w.querySelector('#buList'),status=w.querySelector('#buStatus'),count=w.querySelector('#buCount'),more=w.querySelector('#buMore');
-  const cacheKey='block_updates_cache_v1',perPage=50;
-  let items=[],nextPage=2,done=false,loading=false;
-  const save=()=>{try{localStorage.setItem(cacheKey,JSON.stringify({items,nextPage,done,updatedAt:Date.now()}))}catch{}};
-  const render=()=>{
-   list.innerHTML=items.map(c=>{
-    const date=new Date(c.commit?.author?.date||c.commit?.committer?.date||Date.now());
-    const dateText=Number.isNaN(date.getTime())?'Дата неизвестна':date.toLocaleString('ru-RU',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    const message=String(c.commit?.message||'Обновление BLOCK').split('\n')[0];
-    const sha=String(c.sha||'').slice(0,8);
-    const url=typeof c.html_url==='string'&&c.html_url.startsWith('https://github.com/')?c.html_url:'#';
-    return '<article class="bu-item"><div class="bu-item-main"><div class="bu-meta"><span>'+esc(dateText)+'</span><span>·</span><span>'+esc(sha)+'</span></div><p>'+esc(message)+'</p></div><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Открыть изменение на GitHub">↗</a></article>';
-   }).join('');
-   count.textContent=items.length+' записей';
-   more.disabled=loading||done;
-   more.textContent=loading?'Загружаем…':done?'Вся история загружена':'Загрузить ещё обновления';
+  const list=w.querySelector('#buList'),detail=w.querySelector('#buDetail'),heading=w.querySelector('#buHeading');
+  const section=(title,values)=>values&&values.length?'<div class="bu-detail-section"><h5>'+esc(title)+'</h5><ul>'+values.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'';
+  const renderList=()=>{
+   list.hidden=false;detail.hidden=true;heading.textContent='Последние обновления';
+   list.innerHTML=updates.map((u,i)=>'<button class="bu-entry" type="button" data-bu-entry="'+i+'"><span class="bu-entry-main"><span class="bu-meta"><span>'+esc(u.date)+'</span><span>·</span><span class="bu-tag">'+esc(u.tag)+'</span></span><h4>'+esc(u.title)+'</h4><p>'+esc(u.summary)+'</p></span><span class="bu-entry-arrow" aria-hidden="true">›</span></button>').join('');
   };
-  const fetchPage=async(page)=>{
-   const response=await fetch('https://api.github.com/repos/ikutlenkov-lang/BlockLauncer/commits?per_page='+perPage+'&page='+page,{headers:{Accept:'application/vnd.github+json'}});
-   if(!response.ok)throw new Error('GitHub вернул статус '+response.status);
-   const data=await response.json();
-   if(!Array.isArray(data))throw new Error('Неожиданный ответ GitHub');
-   return data;
+  const openDetail=index=>{
+   const u=updates[index];if(!u)return;
+   list.hidden=true;detail.hidden=false;heading.textContent='Подробности обновления';
+   detail.innerHTML='<button class="bu-back" type="button" id="buBack">← Ко всем обновлениям</button><div class="bu-meta"><span>'+esc(u.date)+'</span><span>·</span><span class="bu-tag">'+esc(u.tag)+'</span></div><h4>'+esc(u.title)+'</h4><p class="bu-detail-intro">'+esc(u.summary)+'</p>'+section('Что добавлено',u.added)+section('Что улучшено',u.improved)+section('Что исправлено',u.fixed)+'<div class="bu-links"><a class="bu-link" href="'+esc(u.build)+'" target="_blank" rel="noopener noreferrer">Открыть сборки GitHub ↗</a><a class="bu-link secondary" href="'+esc(u.commit)+'" target="_blank" rel="noopener noreferrer">Посмотреть изменения в коде ↗</a></div>';
+   detail.querySelector('#buBack').addEventListener('click',renderList);
   };
-  const refreshLatest=async()=>{
-   if(loading)return;loading=true;render();status.textContent='Проверяем последние обновления BLOCK…';
-   try{
-    const latest=await fetchPage(1),known=new Set(latest.map(x=>x.sha));
-    items=[...latest,...items.filter(x=>!known.has(x.sha))];
-    nextPage=Math.max(2,nextPage);done=latest.length<perPage;save();
-    status.textContent='История обновлена напрямую из GitHub. Новые коммиты будут появляться здесь автоматически.';
-   }catch(error){status.textContent=items.length?'Не удалось обновить GitHub. Пока показываем ранее сохранённую историю.':'Не удалось загрузить историю GitHub: '+(error?.message||'проверь подключение к интернету')+'.'}
-   finally{loading=false;render()}
-  };
-  const loadMore=async()=>{
-   if(loading||done)return;loading=true;render();status.textContent='Загружаем следующую страницу истории BLOCK…';
-   try{
-    const page=nextPage,data=await fetchPage(page),known=new Set(items.map(x=>x.sha));
-    data.forEach(c=>{if(c?.sha&&!known.has(c.sha)){items.push(c);known.add(c.sha)}});
-    nextPage=page+1;done=data.length<perPage;save();
-    status.textContent='Загружено '+items.length+' обновлений. Можно продолжить просмотр истории.';
-   }catch(error){status.textContent=items.length?'Не удалось загрузить следующую страницу. Попробуй ещё раз позже.':'Ошибка GitHub: '+(error?.message||'нет подключения')+'.'}
-   finally{loading=false;render()}
-  };
-  try{
-   const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
-   if(cached&&Array.isArray(cached.items)){
-    items=cached.items;nextPage=Number(cached.nextPage)||Math.max(2,Math.floor(items.length/perPage)+1);done=!!cached.done;
-    render();status.textContent='Показываем сохранённую историю. Проверяем, появились ли новые обновления…';
-   }
-  }catch{}
-  more.addEventListener('click',loadMore);
-  refreshLatest();
+  list.addEventListener('click',event=>{const button=event.target.closest('[data-bu-entry]');if(button)openDetail(Number(button.dataset.buEntry))});
+  renderList();
  }
 function openAnimations(){
   const w=detailBase('animations',`
