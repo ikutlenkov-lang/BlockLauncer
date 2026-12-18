@@ -4847,14 +4847,39 @@ function openAnimations(){
    refresh();upload.addEventListener('change',async()=>{const list=[...upload.files];for(const file of list){await new Promise(resolve=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id:crypto.randomUUID(),name:file.name,size:file.size,created:Date.now(),blob:file});tx.oncomplete=resolve;tx.onerror=resolve})}upload.value='';refresh()});
   };
  }
- function openArcade(){
-  const bridge=window.BLOCK_APP_BRIDGE;
-  if(!bridge?.db||!bridge?.me){document.getElementById('blockPortalDetailText').textContent='Сначала войди в аккаунт BLOCK.';return}
-  const db=bridge.db,me=bridge.me;
-  let arcadeChannel=bridge.blockArcadeChannel||null;
-  const presenceIsOnline=id=>bridge.presenceIsOnline?.(id)||false;
-  const formatLastSeen=value=>bridge.formatLastSeen?.(value)||'Не в сети';
+ async function openArcade(){
+  // Сначала показываем экран модуля: анимация перехода не должна скрывать
+  // задержку восстановления авторизации.
   const w=detailBase('arcade',`
+   <div class="block-app-panel" style="text-align:center;padding:22px">
+    <div style="font-size:34px;margin-bottom:8px">🎮</div>
+    <strong>Запускаем BLOCK ARCADE…</strong>
+    <div class="block-app-muted" id="blockArcadeBootStatus" style="margin-top:8px">Подключаем профиль и игровые сервисы.</div>
+   </div>`);
+  const status=w.querySelector('#blockArcadeBootStatus');
+  let bridge=window.BLOCK_APP_BRIDGE;
+  let db=bridge?.db||null,me=bridge?.me||null;
+  if(!db||!me){
+   try{
+    if(typeof ensureSupabaseClient==='function'){
+     db=db||await ensureSupabaseClient();
+     const {data,error}=await db.auth.getSession();
+     if(error)throw error;
+     if(data?.session?.user)me=me||data.session.user;
+    }
+   }catch(error){console.error('[BLOCK ARCADE auth restore]',error)}
+   bridge=window.BLOCK_APP_BRIDGE;
+   db=db||bridge?.db||null;
+   me=me||bridge?.me||null;
+  }
+  if(!db||!me){
+   if(status)status.textContent='Не удалось получить профиль BLOCK. Проверь вход в аккаунт и нажми «Игры» ещё раз.';
+   return;
+  }
+  let arcadeChannel=bridge?.blockArcadeChannel||null;
+  const presenceIsOnline=id=>bridge?.presenceIsOnline?.(id)||false;
+  const formatLastSeen=value=>bridge?.formatLastSeen?.(value)||'Не в сети';
+  w.innerHTML=`
    <div class="block-app-two">
     <div class="block-app-panel" style="grid-column:1/-1">
      <h3 style="margin:0 0 5px">⭕ Крестики-нолики онлайн</h3>
@@ -4895,7 +4920,7 @@ function openAnimations(){
      <div class="block-snake-gameover-icon" aria-hidden="true">🐍</div>
      <div class="block-snake-gameover-title">ИГРА ОКОНЧЕНА</div>
     </div>
-   </div>`);
+   </div>`;
   const boardEl=w.querySelector('#blockTttBoard'),inviteStatus=w.querySelector('#blockTttInviteStatus'),incomingEl=w.querySelector('#blockTttIncoming'),matchEl=w.querySelector('#blockTttMatch');
   let activeTttRoom=null,activeTttOpponent=null,arcadeRefreshBusy=false;
   const setInviteStatus=t=>{inviteStatus.textContent=t};
