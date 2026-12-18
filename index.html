@@ -1074,52 +1074,14 @@ button{min-width:0;max-width:100%}
 }
 </style>
 
+
 <style id="block-loading-draw-ui">
-#blockStartupSplash{overflow:hidden!important;padding:18px 14px!important;pointer-events:auto!important}
-#blockStartupSplash .splash-inner{position:relative!important;inset:auto!important;width:min(440px,100%)!important;height:auto!important;max-width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;transform:none!important;animation:none!important;z-index:5!important}
-#blockStartupSplash .splash-stage{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:116px!important;height:116px!important;margin:0 auto 5px!important}
-#blockStartupSplash .splash-core-halo{width:90px!important;height:90px!important}
-#blockStartupSplash .splash-orbit-a{width:116px!important;height:116px!important}
-#blockStartupSplash .splash-orbit-b{width:100px!important;height:82px!important}
-#blockStartupSplash .splash-mark{width:64px!important;height:64px!important;border-radius:21px!important;font-size:37px!important}
-#blockStartupSplash .splash-name,#blockStartupSplash .splash-caption,#blockStartupSplash .splash-track,#blockStartupSplash .splash-status-row{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;margin:0!important}
-#blockStartupSplash .splash-name{font-size:28px!important;letter-spacing:5px!important;line-height:1.15!important}
-#blockStartupSplash .splash-caption{margin-top:7px!important;font-size:12px!important;color:#aebfda!important}
-#blockStartupSplash .splash-draw-panel{width:min(100%,390px);margin:18px auto 0;padding:11px;border:1px solid #83baff55;border-radius:20px;background:linear-gradient(145deg,#142744d9,#0b1629e8);box-shadow:inset 0 1px 0 #ffffff1b,0 12px 32px #0005,0 0 22px #4b91ff12;position:relative;z-index:6}
-#blockStartupSplash .splash-draw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 2px 9px}
-#blockStartupSplash .splash-draw-label{display:flex;align-items:center;gap:7px;color:#dceaff;font-size:12px;font-weight:750}
-#blockStartupSplash .splash-palette-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:9px;background:#6da7ff20;color:#9bcaff;font-size:17px}
-#blockStartupSplash .splash-draw-clear,#blockStartupSplash .splash-undo{border:1px solid #ffffff1a;background:#ffffff0b;color:#a9c4e8;border-radius:9px;padding:7px 9px;font-size:10px;font-weight:700}
-#blockDrawCanvas{display:block;width:100%;height:clamp(145px,23vh,205px);border:1px solid #ffffff12;border-radius:13px;background:radial-gradient(ellipse at 50% 20%,#1b3152aa,#0a1425 80%);touch-action:none;cursor:crosshair}
-#blockStartupSplash .splash-draw-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 1px 0}
-#blockStartupSplash .splash-colors{display:flex;align-items:center;gap:9px}
-#blockStartupSplash .splash-color{width:21px;height:21px;min-width:21px;padding:0;border-radius:50%;background:var(--draw-color);border:2px solid #ffffff55;box-shadow:0 0 10px color-mix(in srgb,var(--draw-color) 40%,transparent)}
-#blockStartupSplash .splash-color.is-active{outline:2px solid #fff;outline-offset:3px}
-#blockStartupSplash .splash-eraser{width:25px;height:25px;border-radius:8px;background:#ffffff12;border:1px solid #ffffff22;color:#dceaff;font-size:17px;line-height:1}
-#blockStartupSplash .splash-eraser.is-active{background:#6da7ff35;border-color:#9bcaff}
-#blockStartupSplash .splash-undo{white-space:nowrap}
-#blockStartupSplash .splash-track{width:min(290px,85%)!important;height:5px!important;margin-top:17px!important;background:#ffffff18!important;overflow:hidden!important;border-radius:99px}
-#blockStartupSplash .splash-progress{width:38%!important;height:100%!important;animation:blockSplashProgress 1.8s ease-in-out infinite!important;box-shadow:0 0 12px #74b7ff!important}
-#blockStartupSplash .splash-status-row{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin-top:10px!important;min-height:16px!important}
-#blockStartupSplash .splash-status{font-size:10px!important;letter-spacing:1px!important;color:#b5c9e7!important}
-#blockStartupSplash .splash-draw-hint{margin:9px 0 0;color:#8299ba;font-size:10px;letter-spacing:.2px;text-align:center}
-@media(max-height:700px){
- #blockStartupSplash{padding:8px 12px!important}
- #blockStartupSplash .splash-stage{width:82px!important;height:82px!important}
- #blockStartupSplash .splash-mark{width:52px!important;height:52px!important;font-size:30px!important}
- #blockStartupSplash .splash-draw-panel{margin-top:9px;padding:8px}
- #blockDrawCanvas{height:clamp(105px,19vh,145px)}
- #blockStartupSplash .splash-track{margin-top:10px!important}
- #blockStartupSplash .splash-draw-hint{margin-top:5px}
-}
-@media(max-width:380px){
- #blockStartupSplash .splash-draw-label{font-size:10px}
- #blockStartupSplash .splash-color{width:19px;height:19px;min-width:19px}
- #blockStartupSplash .splash-colors{gap:7px}
-}
-@media(prefers-reduced-motion:reduce){
- #blockStartupSplash:before,#blockStartupSplash .splash-mark,#blockStartupSplash .splash-orbit,#blockStartupSplash .splash-core-halo,#blockStartupSplash .splash-star,#blockStartupSplash .splash-progress,#blockStartupSplash .splash-live-dot,#blockStartupSplash .splash-loading-dots i{animation:none!important}
-}
+#blockStartupSplash{overflow:hidden!important}
+#blockStartupSplash .splash-inner{position:relative!important;inset:auto!important;width:min(440px,100%)!important;max-width:100%!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;transform:none!important;z-index:5!important}
+#blockStartupSplash .splash-stage{position:relative!important;left:auto!important;top:auto!important;transform:none!important;margin:0 auto 10px!important}
+#blockStartupSplash .splash-name,#blockStartupSplash .splash-caption,#blockStartupSplash .splash-track,#blockStartupSplash .splash-status-row{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important}
+#blockStartupSplash .splash-track{margin-top:25px!important}
+@media(prefers-reduced-motion:reduce){#blockStartupSplash .splash-mark,#blockStartupSplash .splash-orbit,#blockStartupSplash .splash-core-halo,#blockStartupSplash .splash-star,#blockStartupSplash .splash-progress,#blockStartupSplash .splash-live-dot,#blockStartupSplash .splash-loading-dots i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1136,22 +1098,7 @@ button{min-width:0;max-width:100%}
     </div>
     <div class="splash-name">BLO<span>CK</span></div>
     <p class="splash-caption">Загружаем цифровой мир BLOCK</p>
-    <section class="splash-draw-panel" aria-label="Интерактивная рисовалка">
-      <div class="splash-draw-head"><span class="splash-draw-label"><span class="splash-palette-icon">✎</span> Рисуйте, пока BLOCK загружается</span><button type="button" class="splash-draw-clear" id="blockDrawClear" aria-label="Очистить рисунок" title="Очистить">Очистить</button></div>
-      <canvas id="blockDrawCanvas" aria-label="Поле для рисования пальцем или мышью"></canvas>
-      <div class="splash-draw-tools">
-        <div class="splash-colors" role="group" aria-label="Цвет кисти">
-          <button type="button" class="splash-color is-active" data-draw-color="#65d9ff" style="--draw-color:#65d9ff" aria-label="Голубой"></button>
-          <button type="button" class="splash-color" data-draw-color="#a78bfa" style="--draw-color:#a78bfa" aria-label="Фиолетовый"></button>
-          <button type="button" class="splash-color" data-draw-color="#ff70c8" style="--draw-color:#ff70c8" aria-label="Розовый"></button>
-          <button type="button" class="splash-color" data-draw-color="#ffd166" style="--draw-color:#ffd166" aria-label="Жёлтый"></button>
-          <button type="button" class="splash-color" data-draw-color="#f4f7ff" style="--draw-color:#f4f7ff" aria-label="Белый"></button>
-          <button type="button" class="splash-eraser" id="blockDrawEraser" aria-label="Ластик" title="Ластик">⌫</button>
-        </div>
-        <button type="button" class="splash-undo" id="blockDrawUndo" aria-label="Отменить последний штрих">↶ Отменить</button>
-      </div>
-    </section>
-    <div class="splash-track" aria-label="Идёт загрузка"><div class="splash-progress"></div></div>
+   <div class="splash-track" aria-label="Идёт загрузка"><div class="splash-progress"></div></div>
     <div class="splash-status-row"><span class="splash-live-dot"></span><p class="splash-status" id="blockSplashStatus">ЗАГРУЖАЕМ BLOCK</p><span class="splash-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <p class="splash-draw-hint">Проведи пальцем по холсту — оставь свой след ✨</p>
   </div>
@@ -1197,57 +1144,7 @@ button{min-width:0;max-width:100%}
 })();
 </script>
 
-<script id="block-loading-draw">
-(function(){
- const splash=document.getElementById('blockStartupSplash'),canvas=document.getElementById('blockDrawCanvas');
- if(!splash||!canvas)return;
- const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});if(!ctx)return;
- const colors=[...document.querySelectorAll('.splash-color')],eraser=document.getElementById('blockDrawEraser');
- const undo=document.getElementById('blockDrawUndo'),clear=document.getElementById('blockDrawClear');
- let color='#65d9ff',isEraser=false,drawing=false,current=null,strokes=[],width=1,height=1,dpr=1;
- const maxStrokes=80;
- function fit(){
-  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-  const old=strokes.slice();width=rect.width;height=rect.height;dpr=Math.min(window.devicePixelRatio||1,1);
-  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  strokes=old;redraw();
- }
- function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
- function paintSegment(a,b,stroke){
-  ctx.save();ctx.globalCompositeOperation=stroke.erase?'destination-out':'source-over';
-  ctx.strokeStyle=stroke.color;ctx.fillStyle=stroke.color;ctx.lineWidth=stroke.size;ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.shadowColor=stroke.erase?'transparent':stroke.color;ctx.shadowBlur=stroke.erase?0:Math.min(7,stroke.size*1.2);
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();
- }
- function redraw(){
-  ctx.clearRect(0,0,width,height);
-  for(const stroke of strokes){if(!stroke.points.length)continue;const first=stroke.points[0];if(stroke.points.length===1){paintSegment(first,{x:first.x+.01,y:first.y+.01},stroke);continue}for(let i=1;i<stroke.points.length;i++)paintSegment(stroke.points[i-1],stroke.points[i],stroke)}
- }
- function setActive(button){colors.forEach(b=>b.classList.toggle('is-active',b===button));eraser.classList.toggle('is-active',isEraser)}
- colors.forEach(button=>button.addEventListener('click',()=>{color=button.dataset.drawColor||'#65d9ff';isEraser=false;setActive(button)}));
- eraser.addEventListener('click',()=>{isEraser=!isEraser;setActive(isEraser?eraser:colors.find(b=>b.dataset.drawColor===color)||colors[0])});
- canvas.addEventListener('pointerdown',e=>{
-  if(e.button!==undefined&&e.button!==0)return;
-  e.preventDefault();drawing=true;window.__blockLoadingDrawingActive=true;window.__blockLoadingSnow?.pause?.();
-  try{canvas.setPointerCapture(e.pointerId)}catch{}
-  const p=point(e);current={color,size:isEraser?17:3.2,erase:isEraser,points:[p]};strokes.push(current);
-  if(strokes.length>maxStrokes)strokes.shift();
-  paintSegment(p,{x:p.x+.01,y:p.y+.01},current);
- });
- canvas.addEventListener('pointermove',e=>{
-  if(!drawing||!current)return;e.preventDefault();const p=point(e),prev=current.points[current.points.length-1];
-  current.points.push(p);if(current.points.length>1800)current.points.splice(1,1);paintSegment(prev,p,current);
- });
- function finish(){if(!drawing)return;drawing=false;current=null;window.__blockLoadingDrawingActive=false;window.__blockLoadingSnow?.resume?.()}
- canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);canvas.addEventListener('lostpointercapture',finish);
- undo.addEventListener('click',()=>{strokes.pop();redraw()});
- clear.addEventListener('click',()=>{strokes=[];redraw()});
- if('ResizeObserver'in window){const ro=new ResizeObserver(fit);ro.observe(canvas)}else window.addEventListener('resize',fit,{passive:true});
- fit();
- const observer=new MutationObserver(()=>{if(!splash.isConnected){window.__blockLoadingDrawingActive=false;observer.disconnect()}});
- observer.observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
+
 
 <div class="shell"><main class="window">
 <header class="topbar"><div class="logo">B</div><div><div class="brand">BLO<span>CK</span></div><div class="tagline">единая платформа BLOCK</div></div><div class="top-actions"><button class="ghost hidden" id="pushBtn" type="button" title="Включить push-уведомления">🔔 Включить уведомления</button><div class="status"><span class="dot"></span><span id="connectionText">подключение</span></div><button class="ghost hidden" id="profileBtn">Профиль</button><button class="ghost hidden" id="logoutBtn">Выйти</button></div></header>
@@ -1414,6 +1311,10 @@ async function ensureSupabaseClient(){
    }
   });
   window.BLOCK_SUPABASE_CLIENT=db;
+  db.auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_OUT'){me=null;friend=null;return}
+   if(session?.user){me=session.user;try{localStorage.setItem('block_supabase_session_v1','1')}catch{}}
+  });
   return db;
  })().catch(error=>{dbInitPromise=null;throw error});
  return dbInitPromise;
@@ -1765,6 +1666,15 @@ function saveFavoritesMessage(message){const key=favoritesMessagesKey();let list
 async function loadHistory(silent=false){if(!friend||!me||!db)return;if(isFavoritesChat()){let list=[];try{list=JSON.parse(localStorage.getItem(favoritesMessagesKey())||'[]');if(!Array.isArray(list))list=[]}catch{list=[]}for(const m of list.slice(-250))await addMessage(m);return}let query=db.from('messages').select('*').or('and(sender_id.eq.'+me.id+',receiver_id.eq.'+friend.id+'),and(sender_id.eq.'+friend.id+',receiver_id.eq.'+me.id+')');if(lastHistoryAt){query=query.gt('created_at',lastHistoryAt).order('created_at',{ascending:true}).limit(100)}else{query=query.order('created_at',{ascending:false}).limit(100)}const {data,error}=await query;if(error){if(!silent)toast('История: '+errorText(error));return}const rows=lastHistoryAt?(data||[]):(data||[]).reverse();if(rows.length)lastHistoryAt=rows[rows.length-1].created_at;for(const m of rows)await addMessage(m)}
 function formatLastSeen(value){if(!value)return'Не в сети';const date=new Date(value);if(Number.isNaN(date.getTime()))return'Не в сети';const d=new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date);const t=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(date);return'Был(а) в сети '+d+' в '+t}
 function presenceIsOnline(id){if(!presenceChannel)return false;const state=presenceChannel.presenceState();return!!state[String(id)]&&state[String(id)].length>0}
+window.BLOCK_APP_BRIDGE={
+ get db(){return db},
+ get me(){return me},
+ get presenceChannel(){return presenceChannel},
+ get blockArcadeChannel(){return blockArcadeChannel},
+ set blockArcadeChannel(value){blockArcadeChannel=value},
+ presenceIsOnline:id=>presenceIsOnline(id),
+ formatLastSeen:value=>formatLastSeen(value)
+};
 function presenceLabel(user){return presenceIsOnline(user.id)?'🟢 В сети':formatLastSeen(user.last_seen_at)}
 async function refreshPresenceProfiles(){if(!me||!db)return;const {data}=await db.from('block_presence').select('user_id,last_seen_at');if(!data)return;for(const p of data){const cached=window.__blockPresenceProfiles?.[String(p.user_id)];if(cached)cached.last_seen_at=p.last_seen_at;if(friend&&String(friend.id)===String(p.user_id))friend.last_seen_at=p.last_seen_at}renderPresenceInUserList();updateFriendPresence()}
 function renderPresenceInUserList(){document.querySelectorAll('.user-row[data-user-id]').forEach(row=>{const id=row.dataset.userId;const hint=row.querySelector('.user-hint');const user=window.__blockPresenceProfiles?.[id];if(hint&&user)hint.textContent=presenceLabel(user)})}
@@ -4891,6 +4801,12 @@ function openAnimations(){
   };
  }
  function openArcade(){
+  const bridge=window.BLOCK_APP_BRIDGE;
+  if(!bridge?.db||!bridge?.me){document.getElementById('blockPortalDetailText').textContent='Сначала войди в аккаунт BLOCK.';return}
+  const db=bridge.db,me=bridge.me;
+  let arcadeChannel=bridge.blockArcadeChannel||null;
+  const presenceIsOnline=id=>bridge.presenceIsOnline?.(id)||false;
+  const formatLastSeen=value=>bridge.formatLastSeen?.(value)||'Не в сети';
   const w=detailBase('arcade',`
    <div class="block-app-two">
     <div class="block-app-panel" style="grid-column:1/-1">
@@ -4946,10 +4862,11 @@ function openAnimations(){
   w.querySelector('#blockTttInvite').onclick=async()=>{const target=w.querySelector('#blockTttOpponent').value;if(!target){setInviteStatus('Сначала выбери пользователя.');return}const btn=w.querySelector('#blockTttInvite');btn.disabled=true;const {error}=await db.from('block_game_invites').insert({from_id:me.id,to_id:target,game_key:'tictactoe'});btn.disabled=false;if(error){setInviteStatus('Не удалось отправить приглашение: '+error.message);return}const name=w.querySelector('#blockTttOpponent').selectedOptions[0]?.textContent||'игроку';setInviteStatus('Приглашение отправлено: '+name+'. Оно появится у игрока, когда он откроет BLOCK.')};
   w.querySelector('#blockTttRematch').onclick=async()=>{if(!activeTttOpponent)return;const {error}=await db.from('block_game_invites').insert({from_id:me.id,to_id:activeTttOpponent,game_key:'tictactoe'});if(error)setInviteStatus('Не удалось отправить повторное приглашение: '+error.message);else setInviteStatus('Повторное приглашение отправлено!')};
   async function refreshArcade(){if(arcadeRefreshBusy||!me||!db)return;arcadeRefreshBusy=true;try{await refreshTttInvites();if(activeTttRoom){const {data}=await db.from('block_ttt_rooms').select('*').eq('id',activeTttRoom.id).maybeSingle();if(data)await drawTttRoom(data)}else await restoreTttRoom()}finally{arcadeRefreshBusy=false}}
-  if(blockArcadeChannel)db.removeChannel(blockArcadeChannel);
-  blockArcadeChannel=db.channel('block-arcade-online-'+me.id).on('postgres_changes',{event:'*',schema:'public',table:'block_game_invites'},payload=>{const inv=payload.new||{};if(String(inv.to_id)===String(me.id)||String(inv.from_id)===String(me.id))void refreshArcade();if(inv.status==='accepted'&&String(inv.from_id)===String(me.id))void loadRoomForInvite(inv.id)}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'block_ttt_rooms'},payload=>{if(activeTttRoom&&String(payload.new.id)===String(activeTttRoom.id))void drawTttRoom(payload.new)}).subscribe();
+  if(arcadeChannel)db.removeChannel(arcadeChannel);
+  arcadeChannel=db.channel('block-arcade-online-'+me.id).on('postgres_changes',{event:'*',schema:'public',table:'block_game_invites'},payload=>{const inv=payload.new||{};if(String(inv.to_id)===String(me.id)||String(inv.from_id)===String(me.id))void refreshArcade();if(inv.status==='accepted'&&String(inv.from_id)===String(me.id))void loadRoomForInvite(inv.id)}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'block_ttt_rooms'},payload=>{if(activeTttRoom&&String(payload.new.id)===String(activeTttRoom.id))void drawTttRoom(payload.new)}).subscribe();
+  bridge.blockArcadeChannel=arcadeChannel;
   void loadTttUsers();void refreshArcade();if(window.__blockArcadePoll)clearInterval(window.__blockArcadePoll);window.__blockArcadePoll=setInterval(()=>{if(!document.hidden)void refreshArcade()},6000);
-  window.__blockArcadeStop=()=>{if(window.__blockArcadePoll){clearInterval(window.__blockArcadePoll);window.__blockArcadePoll=null}if(blockArcadeChannel){const oldChannel=blockArcadeChannel;blockArcadeChannel=null;void db.removeChannel(oldChannel)}};
+  window.__blockArcadeStop=()=>{if(window.__blockArcadePoll){clearInterval(window.__blockArcadePoll);window.__blockArcadePoll=null}if(arcadeChannel){const oldChannel=arcadeChannel;arcadeChannel=null;bridge.blockArcadeChannel=null;void db.removeChannel(oldChannel)}};
   let reactionTimer=null,started=0,waiting=false;
   const bestEl=w.querySelector('#blockReactionBest');bestEl.textContent='Лучший результат: '+(localStorage.getItem('block_arcade_reaction_best')||'—');
   w.querySelector('#blockReactionStart').onclick=()=>{clearTimeout(reactionTimer);waiting=true;started=0;w.querySelector('#blockReactionHit').disabled=true;w.querySelector('#blockReactionStatus').textContent='Жди зелёный сигнал…';w.querySelector('#blockReactionTime').textContent='—';reactionTimer=setTimeout(()=>{started=performance.now();w.querySelector('#blockReactionStatus').textContent='ЖМИ СЕЙЧАС!';w.querySelector('#blockReactionHit').disabled=false},1200+Math.random()*2600)};
