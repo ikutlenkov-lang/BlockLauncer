@@ -1093,6 +1093,14 @@ button{min-width:0;max-width:100%}
 #blockStartupSplash .splash-inner{width:auto}
 #blockStartupSplash .splash-stage{margin:0 auto}
 </style>
+
+<style id="block-new-year-startup-art">
+/* Festive New Year artwork behind the existing BLOCK mark and falling snow. */
+#blockStartupSplash{background-image:linear-gradient(180deg,rgba(3,12,27,.10),rgba(3,12,27,.32)),url("https://mir-s3-cdn-cf.behance.net/projects/max_808/ddb069215046545.Y3JvcCwxMjQ5LDk3Nyw0ODgsMA.png")!important;background-size:cover!important;background-position:center 44%!important;background-repeat:no-repeat!important}
+#blockStartupSplash .splash-inner{position:absolute!important;top:4vh!important;left:50%!important;inset-inline:auto!important;transform:translateX(-50%)!important;width:auto!important;z-index:5!important}
+#blockStartupSplash .splash-stage{transform:scale(.62)!important;transform-origin:top center!important;margin:0 auto!important}
+#blockStartupSplash .splash-ambience{z-index:3!important}
+</style>
 </head>
 <body>
 
@@ -4102,6 +4110,7 @@ authMode();boot();
  }
 function openUpdates(){
   const updates=[
+   {date:'18 декабря 2026',title:'Новогодний экран загрузки BLOCK',tag:'НОВОГОДНЕЕ ОФОРМЛЕНИЕ',summary:'На стартовом экране появилась праздничная зимняя иллюстрация с золотой надписью Happy New Year на фоне заснеженного леса и фейерверков.',added:['Добавлена найденная в интернете новогодняя иллюстрация на весь экран загрузки.','Сохранён логотип BLOCK, а падающий снег продолжает двигаться поверх изображения.'],improved:['Иллюстрация занимает весь экран и затемнена мягким слоем, чтобы логотип оставался заметным.','Логотип уменьшен и перенесён выше, чтобы не перекрывать праздничную надпись.'],fixed:['Существующая анимация снега и логика закрытия экрана загрузки сохранены.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Обновлён журнал BLOCK UPDATES',tag:'НОВЫЙ ИНТЕРФЕЙС',summary:'Теперь историю BLOCK можно читать как полноценные заметки о релизах, а не как список технических коммитов.',added:['Каждое обновление открывается отдельной подробной страницей внутри BLOCK.','В подробностях отдельно показаны новые возможности, улучшения и исправления.','Добавлены ссылки на исходный коммит и страницу сборок GitHub.'],improved:['Заголовки и описания написаны по-русски и понятным языком.','История больше не подменяет описание обновления сообщением разработчика из GitHub.'],fixed:['Убрана необходимость разбираться в технических названиях коммитов, чтобы понять, что изменилось.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Arcade: игры доступны без регистрации',tag:'BLOCK ARCADE',summary:'В локальные игры BLOCK ARCADE теперь можно заходить без аккаунта. Вход нужен только для сетевых возможностей.',added:['Офлайн-игры доступны без регистрации.'],improved:['Онлайн-приглашения и сетевые функции отделены от локального режима.','Если пользователь не вошёл в аккаунт, онлайн-элементы объясняют, почему требуется вход.'],fixed:['Исправлена отправка форм в Messenger и BLOCK LIVE, чтобы нажатие кнопок не приводило к обычной перезагрузке страницы.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/6b70b1f6f72b287aa6a983c43026079328bceb15',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Исправлен запуск BLOCK ARCADE',tag:'BLOCK ARCADE',summary:'Исправлена проблема, из-за которой аркадный раздел мог не запускаться после стартовой анимации.',added:['Сохранён доступ к локальным играм в разделе Arcade.'],improved:['Подготовка раздела к запуску стала аккуратнее работать с состоянием приложения.'],fixed:['Устранена ошибка инициализации Arcade после анимации.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commit/e006d16a0e1c7fd7eb30b732d7c6d722e22f43d5',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
