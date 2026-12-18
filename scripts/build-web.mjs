@@ -6,6 +6,7 @@ await copyFile('index.html', 'www/index.html');
 await copyFile('sw.js', 'www/sw.js');
 await copyFile('block-ai-knowledge.js', 'www/block-ai-knowledge.js');
 await copyFile('block-ai-chat-search.js', 'www/block-ai-chat-search.js');
+await copyFile('block-notifications.js', 'www/block-notifications.js');
 await cp('downloads', 'www/downloads', { recursive: true });
 
 await build({
