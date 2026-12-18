@@ -1334,6 +1334,7 @@ const blockPersistentAuthStorage={
  async removeItem(key){
   try{const d=await blockAuthStorageDb();await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(error){console.warn('[BLOCK auth storage: IndexedDB remove]',error)}
   try{localStorage.removeItem(key)}catch{}
+ }
 };
 async function ensureSupabaseClient(){
  if(db)return db;
