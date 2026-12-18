@@ -1,7 +1,30 @@
 -- BLOCK presence and online Tic-Tac-Toe schema.
 -- Applied to the Supabase project used by BLOCK.
-alter table public.profiles
-  add column if not exists last_seen_at timestamptz;
+-- Keep last-seen data private: only authenticated BLOCK users can read it.
+alter table public.profiles drop column if exists last_seen_at;
+
+create table if not exists public.block_presence (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  last_seen_at timestamptz not null default now()
+);
+alter table public.block_presence enable row level security;
+
+drop policy if exists "BLOCK signed-in users can view presence" on public.block_presence;
+create policy "BLOCK signed-in users can view presence"
+  on public.block_presence for select to authenticated using (true);
+
+drop policy if exists "BLOCK users create own presence" on public.block_presence;
+create policy "BLOCK users create own presence"
+  on public.block_presence for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "BLOCK users update own presence" on public.block_presence;
+create policy "BLOCK users update own presence"
+  on public.block_presence for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+grant select, insert, update on public.block_presence to authenticated;
 
 create table if not exists public.block_game_invites (
   id uuid primary key default gen_random_uuid(),
