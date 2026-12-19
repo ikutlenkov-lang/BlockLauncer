@@ -4597,6 +4597,7 @@ function openUtilities(){
   const imageSrc=url=>api+'?image='+encodeURIComponent(url);
   let items=[],category='Все',controller=null,requestNo=0;
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  app.addEventListener('error',event=>{const img=event.target;if(!(img instanceof HTMLImageElement)||!img.matches('.bn-cover,.bn-reader-image'))return;const fallback=document.createElement('div');fallback.className=img.classList.contains('bn-reader-image')?'bn-reader-image bn-image-fallback':'bn-cover bn-image-fallback';fallback.textContent='📰';img.replaceWith(fallback);},true);
   const dateText=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'Дата не указана':d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
   function visibleItems(){
    const q=query.value.trim().toLowerCase();
