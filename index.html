@@ -1375,8 +1375,8 @@ async function ensureSupabaseClient(){
   });
   window.BLOCK_SUPABASE_CLIENT=db;
   db.auth.onAuthStateChange((event,session)=>{
-   if(event==='SIGNED_OUT'){me=null;friend=null;try{localStorage.removeItem('block_supabase_session_v1')}catch{}return}
-   if(session?.user){me=session.user;try{localStorage.setItem('block_supabase_session_v1','1')}catch{}}
+   if(event==='SIGNED_OUT'){me=null;friend=null;window.blockRenderIdAvatar?.();try{localStorage.removeItem('block_supabase_session_v1')}catch{}return}
+   if(session?.user){me=session.user;window.blockRenderIdAvatar?.();try{localStorage.setItem('block_supabase_session_v1','1')}catch{}}
   });
   return db;
  })().catch(error=>{dbInitPromise=null;throw error});
@@ -1517,7 +1517,7 @@ $('pushBtn').addEventListener('click',()=>{enablePushNotifications().catch(error
 $('pushSettingsBtn').addEventListener('click',async()=>{const b=$('pushSettingsBtn');b.disabled=true;b.textContent='Проверяем…';try{await enablePushNotifications()}finally{b.disabled=false;b.textContent=window.BlockNativeNotifications?.isNative?.()?'🔔 Android-уведомления':'🔔 Уведомления'}});
 function authMode(){$('authTitle').textContent=registerMode?'Создать аккаунт':'Войти в BLOCK';$('authSubmit').textContent=registerMode?'Зарегистрироваться':'Войти';$('switchText').textContent=registerMode?'Уже есть аккаунт?':'Нет аккаунта?';$('switchMode').textContent=registerMode?'Войти':'Создать';$('password').autocomplete=registerMode?'new-password':'current-password';$('usernameField').classList.remove('hidden');$('username').required=true;$('username').autocomplete='username';$('username').placeholder='Например, player_01'}
 function errorText(e){if(e?.message?.toLowerCase().includes('invalid login'))return 'Неверный логин или пароль. Проверь раскладку клавиатуры. Если аккаунт ещё не создавал, переключись на «Создать».';if(e?.message?.includes('User already registered'))return 'Такой логин уже занят. Выбери другой.';if(e?.message?.includes('Email not confirmed'))return 'В Supabase нужно отключить подтверждение email: Authentication → Providers → Email → Confirm email.';if(e?.message?.includes('duplicate key')||e?.code==='23505')return 'Такой логин уже занят. Выбери другой.';return e?.message||'Произошла ошибка. Попробуй ещё раз.'}
-async function loadProfile(){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text').eq('id',me.id).single();if(error)throw error;me=data}
+async function loadProfile(){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text,created_at').eq('id',me.id).single();if(error)throw error;me=data;window.blockRenderIdAvatar?.()}
 $('switchMode').addEventListener('click',()=>{registerMode=!registerMode;$('authError').textContent='';authMode()});
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authError').textContent='';$('authSubmit').disabled=true;$('authSubmit').textContent='Подключаемся…';try{
  await ensureSupabaseClient();
@@ -1726,7 +1726,8 @@ async function processScheduledMessages(){if(!db||!me||document.visibilityState=
 
 function favoritesMessagesKey(){return 'block_favorites_messages_v1_'+me.id}
 function saveFavoritesMessage(message){const key=favoritesMessagesKey();let list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(list))list=[];list.push(message);localStorage.setItem(key,JSON.stringify(list))}catch(err){throw new Error('Не удалось сохранить запись в Избранном на этом устройстве. Освободи место в браузере и попробуй снова.')}}
-async function loadHistory(silent=false){if(!friend||!me||!db)return;if(isFavoritesChat()){let list=[];try{list=JSON.parse(localStorage.getItem(favoritesMessagesKey())||'[]');if(!Array.isArray(list))list=[]}catch{list=[]}for(const m of list.slice(-250))await addMessage(m);return}let query=db.from('messages').select('*').or('and(sender_id.eq.'+me.id+',receiver_id.eq.'+friend.id+'),and(sender_id.eq.'+friend.id+',receiver_id.eq.'+me.id+')');if(lastHistoryAt){query=query.gt('created_at',lastHistoryAt).order('created_at',{ascending:true}).limit(100)}else{query=query.order('created_at',{ascending:false}).limit(100)}const {data,error}=await query;if(error){if(!silent)toast('История: '+errorText(error));return}const rows=lastHistoryAt?(data||[]):(data||[]).reverse();if(rows.length)lastHistoryAt=rows[rows.length-1].created_at;for(const m of rows)await addMessage(m)}
+async function loadHistory(silent=false){if(!friend||!me||!db)return;if(isFavoritesChat()){let list=[];try{list=JSON.parse(localStorage.getItem(favoritesMessagesKey())||'[]');if(!Array.isArray(list))list=[]}catch{list=[]}for(const m of list.slice(-250))await addMessage(m);return}let query=db.from('messages').select('*').or('and(sender_id.eq.'+me.id+',receiver_id.eq.'+friend.id+'),and(sender_id.eq.'+friend.id+',receiver_id.eq.'+me.id+')');if(lastHistoryAt){query=query.gt('created_at',lastHistoryAt).order('created_at',{ascending:true}).limit(100)}else{query=query.order('created_at',{ascending:false}).limit(100)}const {data,error}=await query;if(error){if(!silent)toast('История: '+errorText(error));return}const rows=lastHistoryAt?(data||[]):(data||[]).reverse();if(rows.length)lastHistoryAt=rows[rows.length-1].created_at;for(const m of rows)await addMessage(m);await markIncomingMessagesRead()}
+async function markIncomingMessagesRead(){if(!me||!friend||!db||String(friend.id)===String(me.id))return;const {error}=await db.from('messages').update({read_at:new Date().toISOString()}).eq('sender_id',friend.id).eq('receiver_id',me.id).is('read_at',null);if(error)console.warn('[BLOCK read receipts]',error)}
 function formatLastSeen(value){if(!value)return'Не в сети';const date=new Date(value);if(Number.isNaN(date.getTime()))return'Не в сети';const d=new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date);const t=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(date);return'Был(а) в сети '+d+' в '+t}
 function presenceIsOnline(id){if(!presenceChannel)return false;const state=presenceChannel.presenceState();return!!state[String(id)]&&state[String(id)].length>0}
 window.BLOCK_APP_BRIDGE={
@@ -1738,6 +1739,44 @@ window.BLOCK_APP_BRIDGE={
  set blockArcadeChannel(value){blockArcadeChannel=value},
  presenceIsOnline:id=>presenceIsOnline(id),
  formatLastSeen:value=>formatLastSeen(value)
+};
+function renderBlockIdAvatar(){
+ const button=document.getElementById('blockIdAvatarButton');
+ const holder=document.getElementById('blockIdAvatarContent');
+ if(!button||!holder)return;
+ if(me?.username){holder.innerHTML=avatarMarkup(me);button.setAttribute('aria-label','Открыть BLOCK ID пользователя @'+me.username)}
+ else{holder.textContent='👤';button.setAttribute('aria-label','Войти и открыть BLOCK ID')}
+}
+window.blockRenderIdAvatar=renderBlockIdAvatar;
+window.BLOCK_ID_BRIDGE={
+ avatarMarkup:user=>avatarMarkup(user),
+ renderAvatar:renderBlockIdAvatar,
+ async getStats(){
+  await ensureSupabaseClient();
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData?.session?.user?.id)return {signedIn:false};
+  me=sessionData.session.user;
+  await loadProfile();
+  const uid=me.id;
+  const count=async query=>{const {count,error}=await query;if(error)throw error;return Number(count||0)};
+  const walletPromise=db.from('blovito_profiles').select('balance').eq('id',uid).maybeSingle();
+  const [sentDirect,sentRead,received,receivedRead,groupSent,livePosts,walletResult]=await Promise.all([
+   count(db.from('messages').select('id',{count:'exact',head:true}).eq('sender_id',uid)),
+   count(db.from('messages').select('id',{count:'exact',head:true}).eq('sender_id',uid).not('read_at','is',null)),
+   count(db.from('messages').select('id',{count:'exact',head:true}).eq('receiver_id',uid)),
+   count(db.from('messages').select('id',{count:'exact',head:true}).eq('receiver_id',uid).not('read_at','is',null)),
+   count(db.from('block_group_messages').select('id',{count:'exact',head:true}).eq('sender_id',uid)),
+   count(db.from('block_live_posts').select('id',{count:'exact',head:true}).eq('user_id',uid).gt('expires_at',new Date().toISOString())),
+   walletPromise
+  ]);
+  if(walletResult.error)console.warn('[BLOCK ID wallet]',walletResult.error);
+  return {
+   signedIn:true,
+   user:{id:uid,username:me.username,avatar_url:me.avatar_url,status_text:me.status_text,created_at:me.created_at},
+   stats:{sentTotal:sentDirect+groupSent,sentDirect,sentRead,received,receivedRead,groupSent,livePosts,balance:Number(walletResult.data?.balance||0)}
+  };
+ }
 };
 function presenceLabel(user){return presenceIsOnline(user.id)?'🟢 В сети':formatLastSeen(user.last_seen_at)}
 async function refreshPresenceProfiles(){if(!me||!db)return;const {data}=await db.from('block_presence').select('user_id,last_seen_at');if(!data)return;for(const p of data){const cached=window.__blockPresenceProfiles?.[String(p.user_id)];if(cached)cached.last_seen_at=p.last_seen_at;if(friend&&String(friend.id)===String(p.user_id))friend.last_seen_at=p.last_seen_at}renderPresenceInUserList();updateFriendPresence()}
@@ -2214,7 +2253,7 @@ $('changeFriend').addEventListener('click',()=>{if(pollTimer){clearInterval(poll
 $('editFriendNick').addEventListener('click',()=>{if(!friend)return;const current=nickStore()[String(friend.id)]||'';const value=window.prompt('Как этот друг будет называться у тебя?\nОставь поле пустым, чтобы вернуть настоящий логин.',current);if(value===null)return;const all=nickStore();if(value.trim())all[String(friend.id)]=value.trim().slice(0,32);else delete all[String(friend.id)];localStorage.setItem('block_friend_nicks_'+me.id,JSON.stringify(all));renderFriendHeader();toast(value.trim()?'Личный ник сохранён':'Показан настоящий логин')});
 function openProfile(){renderPinnedBar();$('profileUsername').value=me.username||'';$('profileStatus').value=me.status_text||'';$('profileAvatar').innerHTML=avatarMarkup(me);$('profileError').textContent='';$('profileModal').classList.remove('hidden')}
 $('profileBtn').addEventListener('click',openProfile);$('closeProfile').addEventListener('click',()=>$('profileModal').classList.add('hidden'));$('chooseAvatar').addEventListener('click',()=>$('avatarFile').click());
-$('avatarFile').addEventListener('change',async()=>{const file=$('avatarFile').files[0];if(!file)return;if(file.size>3*1024*1024){$('profileError').textContent='Фото должно быть меньше 3 МБ.';$('avatarFile').value='';return}try{if(!file.type.startsWith('image/'))throw new Error('Выбери файл изображения.');$('profileError').textContent='Загружаем фотографию…';const path=me.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error}=await db.storage.from('block-avatars').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from('block-avatars').getPublicUrl(path);const {error:updateError}=await db.from('profiles').update({avatar_url:data.publicUrl}).eq('id',me.id);if(updateError)throw updateError;me.avatar_url=data.publicUrl;$('profileAvatar').innerHTML=avatarMarkup(me);toast('Фото профиля обновлено');$('profileError').textContent=''}catch(err){$('profileError').textContent=errorText(err)}finally{$('avatarFile').value=''}});
+$('avatarFile').addEventListener('change',async()=>{const file=$('avatarFile').files[0];if(!file)return;if(file.size>3*1024*1024){$('profileError').textContent='Фото должно быть меньше 3 МБ.';$('avatarFile').value='';return}try{if(!file.type.startsWith('image/'))throw new Error('Выбери файл изображения.');$('profileError').textContent='Загружаем фотографию…';const path=me.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error}=await db.storage.from('block-avatars').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from('block-avatars').getPublicUrl(path);const {error:updateError}=await db.from('profiles').update({avatar_url:data.publicUrl}).eq('id',me.id);if(updateError)throw updateError;me.avatar_url=data.publicUrl;$('profileAvatar').innerHTML=avatarMarkup(me);window.blockRenderIdAvatar?.();toast('Фото профиля обновлено');$('profileError').textContent=''}catch(err){$('profileError').textContent=errorText(err)}finally{$('avatarFile').value=''}});
 
 let avatarEditorColor='#3978e8';
 function updateAvatarPreview(){const preview=$('avatarPreview');preview.textContent=$('avatarEmoji').value.trim().slice(0,4)||'🙂';preview.style.background='linear-gradient(135deg, #ffffff55, '+avatarEditorColor+')';}
@@ -2222,9 +2261,9 @@ $('openAvatarEditor').addEventListener('click',()=>{$('avatarEditorError').textC
 $('cancelAvatarEditor').addEventListener('click',()=>$('avatarEditor').classList.add('hidden'));
 $('avatarEmoji').addEventListener('input',updateAvatarPreview);
 $('avatarColors').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(!b)return;avatarEditorColor=b.dataset.color;updateAvatarPreview();document.querySelectorAll('.avatar-color').forEach(x=>x.style.outline=x===b?'2px solid white':'none')});
-$('saveCreatedAvatar').addEventListener('click',async()=>{const button=$('saveCreatedAvatar');button.disabled=true;button.textContent='Создаём…';$('avatarEditorError').textContent='';try{const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(30,30,482,482);grad.addColorStop(0,'#ffffff');grad.addColorStop(.12,avatarEditorColor);grad.addColorStop(1,'#101827');ctx.fillStyle=grad;ctx.fillRect(0,0,512,512);ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='250px system-ui, Apple Color Emoji, Segoe UI Emoji';ctx.fillText(($('avatarEmoji').value.trim()||'🙂').slice(0,4),256,264);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Не удалось создать изображение.');const path=me.id+'/avatar-'+Date.now()+'.png';const {error}=await db.storage.from('block-avatars').upload(path,blob,{upsert:false,contentType:'image/png'});if(error)throw error;const {data}=db.storage.from('block-avatars').getPublicUrl(path);const {error:updateError}=await db.from('profiles').update({avatar_url:data.publicUrl}).eq('id',me.id);if(updateError)throw updateError;me.avatar_url=data.publicUrl;$('profileAvatar').innerHTML=avatarMarkup(me);$('avatarEditor').classList.add('hidden');toast('Новый аватар сохранён!')}catch(err){$('avatarEditorError').textContent=errorText(err)}finally{button.disabled=false;button.textContent='Сохранить аватар'}});
+$('saveCreatedAvatar').addEventListener('click',async()=>{const button=$('saveCreatedAvatar');button.disabled=true;button.textContent='Создаём…';$('avatarEditorError').textContent='';try{const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(30,30,482,482);grad.addColorStop(0,'#ffffff');grad.addColorStop(.12,avatarEditorColor);grad.addColorStop(1,'#101827');ctx.fillStyle=grad;ctx.fillRect(0,0,512,512);ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='250px system-ui, Apple Color Emoji, Segoe UI Emoji';ctx.fillText(($('avatarEmoji').value.trim()||'🙂').slice(0,4),256,264);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Не удалось создать изображение.');const path=me.id+'/avatar-'+Date.now()+'.png';const {error}=await db.storage.from('block-avatars').upload(path,blob,{upsert:false,contentType:'image/png'});if(error)throw error;const {data}=db.storage.from('block-avatars').getPublicUrl(path);const {error:updateError}=await db.from('profiles').update({avatar_url:data.publicUrl}).eq('id',me.id);if(updateError)throw updateError;me.avatar_url=data.publicUrl;$('profileAvatar').innerHTML=avatarMarkup(me);window.blockRenderIdAvatar?.();$('avatarEditor').classList.add('hidden');toast('Новый аватар сохранён!')}catch(err){$('avatarEditorError').textContent=errorText(err)}finally{button.disabled=false;button.textContent='Сохранить аватар'}});
 
-$('saveProfile').addEventListener('click',async()=>{const status=$('profileStatus').value.trim().slice(0,60);$('saveProfile').disabled=true;try{const {error}=await db.from('profiles').update({status_text:status}).eq('id',me.id);if(error)throw error;me.status_text=status;$('profileModal').classList.add('hidden');toast('Статус сохранён')}catch(err){$('profileError').textContent=errorText(err)}finally{$('saveProfile').disabled=false}});
+$('saveProfile').addEventListener('click',async()=>{const status=$('profileStatus').value.trim().slice(0,60);$('saveProfile').disabled=true;try{const {error}=await db.from('profiles').update({status_text:status}).eq('id',me.id);if(error)throw error;me.status_text=status;window.blockRenderIdAvatar?.();$('profileModal').classList.add('hidden');toast('Статус сохранён')}catch(err){$('profileError').textContent=errorText(err)}finally{$('saveProfile').disabled=false}});
 
 async function removeOwnStorageFiles(bucket){
   let offset=0;
@@ -3890,9 +3929,14 @@ authMode();boot();
 .block-anim-logo:after{content:var(--block-season-symbol,"❄️");right:-8px;top:-10px;width:27px;height:27px;font-size:15px}
 @media(max-width:700px){#blockPortalDetail:has(.block-anim-page){padding:0!important}.block-anim-page{padding:max(12px,env(safe-area-inset-top)) 13px calc(24px + env(safe-area-inset-bottom))}.block-anim-header{margin-bottom:16px;padding-bottom:13px}.block-anim-brand{font-size:13px}.block-anim-brand-mark{width:34px;height:34px}.block-anim-exit{padding:9px 11px;font-size:11px}.block-anim-trailer{margin-bottom:21px}}
 @media(prefers-reduced-motion:reduce){.block-anim-exit{transition:none!important}}
+.block-id-avatar-button{width:44px;height:44px;flex:none;display:grid;place-items:center;overflow:hidden;padding:0;border:1px solid #52739e;border-radius:15px;background:linear-gradient(145deg,#1c385d,#101b2d);color:#eff6ff;box-shadow:0 8px 22px #397de833;cursor:pointer;transition:transform .18s,border-color .18s}
+.block-id-avatar-button:hover{transform:translateY(-1px);border-color:#8bbcff}
+.block-id-avatar-button:focus-visible{outline:2px solid #8bbcff;outline-offset:3px}
+.block-id-avatar-button img{width:100%;height:100%;object-fit:cover}
+@media(max-width:520px){.block-id-avatar-button{width:40px;height:40px;border-radius:14px}}
 </style><div id="blockEcosystemHome" role="main" aria-label="Главное меню экосистемы BLOCK">
  <div class="block-portal-wrap" id="blockPortalHome">
-  <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark"><span class="block-winter-hat" aria-hidden="true"></span>B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
+  <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark"><span class="block-winter-hat" aria-hidden="true"></span>B</div><span>BLOCK</span></div><button class="block-id-avatar-button" id="blockIdAvatarButton" type="button" data-block-app="id" aria-label="Открыть BLOCK ID" title="BLOCK ID"><span id="blockIdAvatarContent">👤</span></button></header>
   <section class="block-portal-hero"><div class="block-portal-eyebrow">ТВОЯ ЦИФРОВАЯ ЭКОСИСТЕМА</div><h1>Всё нужное.<br>В одном BLOCK.</h1><p>Общайся, делись моментами, находи интересное и открывай новые сервисы. Выбери приложение, с которого хочешь начать.</p></section>
   <div class="block-portal-section-title"><h2>Твои приложения</h2><span>11 сервисов BLOCK</span></div>
   <div class="block-portal-grid">
@@ -4004,6 +4048,7 @@ authMode();boot();
  const homeButton=document.getElementById('blockPortalHomeButton');
  if(!portal||!shell||!nav||!pages)return;
  const apps={
+  id:{icon:'🪪',title:'BLOCK ID',status:'ЛИЧНЫЙ ПРОФИЛЬ · СТАТИСТИКА'},
   vita:{icon:'🛍️',title:'BloVito',status:'МАРКЕТПЛЕЙС · BLOCOIN'},
   ai:{icon:'🧠',title:'BLOCK AI',status:'ЛОКАЛЬНЫЙ ПОМОЩНИК · БЕЗ API'},
   cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'ЛИЧНОЕ ХРАНИЛИЩЕ ЭТОГО БРАУЗЕРА'},
@@ -4018,7 +4063,7 @@ authMode();boot();
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.hidden=true;homeButton.style.display='none'}
- function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';document.body.dataset.blockSection='home';window.scrollTo({top:0,behavior:'auto'})}
+ function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';document.body.dataset.blockSection='home';window.blockRenderIdAvatar?.();window.scrollTo({top:0,behavior:'auto'})}
  window.blockReturnToEcosystemHome=showHome;
  function detailBase(key,body){
   if(key!=='arcade'&&window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}
@@ -4126,6 +4171,7 @@ authMode();boot();
  }
 function openUpdates(){
   const updates=[
+   {date:'19 декабря 2026',title:'Запущен BLOCK ID',tag:'BLOCK ID · ПРОФИЛЬ',summary:'В шапке главного экрана появился личный аватар. По нажатию открывается паспорт аккаунта со статистикой и основными данными профиля.',added:['Вместо надписи ONE ECOSYSTEM теперь отображается аватар пользователя.','Добавлен отдельный экран BLOCK ID с никнеймом, статусом, датой регистрации и уникальным идентификатором аккаунта.','Показываются отправленные и полученные личные сообщения, отметки прочтения, сообщения в группах, активные публикации BLOCK LIVE и баланс BloCoin.','Добавлены обновление статистики и понятный переход ко входу, если пользователь ещё не авторизован.'],improved:['Счётчики запрашиваются напрямую из Supabase и не подменяются локальными значениями.','Отметки прочтения начинают собираться при открытии личной переписки.'],fixed:['Сохранена прежняя навигация и работа существующих приложений BLOCK.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Ежедневные испытания BLOCK ARCADE',tag:'BLOCK ARCADE · XP',summary:'В аркаде появились ежедневные задания и общий рейтинг игроков.',added:['Четыре задания связаны с Кликером, Проверкой реакции, Змейкой и уборкой двора.','За выполнение всех заданий дня можно получить 40 Arcade XP.','Добавлен общий рейтинг игроков BLOCK с таблицей лидеров.'],improved:['Прогресс ежедневных заданий сохраняется на устройстве и обновляется по новому дню.','Задания доступны без регистрации; для общего рейтинга нужен аккаунт BLOCK.'],fixed:['Существующие мини-игры и онлайн-крестики-нолики сохранены.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Новогодний экран загрузки BLOCK',tag:'НОВОГОДНЕЕ ОФОРМЛЕНИЕ',summary:'Стартовый экран получил тёмное оформление BLOCK, фирменный логотип и крупную надпись «С Новым годом!» — без сторонней картинки и лишних элементов.',added:['Добавлена отдельная текстовая надпись «С Новым годом!».','Сохранён фирменный логотип BLOCK и лёгкая анимация падающего снега.'],improved:['Вместо чужого изображения используется тёмный фирменный фон с мягким голубым свечением.','Логотип и поздравление выровнены по центру и хорошо читаются на экране телефона.'],fixed:['Полностью удалён внешний фон-картинка с фейерверками и заснеженным лесом.','Убрано прежнее уменьшение и смещение логотипа.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Обновлён журнал BLOCK UPDATES',tag:'НОВЫЙ ИНТЕРФЕЙС',summary:'Теперь историю BLOCK можно читать как полноценные заметки о релизах, а не как список технических коммитов.',added:['Каждое обновление открывается отдельной подробной страницей внутри BLOCK.','В подробностях отдельно показаны новые возможности, улучшения и исправления.','Добавлены ссылки на исходный коммит и страницу сборок GitHub.'],improved:['Заголовки и описания написаны по-русски и понятным языком.','История больше не подменяет описание обновления сообщением разработчика из GitHub.'],fixed:['Убрана необходимость разбираться в технических названиях коммитов, чтобы понять, что изменилось.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
@@ -5196,7 +5242,128 @@ function openAnimations(){
   setSnowMode('snow');startSnow();
   const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
  }
+
+ function openBlockId(){
+  const markup = `
+   <style>
+    .bd-wrap{max-width:900px;margin:0 auto;color:#edf4ff}
+    .bd-hero{position:relative;display:flex;align-items:center;gap:18px;padding:22px;border:1px solid #42618a;border-radius:22px;background:radial-gradient(circle at 90% 0,#4385db42,transparent 48%),linear-gradient(145deg,#1a2e4b,#101a2b);box-shadow:0 16px 46px #0003}
+    .bd-avatar{width:92px;height:92px;flex:none;display:grid;place-items:center;overflow:hidden;border:2px solid #83b9ff;border-radius:28px;background:linear-gradient(145deg,#83baff,#3978e8);color:#071323;font-size:34px;font-weight:900;box-shadow:0 10px 28px #397de844}
+    .bd-avatar img{width:100%;height:100%;object-fit:cover}
+    .bd-kicker{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#91bcff}
+    .bd-name{margin:5px 0 3px;font-size:25px;font-weight:900;overflow-wrap:anywhere}
+    .bd-handle{font-size:12px;color:#a8bdd9}
+    .bd-status{margin-top:9px;color:#d4e4fa;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+    .bd-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+    .bd-meta-item{padding:12px 14px;border:1px solid #2e4566;border-radius:14px;background:#111f33;min-width:0}
+    .bd-meta-item span{display:block;color:#90a8c8;font-size:10px;margin-bottom:5px}
+    .bd-meta-item strong{display:block;font-size:12px;overflow-wrap:anywhere;color:#eaf3ff}
+    .bd-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 10px}
+    .bd-section-title h3{margin:0;font-size:15px}
+    .bd-section-title span{font-size:10px;color:#8fa8c9}
+    .bd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .bd-stat{padding:16px;border:1px solid #2e4566;border-radius:17px;background:linear-gradient(150deg,#17263e,#101827);min-width:0}
+    .bd-stat-icon{font-size:19px;margin-bottom:8px}
+    .bd-stat-label{display:block;color:#a3b7d2;font-size:11px;line-height:1.4}
+    .bd-stat strong{display:block;margin:6px 0 3px;font-size:27px;font-weight:900;letter-spacing:-.7px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .bd-stat small{display:block;color:#8196b5;font-size:10px;line-height:1.4}
+    .bd-note{margin-top:13px;padding:13px 14px;border:1px solid #344d70;border-radius:14px;background:#111f33;color:#aebfda;font-size:11px;line-height:1.55}
+    .bd-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .bd-refresh,.bd-copy{padding:11px 15px;border:1px solid #45648d;border-radius:11px;background:#203653;color:#eaf3ff;font-size:12px;font-weight:800}
+    .bd-copy{background:#121f32}
+    .bd-refresh:disabled{opacity:.6;cursor:wait}
+    .bd-updated{margin-left:auto;color:#8298b8;font-size:10px}
+    .bd-error{margin:12px 0;padding:12px;border:1px solid #844d5b;border-radius:12px;background:#321c25;color:#ffd9df;font-size:12px;line-height:1.45}
+    .bd-login{padding:22px;border:1px solid #344966;border-radius:18px;background:linear-gradient(145deg,#17243a,#101827);text-align:center}
+    .bd-login h3{margin:0 0 7px;font-size:17px}
+    .bd-login p{margin:0 0 15px;color:#a8bad4;font-size:12px;line-height:1.5}
+    .bd-login button{padding:12px 17px;border-radius:11px;background:linear-gradient(135deg,#83baff,#3978e8);color:#071323;font-weight:850}
+    @media(max-width:520px){.bd-hero{gap:13px;padding:16px;border-radius:18px}.bd-avatar{width:72px;height:72px;border-radius:23px;font-size:28px}.bd-name{font-size:21px}.bd-stats{gap:8px}.bd-stat{padding:12px}.bd-stat strong{font-size:23px}.bd-meta{gap:7px}.bd-meta-item{padding:10px}.bd-updated{width:100%;margin-left:0}}
+   </style>
+   <div class="bd-wrap" id="blockIdRoot">
+    <section class="bd-hero">
+     <div class="bd-avatar" id="blockIdAvatar">👤</div>
+     <div><div class="bd-kicker">BLOCK ACCOUNT</div><h3 class="bd-name" id="blockIdName">Загружаем профиль…</h3><div class="bd-handle" id="blockIdHandle">@—</div><div class="bd-status" id="blockIdStatus">Личный профиль BLOCK</div></div>
+    </section>
+    <div class="bd-error" id="blockIdError" role="alert" hidden></div>
+    <section class="bd-meta" id="blockIdMeta" hidden>
+     <div class="bd-meta-item"><span>УНИКАЛЬНЫЙ ID</span><strong id="blockIdCode">—</strong></div>
+     <div class="bd-meta-item"><span>В BLOCK С</span><strong id="blockIdCreated">—</strong></div>
+    </section>
+    <div class="bd-login" id="blockIdSignedOut" hidden><h3>Войди в BLOCK</h3><p>Чтобы открыть личный BLOCK ID, сначала войди в свой аккаунт. Твои данные и статистика появятся здесь автоматически.</p><button id="blockIdLogin" type="button">Открыть вход в BLOCK</button></div>
+    <div id="blockIdPanel" hidden>
+     <div class="bd-section-title"><h3>Статистика аккаунта</h3><span>ДАННЫЕ ИЗ SUPABASE</span></div>
+     <div class="bd-stats">
+      <article class="bd-stat"><div class="bd-stat-icon">✉️</div><span class="bd-stat-label">Всего отправлено сообщений</span><strong id="blockIdSent">—</strong><small>Личные сообщения и сообщения в группах</small></article>
+      <article class="bd-stat"><div class="bd-stat-icon">✓✓</div><span class="bd-stat-label">Прочитано собеседниками</span><strong id="blockIdSentRead">—</strong><small>Отметки прочтения личных сообщений</small></article>
+      <article class="bd-stat"><div class="bd-stat-icon">📥</div><span class="bd-stat-label">Получено сообщений</span><strong id="blockIdReceived">—</strong><small>Входящие личные сообщения</small></article>
+      <article class="bd-stat"><div class="bd-stat-icon">👀</div><span class="bd-stat-label">Прочитано тобой</span><strong id="blockIdReceivedRead">—</strong><small>Входящие сообщения с отметкой прочтения</small></article>
+      <article class="bd-stat"><div class="bd-stat-icon">👥</div><span class="bd-stat-label">Сообщений в группах</span><strong id="blockIdGroups">—</strong><small>Отправлено тобой во все группы</small></article>
+      <article class="bd-stat"><div class="bd-stat-icon">✦</div><span class="bd-stat-label">Активные публикации LIVE</span><strong id="blockIdPosts">—</strong><small>Публикации, которые ещё отображаются в ленте</small></article>
+      <article class="bd-stat"><div class="bd-stat-icon">◈</div><span class="bd-stat-label">Баланс BloCoin</span><strong id="blockIdBalance">—</strong><small>Баланс кошелька BloVita</small></article>
+     </div>
+     <div class="bd-note">Отметки прочтения начали собираться с этого обновления. Старые прочтения задним числом не восстанавливаются. Сообщения в группах пока учитываются отдельно от личных отметок прочтения.</div>
+     <div class="bd-actions"><button class="bd-refresh" id="blockIdRefresh" type="button">↻ Обновить статистику</button><button class="bd-copy" id="blockIdCopy" type="button">Копировать ID</button><span class="bd-updated" id="blockIdUpdated">Пока не обновлено</span></div>
+    </div>
+   </div>`;
+  const w=detailBase('id',markup);
+  const el=id=>w.querySelector('#'+id);
+  const formatNumber=value=>new Intl.NumberFormat('ru-RU').format(Number(value||0));
+  const bridge=()=>window.BLOCK_ID_BRIDGE;
+  let accountId='';
+  async function refresh(){
+   const button=el('blockIdRefresh');
+   if(button){button.disabled=true;button.textContent='Обновляем…'}
+   el('blockIdError').hidden=true;
+   try{
+    if(!bridge()?.getStats)throw new Error('BLOCK ID ещё подключается. Обнови экран через секунду.');
+    const result=await bridge().getStats();
+    if(!result.signedIn){
+     el('blockIdPanel').hidden=true;el('blockIdMeta').hidden=true;el('blockIdSignedOut').hidden=false;
+     el('blockIdName').textContent='Гость';el('blockIdHandle').textContent='Вход не выполнен';
+     el('blockIdStatus').textContent='После входа здесь появятся данные аккаунта.';
+     el('blockIdAvatar').textContent='👤';accountId='';
+     return;
+    }
+    const user=result.user||{},stats=result.stats||{};
+    accountId=String(user.id||'');
+    el('blockIdPanel').hidden=false;el('blockIdMeta').hidden=false;el('blockIdSignedOut').hidden=true;
+    el('blockIdAvatar').innerHTML=bridge().avatarMarkup(user);
+    el('blockIdName').textContent=user.username||'Пользователь BLOCK';
+    el('blockIdHandle').textContent='@'+(user.username||'user');
+    el('blockIdStatus').textContent=user.status_text||'Профиль BLOCK';
+    el('blockIdCode').textContent=accountId?'BLK-'+accountId.slice(0,8).toUpperCase():'—';
+    const created=user.created_at?new Date(user.created_at):null;
+    el('blockIdCreated').textContent=created&&!Number.isNaN(created.getTime())?created.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Дата недоступна';
+    el('blockIdSent').textContent=formatNumber(stats.sentTotal);
+    el('blockIdSentRead').textContent=formatNumber(stats.sentRead);
+    el('blockIdReceived').textContent=formatNumber(stats.received);
+    el('blockIdReceivedRead').textContent=formatNumber(stats.receivedRead);
+    el('blockIdGroups').textContent=formatNumber(stats.groupSent);
+    el('blockIdPosts').textContent=formatNumber(stats.livePosts);
+    el('blockIdBalance').textContent=formatNumber(stats.balance);
+    el('blockIdUpdated').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    bridge().renderAvatar?.();
+   }catch(error){
+    el('blockIdError').textContent='Не удалось загрузить BLOCK ID: '+(error?.message||String(error));
+    el('blockIdError').hidden=false;
+   }finally{
+    if(button){button.disabled=false;button.textContent='↻ Обновить статистику'}
+   }
+  }
+  el('blockIdRefresh').addEventListener('click',refresh);
+  el('blockIdLogin').addEventListener('click',()=>openApp('messenger'));
+  el('blockIdCopy').addEventListener('click',async()=>{
+   if(!accountId)return;
+   try{await navigator.clipboard.writeText(accountId);el('blockIdCopy').textContent='Скопировано ✓'}
+   catch{el('blockIdCopy').textContent='Не удалось скопировать'}
+   setTimeout(()=>{if(el('blockIdCopy'))el('blockIdCopy').textContent='Копировать ID'},1600);
+  });
+  void refresh();
+ }
+
  function openApp(key){
+  if(key==='id'){openBlockId();return}
   if(key==='settings'){if(window.blockNavigate)window.blockNavigate('settings');else window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'settings'}}));portal.style.display='none';home.style.display='none';detail.style.display='none';return}
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
