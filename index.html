@@ -1850,6 +1850,15 @@ window.blockRenderIdAvatar=renderBlockIdAvatar;
 window.BLOCK_ID_BRIDGE={
  avatarMarkup:user=>avatarMarkup(user),
  renderAvatar:renderBlockIdAvatar,
+ async getGoogleIdentityStatus(){
+  await ensureSupabaseClient();
+  const {data,error}=await db.auth.getUserIdentities();
+  if(error)throw error;
+  return Array.isArray(data?.identities)&&data.identities.some(identity=>String(identity.provider||'').toLowerCase()==='google');
+ },
+ async linkGoogleIdentity(){
+  return await linkBlockGoogleIdentity();
+ },
  async getStats(){
   await ensureSupabaseClient();
   const {data:sessionData,error:sessionError}=await db.auth.getSession();
@@ -5657,6 +5666,13 @@ function openUtilities(){
     .bd-refresh:disabled{opacity:.6;cursor:wait}
     .bd-updated{margin-left:auto;color:#8298b8;font-size:10px}
     .bd-error{margin:12px 0;padding:12px;border:1px solid #844d5b;border-radius:12px;background:#321c25;color:#ffd9df;font-size:12px;line-height:1.45}
+    .bd-google{margin:16px 0;padding:16px;border:1px solid #3c5d86;border-radius:17px;background:linear-gradient(145deg,#192b43,#111d2e)}
+    .bd-google-head{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:850}
+    .bd-google-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#f5f7fb;color:#4285f4;font-size:19px;font-weight:900}
+    .bd-google p{margin:9px 0;color:#a8bad4;font-size:11px;line-height:1.5}
+    .bd-google-status{margin:9px 0;color:#c7d8ee;font-size:11px;line-height:1.5}
+    .bd-google-button{padding:11px 14px;border:1px solid #6387b4;border-radius:11px;background:linear-gradient(135deg,#83baff,#3978e8);color:#071323;font-size:12px;font-weight:850;cursor:pointer}
+    .bd-google-button:disabled{opacity:.6;cursor:wait}
     .bd-login{padding:22px;border:1px solid #344966;border-radius:18px;background:linear-gradient(145deg,#17243a,#101827);text-align:center}
     .bd-login h3{margin:0 0 7px;font-size:17px}
     .bd-login p{margin:0 0 15px;color:#a8bad4;font-size:12px;line-height:1.5}
@@ -5675,6 +5691,12 @@ function openUtilities(){
     </section>
     <div class="bd-login" id="blockIdSignedOut" hidden><h3>Войди в BLOCK</h3><p>Чтобы открыть личный BLOCK ID, сначала войди в свой аккаунт. Твои данные и статистика появятся здесь автоматически.</p><button id="blockIdLogin" type="button">Открыть вход в BLOCK</button></div>
     <div id="blockIdPanel" hidden>
+     <section class="bd-google" aria-label="Привязка Google">
+      <div class="bd-google-head"><span class="bd-google-mark" aria-hidden="true">G</span><span>Вход с Google</span></div>
+      <p>Привяжи Google к этому BLOCK ID. Твой текущий ID, переписки, профиль и BloCoin останутся на месте. Не создавай новый аккаунт.</p>
+      <div class="bd-google-status" id="blockIdGoogleStatus" role="status" aria-live="polite">Проверяем подключение…</div>
+      <button class="bd-google-button" id="blockIdGoogleConnect" type="button">Привязать Google</button>
+     </section>
      <div class="bd-section-title"><h3>Статистика аккаунта</h3><span>ДАННЫЕ ИЗ SUPABASE</span></div>
      <div class="bd-stats">
       <article class="bd-stat"><div class="bd-stat-icon">✉️</div><span class="bd-stat-label">Всего отправлено сообщений</span><strong id="blockIdSent">—</strong><small>Личные сообщения и сообщения в группах</small></article>
@@ -5729,6 +5751,16 @@ function openUtilities(){
     el('blockIdGroups').textContent=formatNumber(stats.groupSent);
     el('blockIdPosts').textContent=formatNumber(stats.livePosts);
     el('blockIdBalance').textContent=formatNumber(stats.balance);
+    const googleStatus=el('blockIdGoogleStatus'),googleButton=el('blockIdGoogleConnect');
+    try{
+     const googleLinked=await bridge().getGoogleIdentityStatus();
+     googleStatus.textContent=googleLinked?'✓ Google уже подключён к этому BLOCK ID.':'Google пока не подключён. Можно привязать его к этому аккаунту.';
+     googleButton.disabled=googleLinked;
+     googleButton.textContent=googleLinked?'✓ Google подключён':'Привязать Google';
+    }catch(googleError){
+     googleStatus.textContent='Не удалось проверить Google: '+(googleError?.message||String(googleError));
+     googleButton.disabled=false;googleButton.textContent='Повторить проверку';
+    }
     el('blockIdUpdated').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
     bridge().renderAvatar?.();
    }catch(error){
@@ -5739,6 +5771,23 @@ function openUtilities(){
    }
   }
   el('blockIdRefresh').addEventListener('click',refresh);
+  el('blockIdGoogleConnect').addEventListener('click',async()=>{
+   const button=el('blockIdGoogleConnect'),status=el('blockIdGoogleStatus');
+   button.disabled=true;button.textContent='Подключаем…';
+   status.textContent='Переходим к подтверждению Google…';
+   try{
+    const redirected=await bridge().linkGoogleIdentity();
+    if(!redirected){
+     status.textContent='Google уже подключён к этому BLOCK ID.';
+     button.textContent='✓ Google подключён';
+     return;
+    }
+    status.textContent='Открывается защищённая страница Google. После подтверждения ты вернёшься в BLOCK.';
+   }catch(error){
+    status.textContent=(error?.message||String(error))+' Проверь настройки Google Provider в Supabase.';
+    button.disabled=false;button.textContent='Повторить привязку';
+   }
+  });
   el('blockIdLogin').addEventListener('click',()=>openApp('messenger'));
   el('blockIdCopy').addEventListener('click',async()=>{
    if(!accountId)return;
