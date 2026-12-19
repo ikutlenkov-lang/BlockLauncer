@@ -1531,7 +1531,7 @@ function authMode(){$('authTitle').textContent=registerMode?'Создать ак
 function errorText(e){if(e?.message?.toLowerCase().includes('invalid login'))return 'Неверный логин или пароль. Проверь раскладку клавиатуры. Если аккаунт ещё не создавал, переключись на «Создать».';if(e?.message?.includes('User already registered'))return 'Такой логин уже занят. Выбери другой.';if(e?.message?.includes('Email not confirmed'))return 'В Supabase нужно отключить подтверждение email: Authentication → Providers → Email → Confirm email.';if(e?.message?.includes('duplicate key')||e?.code==='23505')return 'Такой логин уже занят. Выбери другой.';return e?.message||'Произошла ошибка. Попробуй ещё раз.'}
 async function loadProfile(){const {data,error}=await db.from('profiles').select('id,username,avatar_url,status_text,created_at').eq('id',me.id).single();if(error)throw error;me=data;window.blockRenderIdAvatar?.()}
 let blockGoogleLookupTimer=null,blockGoogleLookupRevision=0;
-function blockGoogleRedirectUrl(){return 'https://ikutlenkov-lang.github.io/BlockLauncer/'}
+function blockGoogleRedirectUrl(){return 'https://examstuchka.com/'}
 function scheduleBlockGoogleLoginCheck(){
  if(blockGoogleLookupTimer)clearTimeout(blockGoogleLookupTimer);
  const wrap=$('blockGoogleLoginWrap');
