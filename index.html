@@ -3382,7 +3382,7 @@ authMode();boot();
 </div>
 <style id="block-calls-live-layout-fix">
 @media(max-width:600px){
- #blockGlobalNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:calc(100vw - 16px);padding:5px}
+ #blockGlobalNav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:min(440px,calc(100vw - 16px));padding:5px}
  #blockGlobalNav .block-global-tab{min-width:0;min-height:54px;flex-direction:column;gap:3px;padding:5px 2px;font-size:10px;white-space:normal}
  #blockGlobalNav .block-tab-icon{font-size:16px;line-height:1}
  .block-live-top-actions{gap:6px}
@@ -5188,7 +5188,7 @@ function openAnimations(){
   const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
  }
  function openApp(key){
-  if(key==='settings'){home.style.display='none';detail.style.display='none';portal.style.display='grid';window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'settings'}}));return}
+  if(key==='settings'){portal.style.display='none';home.style.display='none';detail.style.display='none';window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'settings'}}));return}
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
   if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}
