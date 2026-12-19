@@ -645,10 +645,17 @@ Deno.serve(async (req) => {
     if (unique.length >= 6) break;
   }
 
-  const enriched = await Promise.all(unique.slice(0, 4).map(async item => ({
+  // Read the four strongest pages first. If fewer than two pages are readable,
+  // try the remaining candidates instead of giving up after the first failures.
+  const readPages = async (items) => Promise.all(items.map(async item => ({
     ...item,
     pageText: await readSearchPage(item),
   })));
+  let enriched = await readPages(unique.slice(0, 4));
+  if (enriched.filter(item => item.pageText.length >= 160).length < 2 && unique.length > 4) {
+    const fallback = await readPages(unique.slice(4, 6));
+    enriched = [...enriched, ...fallback];
+  }
   const pageByUrl = new Map(enriched.map(item => [item.url, item.pageText]));
   const summaryResults = unique.map(item => ({ ...item, pageText: pageByUrl.get(item.url) || "" }));
 
