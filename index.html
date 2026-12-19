@@ -473,7 +473,7 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 :root{--block-nav-height:68px}
 .shell{min-height:100dvh;padding:22px 22px calc(var(--block-nav-height) + 34px)}
 .window{height:min(820px,calc(100dvh - var(--block-nav-height) - 56px))}
-#blockGlobalNav{position:fixed;z-index:9999;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(660px,calc(100vw - 20px));padding:7px;border:1px solid #ffffff20;border-radius:22px;background:rgba(12,19,33,.78);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 12px 42px #0008}
+#blockGlobalNav{position:fixed;z-index:9999;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(440px,calc(100vw - 20px));padding:7px;border:1px solid #ffffff20;border-radius:22px;background:rgba(12,19,33,.78);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 12px 42px #0008}
 .block-global-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:9px 12px;border:1px solid transparent;border-radius:16px;background:transparent;color:#aab7cc;font-family:inherit;font-size:13px;font-weight:600;line-height:1.1;cursor:pointer;transition:background .28s ease,color .28s ease,border-color .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;white-space:nowrap}
 .block-global-tab .block-tab-icon{font-size:18px;line-height:1;transition:transform .28s ease}
 .block-global-tab:hover{background:#ffffff0d;color:#fff;transform:translateY(-1px)}
@@ -1186,7 +1186,8 @@ button{min-width:0;max-width:100%}
 
 
 
-<section class="workspace-panel hidden" id="settingsScreen"><h1 class="panel-heading">Настройки BLOCK</h1><p class="panel-subtitle">Оформление, уведомления и поведение всех разделов BLOCK. Параметры сохраняются на этом устройстве.</p><div class="settings-list">
+<section class="workspace-panel hidden" id="settingsScreen"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 class="panel-heading">Настройки BLOCK</h1><p class="panel-subtitle">Оформление, уведомления и поведение всех разделов BLOCK. Параметры сохраняются на этом устройстве.</p></div><button type="button" class="secondary" id="blockSettingsBack">← На главный экран</button></div><div class="settings-list">
+<div class="setting-card"><h3>🖼️ Фон главного экрана</h3><p>Загрузи свою картинку — она появится за плитками сервисов BLOCK. Изображение сохранится в этом браузере и будет видно после следующего открытия сайта на этом устройстве.</p><div class="setting-row"><div><label for="blockHomeBackgroundFile">Своя фотография или картинка</label><small>JPG, PNG или WebP. Файл обрабатывается на устройстве, скачивать его отдельно не нужно.</small></div><input id="blockHomeBackgroundFile" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="tool-actions"><button type="button" class="primary-mini" id="blockHomeBackgroundRemove">Убрать свой фон</button></div><div class="tool-result" id="blockHomeBackgroundStatus">Сейчас используется стандартный фон BLOCK.</div></div>
 <div class="setting-card"><h3>🎨 Внешний вид</h3><div class="setting-row"><div><label for="themeSetting">Тема оформления</label><small>Выбери общий стиль интерфейса</small></div><select id="themeSetting"><option value="default">BLOCK Blue</option><option value="midnight">Midnight</option><option value="light">Светлая</option></select></div><div class="setting-row"><div><label for="fontSetting">Размер текста</label><small>Увеличивает текст интерфейса</small></div><select id="fontSetting"><option value="13">Обычный</option><option value="14">Крупнее</option><option value="15">Большой</option></select></div><div class="setting-row"><div><label for="compactSetting">Компактный чат</label><small>Уменьшает отступы между сообщениями</small></div><input id="compactSetting" type="checkbox"></div><div class="setting-row"><div><label for="motionSetting">Анимации интерфейса</label><small>Можно отключить плавные переходы</small></div><input id="motionSetting" type="checkbox" checked></div></div>
 <div class="setting-card" id="blockChatThemeSettings"><h3>🎨 Оформление переписки</h3><div class="setting-row"><div><label for="blockChatTheme">Тема этого чата</label><small>Меняет фон и оформление сообщений только в выбранной переписке.</small></div><select id="blockChatTheme"><option value="default">BLOCK · стандартная</option><option value="midnight">Midnight · тёмная</option><option value="ocean">Ocean · синяя</option><option value="forest">Forest · зелёная</option><option value="sunset">Sunset · фиолетовая</option><option value="rose">Rose · розовая</option></select></div><div class="tool-result" id="blockChatThemeStatus">Тема применяется к текущему чату.</div></div>
 <div class="setting-card"><h3>🔔 Уведомления и удобство</h3><div class="setting-row"><div><label for="soundSetting">Звук отправки</label><small>Короткий сигнал после отправки сообщения</small></div><input id="soundSetting" type="checkbox"></div><div class="setting-row"><div><label for="enterSetting">Отправка по Enter</label><small>Если выключить, Enter будет переносить строку</small></div><input id="enterSetting" type="checkbox" checked></div><div class="setting-row"><div><div><label>Push-уведомления</label><small>Нажми кнопку, чтобы браузер запросил разрешение. Если раньше выбрано «Запретить», разреши уведомления в настройках сайта.</small></div><button class="secondary" id="pushSettingsBtn" type="button">🔔 Включить уведомления</button></div></div></div>
@@ -3398,7 +3399,6 @@ authMode();boot();
 <nav id="blockGlobalNav" aria-label="Разделы BLOCK">
   <button class="block-global-tab" type="button" data-block-tab="live" aria-pressed="false"><span class="block-tab-icon">✦</span><span>Live</span></button>
   <button class="block-global-tab" type="button" data-block-tab="messenger" aria-pressed="true"><span class="block-tab-icon">💬</span><span>Messenger</span></button>
-  <button class="block-global-tab" type="button" data-block-tab="settings" aria-pressed="false"><span class="block-tab-icon">⚙️</span><span>Настройки</span></button>
 </nav>
 <script id="block-global-navigation">
 (()=>{
@@ -3885,9 +3885,10 @@ authMode();boot();
  <div class="block-portal-wrap" id="blockPortalHome">
   <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark"><span class="block-winter-hat" aria-hidden="true"></span>B</div><span>BLOCK</span></div><div class="block-portal-chip">ONE ECOSYSTEM</div></header>
   <section class="block-portal-hero"><div class="block-portal-eyebrow">ТВОЯ ЦИФРОВАЯ ЭКОСИСТЕМА</div><h1>Всё нужное.<br>В одном BLOCK.</h1><p>Общайся, делись моментами, находи интересное и открывай новые сервисы. Выбери приложение, с которого хочешь начать.</p></section>
-  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>10 сервисов BLOCK</span></div>
+  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>11 сервисов BLOCK</span></div>
   <div class="block-portal-grid">
    <button class="block-portal-card" type="button" data-block-app="messenger"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">💬</div><h3>BLOCK MESSENGER</h3><p>Личные сообщения и общение с друзьями.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="settings"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⚙️</div><h3>BLOCK SETTINGS</h3><p>Персонализация, фон главного экрана и настройки приложения.</p></button>
    <button class="block-portal-card" type="button" data-block-app="live"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✦</div><h3>BLOCK LIVE</h3><p>Социальная лента, публикации и фотографии.</p></button>
    <button class="block-portal-card" type="button" data-block-app="vita"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🛍️</div><h3>BloVito</h3><p>Встроенный маркетплейс: объявления, BloCoin, покупки и сообщения.</p></button>
    <button class="block-portal-card" type="button" data-block-app="ai"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🧠</div><h3>BLOCK AI</h3><p>Автономный помощник: диалог, базовые знания и история без внешних API.</p></button>
@@ -5187,6 +5188,7 @@ function openAnimations(){
   const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
  }
  function openApp(key){
+  if(key==='settings'){home.style.display='none';detail.style.display='none';portal.style.display='grid';window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'settings'}}));return}
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
   if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}
@@ -5199,7 +5201,42 @@ function openAnimations(){
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
  // Direct tile bindings make taps reliable on mobile browsers.
-  portal.querySelectorAll('[data-block-app]').forEach(card=>{
+ 
+ // Personal home-screen background: compressed locally and persisted per browser.
+ const bgFile=document.getElementById('blockHomeBackgroundFile');
+ const bgStatus=document.getElementById('blockHomeBackgroundStatus');
+ const bgRemove=document.getElementById('blockHomeBackgroundRemove');
+ const bgStorageKey='block_home_background_v1';
+ function applyHomeBackground(data){
+  if(data){portal.style.backgroundImage='linear-gradient(180deg,rgba(5,10,20,.58),rgba(5,10,20,.72)),url("'+data+'")';portal.style.backgroundSize='cover';portal.style.backgroundPosition='center';portal.style.backgroundAttachment='fixed';if(bgStatus)bgStatus.textContent='Твой фон активен. Он сохранён в этом браузере.'}
+  else{portal.style.removeProperty('background-image');portal.style.removeProperty('background-size');portal.style.removeProperty('background-position');portal.style.removeProperty('background-attachment');if(bgStatus)bgStatus.textContent='Сейчас используется стандартный фон BLOCK.'}
+ }
+ try{applyHomeBackground(localStorage.getItem(bgStorageKey))}catch(error){console.warn('[BLOCK background restore]',error)}
+ if(bgFile)bgFile.addEventListener('change',()=>{
+  const file=bgFile.files&&bgFile.files[0];if(!file)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){if(bgStatus)bgStatus.textContent='Выбери JPG, PNG или WebP.';bgFile.value='';return}
+  if(file.size>12*1024*1024){if(bgStatus)bgStatus.textContent='Файл слишком большой. Максимальный размер — 12 МБ.';bgFile.value='';return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    const scale=Math.min(1,1920/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const compressed=canvas.toDataURL('image/jpeg',.78);
+    try{localStorage.setItem(bgStorageKey,compressed);applyHomeBackground(compressed)}
+    catch(error){if(bgStatus)bgStatus.textContent='Не удалось сохранить картинку. Попробуй изображение поменьше.';console.warn('[BLOCK background save]',error)}
+   };
+   img.onerror=()=>{if(bgStatus)bgStatus.textContent='Не удалось прочитать изображение.'};
+   img.src=String(reader.result||'');
+  };
+  reader.onerror=()=>{if(bgStatus)bgStatus.textContent='Не удалось загрузить файл.'};
+  reader.readAsDataURL(file);
+ });
+ if(bgRemove)bgRemove.addEventListener('click',()=>{try{localStorage.removeItem(bgStorageKey)}catch{}applyHomeBackground('');if(bgFile)bgFile.value=''});
+ const settingsBack=document.getElementById('blockSettingsBack');
+ if(settingsBack)settingsBack.addEventListener('click',showHome);
+ portal.querySelectorAll('[data-block-app]').forEach(card=>{
    card.type='button';card.style.pointerEvents='auto';
    card.addEventListener('click',event=>{
     event.preventDefault();
