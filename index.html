@@ -3938,7 +3938,7 @@ authMode();boot();
  <div class="block-portal-wrap" id="blockPortalHome">
   <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark"><span class="block-winter-hat" aria-hidden="true"></span>B</div><span>BLOCK</span></div><button class="block-id-avatar-button" id="blockIdAvatarButton" type="button" data-block-app="id" aria-label="Открыть BLOCK ID" title="BLOCK ID"><span id="blockIdAvatarContent">👤</span></button></header>
   <section class="block-portal-hero"><div class="block-portal-eyebrow">ТВОЯ ЦИФРОВАЯ ЭКОСИСТЕМА</div><h1>Всё нужное.<br>В одном BLOCK.</h1><p>Общайся, делись моментами, находи интересное и открывай новые сервисы. Выбери приложение, с которого хочешь начать.</p></section>
-  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>11 сервисов BLOCK</span></div>
+  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>15 сервисов BLOCK</span></div>
   <div class="block-portal-grid">
    <button class="block-portal-card" type="button" data-block-app="messenger"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">💬</div><h3>BLOCK MESSENGER</h3><p>Личные сообщения и общение с друзьями.</p></button>
    <button class="block-portal-card" type="button" data-block-app="settings"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⚙️</div><h3>BLOCK SETTINGS</h3><p>Персонализация, фон главного экрана и настройки приложения.</p></button>
@@ -3948,7 +3948,8 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
    <button class="block-portal-card" type="button" data-block-app="music"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎵</div><h3>BLOCK MUSIC</h3><p>Поиск и прослушивание музыки Audius прямо в BLOCK.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="cinema"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎬</div><h3>BLOCK CINEMA</h3><p>Поиск в VK Видео и просмотр во встроенном плеере BLOCK.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="cinema"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎬</div><h3>BLOCK CINEMA</h3><p>Поиск RUTUBE и просмотр во встроенном плеере BLOCK.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="news"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">📰</div><h3>BLOCK NEWS</h3><p>Российские новости, категории и чтение публикаций прямо в BLOCK.</p></button>
    <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>
    <button class="block-portal-card" type="button" data-block-app="weather"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🌦️</div><h3>BLOCK WEATHER</h3><p>Погода сейчас, прогноз по часам и на ближайшие 7 дней.</p></button>
    <button class="block-portal-card block-animations-tile" type="button" data-block-app="animations"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✨</div><h3>BLOCK ANIMATIONS</h3><p>Интерактивные эффекты, живые карточки и приятные микровзаимодействия.</p></button>
@@ -4055,7 +4056,8 @@ authMode();boot();
   cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'ЛИЧНОЕ ХРАНИЛИЩЕ ЭТОГО БРАУЗЕРА'},
   arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'МИНИ-ИГРЫ И РЕКОРДЫ'},
   music:{icon:'🎵',title:'BLOCK MUSIC',status:'AUDIUS · ПОИСК И ПЛЕЕР'},
-  cinema:{icon:'🎬',title:'BLOCK CINEMA',status:'VK VIDEO · ПОИСК И ВСТРОЕННЫЙ ПЛЕЕР'},
+  cinema:{icon:'🎬',title:'BLOCK CINEMA',status:'RUTUBE · ПОИСК И ВСТРОЕННЫЙ ПЛЕЕР'},
+  news:{icon:'📰',title:'BLOCK NEWS',status:'РОССИЙСКИЕ НОВОСТИ · RSS · ВСТРОЕННОЕ ЧТЕНИЕ'},
   utilities:{icon:'⏳',title:'BLOCK UTILITIES',status:'ПОЛЕЗНЫЕ ИНСТРУМЕНТЫ'},
   weather:{icon:'🌦️',title:'BLOCK WEATHER',status:'ПОГОДА · ПРОГНОЗ НА 7 ДНЕЙ · OPEN-METEO'},
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'},
@@ -4065,7 +4067,7 @@ authMode();boot();
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.hidden=true;homeButton.style.display='none'}
- function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(window.__blockCinemaStop){window.__blockCinemaStop();window.__blockCinemaStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';document.body.dataset.blockSection='home';window.blockRenderIdAvatar?.();window.scrollTo({top:0,behavior:'auto'})}
+ function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockNewsStop){window.__blockNewsStop();window.__blockNewsStop=null}if(window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(window.__blockCinemaStop){window.__blockCinemaStop();window.__blockCinemaStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';document.body.dataset.blockSection='home';window.blockRenderIdAvatar?.();window.scrollTo({top:0,behavior:'auto'})}
  window.blockReturnToEcosystemHome=showHome;
  function detailBase(key,body){
   if(key!=='arcade'&&window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}
@@ -4173,6 +4175,7 @@ authMode();boot();
  }
 function openUpdates(){
   const updates=[
+   {date:'19 декабря 2026',title:'Запущен BLOCK NEWS',tag:'BLOCK NEWS · НОВОСТИ',summary:'В BLOCK добавлена встроенная лента российских новостей с материалами РИА Новости, ТАСС, РБК, Интерфакса и Lenta.ru.',added:['Подключён серверный агрегатор RSS через Supabase Edge Function.','Добавлены категории, поиск по заголовкам и тексту, карточки публикаций и встроенный экран чтения.','Новости открываются внутри BLOCK без перехода на сайты; объём текста зависит от того, что источник передаёт в RSS.'],improved:['Добавлено кэширование ленты и обработка временно недоступных источников.','Сохранена мобильная адаптация и единый стиль BLOCK.'],fixed:['Источники запрашиваются сервером, поэтому браузерный CORS не мешает загрузке RSS.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'19 декабря 2026',title:'BLOCK CINEMA возвращён на RUTUBE',tag:'BLOCK CINEMA · RUTUBE',summary:'Поиск видео снова работает прямо внутри BLOCK, а выбранные ролики запускаются во встроенном плеере RUTUBE. Рекламные вставки платформы сохраняются.',added:['Возвращён поиск по каталогу RUTUBE с выдачей карточек прямо в BLOCK CINEMA.','Добавлены обложки, названия, авторы, длительность и просмотры, если данные доступны.','Видео запускаются во встроенном официальном плеере RUTUBE без копирования ссылок вручную.'],improved:['Восстановлено подключение к Cloudflare Worker для поиска RUTUBE.','Сохранены мобильная сетка, обработка ошибок и кнопка повтора поиска.'],fixed:['Убран переход на внешний поиск VK Видео.','Возвращён сценарий поиска и просмотра внутри BLOCK.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'19 декабря 2026',title:'BLOCK CINEMA переехал на RUTUBE',tag:'BLOCK CINEMA · RUTUBE',summary:'Вместо небольшого архива теперь используется поиск по видеокаталогу RUTUBE с официальным встроенным плеером.',added:['Подключён поиск видео через публичный API каталога RUTUBE без отдельного ключа.','По умолчанию загружается поиск по российским фильмам; можно искать фильмы, сериалы, мультфильмы и другие видео по-русски.','Карточки показывают обложку, название, автора, длительность и просмотры, если эти данные доступны.','Добавлен официальный iframe-плеер RUTUBE прямо внутри BLOCK CINEMA.'],improved:['RUTUBE лучше подходит для русскоязычного видеокаталога, чем Internet Archive.','Результаты с признаками платного, прямого эфира или взрослого контента отфильтровываются.','Сохранены мобильная адаптация и обработка ошибок поиска.'],fixed:['Internet Archive больше не используется как основной каталог.','Другие приложения BLOCK и BLOCK MUSIC не затронуты.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'19 декабря 2026',title:'Запущен BLOCK ID',tag:'BLOCK ID · ПРОФИЛЬ',summary:'В шапке главного экрана появился личный аватар. По нажатию открывается паспорт аккаунта со статистикой и основными данными профиля.',added:['Вместо надписи ONE ECOSYSTEM теперь отображается аватар пользователя.','Добавлен отдельный экран BLOCK ID с никнеймом, статусом, датой регистрации и уникальным идентификатором аккаунта.','Показываются отправленные и полученные личные сообщения, отметки прочтения, сообщения в группах, активные публикации BLOCK LIVE и баланс BloCoin.','Добавлены обновление статистики и понятный переход ко входу, если пользователь ещё не авторизован.'],improved:['Счётчики запрашиваются напрямую из Supabase и не подменяются локальными значениями.','Отметки прочтения начинают собираться при открытии личной переписки.'],fixed:['Сохранена прежняя навигация и работа существующих приложений BLOCK.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
@@ -4540,6 +4543,113 @@ function openUtilities(){
   const updateText=()=>{const v=textInput.value;$('blockUtilityChars').textContent=v.length;$('blockUtilityCharsNoSpace').textContent=v.replace(/\s/g,'').length;$('blockUtilityWords').textContent=(v.trim().match(/\S+/g)||[]).length;$('blockUtilityLines').textContent=v? v.split(/\r\n|\r|\n/).length:0};
   textInput.addEventListener('input',updateText);updateText();
   window.__blockUtilitiesStop=()=>{clearInterval(timer);timer=null};
+ }
+
+ function openNews(){
+  const markup=[
+   '<style>',
+   '#blockNewsApp{max-width:1080px;margin:0 auto;padding:0 0 30px;color:#eff5ff}#blockNewsApp *{box-sizing:border-box}',
+   '#blockNewsApp .bn-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}#blockNewsApp .bn-brand{display:flex;align-items:center;gap:12px}',
+   '#blockNewsApp .bn-logo{width:48px;height:48px;display:grid;place-items:center;border:1px solid #6d8dbb55;border-radius:16px;background:linear-gradient(145deg,#29466b,#111d31);font-size:23px}',
+   '#blockNewsApp .bn-kicker{color:#86b9ff;font-size:9px;font-weight:900;letter-spacing:1.6px}#blockNewsApp h2{margin:4px 0 0;font-size:clamp(22px,4vw,30px)}',
+   '#blockNewsApp .bn-home{width:42px;height:42px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0b;color:#eff5ff;font-size:21px}',
+   '#blockNewsApp .bn-hero{padding:clamp(18px,4vw,28px);border:1px solid #5475a355;border-radius:24px;background:radial-gradient(circle at 88% 12%,#6aa8ff40,transparent 34%),linear-gradient(135deg,#1d3555,#101a2b 68%);box-shadow:0 18px 48px #0003}',
+   '#blockNewsApp .bn-hero small{color:#a7c7f5;font-size:10px;font-weight:850;letter-spacing:1.5px}#blockNewsApp .bn-hero h3{margin:9px 0 8px;font-size:clamp(25px,5vw,38px);line-height:1.08}',
+   '#blockNewsApp .bn-hero p{max-width:650px;margin:0;color:#b1c2dc;font-size:12px;line-height:1.65}',
+   '#blockNewsApp .bn-toolbar{display:flex;gap:8px;margin-top:18px}#blockNewsApp .bn-search{display:flex;flex:1;min-width:0;align-items:center;gap:8px;padding:0 12px;border:1px solid #7794bb65;border-radius:14px;background:#071326a8}',
+   '#blockNewsApp .bn-search input{width:100%;height:46px;min-width:0;border:0;outline:none;background:transparent;color:#fff;font-size:13px}',
+   '#blockNewsApp .bn-refresh,#blockNewsApp .bn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #a9ccff50;border-radius:13px;background:linear-gradient(120deg,#a8d0ff,#5e9be8);color:#07162a;font-size:12px;font-weight:900}',
+   '#blockNewsApp .bn-refresh{width:46px;padding:0;font-size:18px}',
+   '#blockNewsApp .bn-sources{margin-top:12px;color:#8da5c4;font-size:10px;line-height:1.5}',
+   '#blockNewsApp .bn-cats{display:flex;gap:7px;overflow-x:auto;padding:17px 0 5px;scrollbar-width:none}#blockNewsApp .bn-cats::-webkit-scrollbar{display:none}',
+   '#blockNewsApp .bn-cat{flex:none;padding:9px 13px;border:1px solid #ffffff1c;border-radius:999px;background:#ffffff08;color:#aebed5;font-size:11px;font-weight:800}',
+   '#blockNewsApp .bn-cat.active{border-color:#78a9ed99;background:#315b8d66;color:#f1f7ff}',
+   '#blockNewsApp .bn-section{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:19px 2px 12px}#blockNewsApp .bn-section h3{margin:4px 0 0;font-size:19px}#blockNewsApp .bn-section small{color:#8fa4c0;font-size:10px}',
+   '#blockNewsApp .bn-status{min-height:20px;margin:4px 2px 11px;color:#91a7c5;font-size:11px;line-height:1.5}',
+   '#blockNewsApp .bn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}',
+   '#blockNewsApp .bn-card{display:flex;min-width:0;overflow:hidden;flex-direction:column;border:1px solid #ffffff16;border-radius:18px;background:linear-gradient(145deg,#1b2b42,#101a2a);box-shadow:0 8px 22px #0002}',
+   '#blockNewsApp .bn-cover{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;background:linear-gradient(135deg,#263d5e,#111c2c)}',
+   '#blockNewsApp .bn-card-main{display:flex;flex:1;flex-direction:column;padding:14px}#blockNewsApp .bn-card h4{margin:0 0 8px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}',
+   '#blockNewsApp .bn-excerpt{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;color:#aebed4;font-size:11px;line-height:1.55}',
+   '#blockNewsApp .bn-meta{margin-top:11px;color:#8298b7;font-size:10px;line-height:1.5}#blockNewsApp .bn-read{width:100%;margin-top:12px;min-height:38px;border:1px solid #6c9cdb66;border-radius:12px;background:#315b8d55;color:#e8f2ff;font-size:11px;font-weight:850}',
+   '#blockNewsApp .bn-empty{grid-column:1/-1;padding:25px 18px;border:1px dashed #456183;border-radius:16px;color:#9eb2cf;text-align:center;font-size:12px;line-height:1.7}',
+   '#blockNewsApp .bn-reader{padding:clamp(15px,3vw,25px);border:1px solid #ffffff19;border-radius:22px;background:linear-gradient(145deg,#17283e,#0e1828)}',
+   '#blockNewsApp .bn-back{margin-bottom:17px;padding:9px 12px;border:1px solid #ffffff22;border-radius:11px;background:#ffffff0a;color:#dceaff;font-size:11px;font-weight:800}',
+   '#blockNewsApp .bn-reader-image{width:100%;max-height:390px;aspect-ratio:16/8;object-fit:cover;border-radius:16px;margin-bottom:17px}',
+   '#blockNewsApp .bn-reader h3{margin:8px 0 12px;font-size:clamp(22px,4vw,32px);line-height:1.2}',
+   '#blockNewsApp .bn-reader-meta{color:#8fa8c9;font-size:10px;line-height:1.6}#blockNewsApp .bn-reader-text{margin-top:18px;color:#d3deee;font-size:14px;line-height:1.85;white-space:normal;overflow-wrap:anywhere}',
+   '#blockNewsApp .bn-reader-note{margin-top:20px;padding:12px 14px;border:1px solid #ffffff14;border-radius:13px;background:#ffffff06;color:#8fa5c2;font-size:10px;line-height:1.6}',
+   '#blockNewsApp .bn-footer{margin-top:18px;color:#8094b1;font-size:10px;line-height:1.6}',
+   '@media(max-width:620px){#blockNewsApp .bn-grid{grid-template-columns:1fr;gap:10px}#blockNewsApp .bn-card{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:135px}#blockNewsApp .bn-cover{height:100%;min-height:135px;aspect-ratio:auto}#blockNewsApp .bn-card-main{padding:11px}#blockNewsApp .bn-card h4{font-size:13px}#blockNewsApp .bn-excerpt{-webkit-line-clamp:2;font-size:10px}#blockNewsApp .bn-read{margin-top:8px;min-height:34px}#blockNewsApp .bn-toolbar{gap:6px}#blockNewsApp .bn-refresh{width:43px}}',
+   '</style>',
+   '<div id="blockNewsApp">',
+   '<header class="bn-head"><div class="bn-brand"><div class="bn-logo">📰</div><div><div class="bn-kicker">BLOCK · НОВОСТИ</div><h2>BLOCK NEWS</h2></div></div><button class="bn-home" id="bnHome" type="button" aria-label="На главную BLOCK">⌂</button></header>',
+   '<section class="bn-hero"><small>НОВОСТНАЯ ЛЕНТА · РОССИЯ</small><h3>Главное происходит здесь.</h3><p>Свежие публикации российских СМИ в одной ленте. Открывай материал и читай доступный текст прямо внутри BLOCK.</p><div class="bn-toolbar"><label class="bn-search"><span>⌕</span><input id="bnQuery" type="search" maxlength="120" placeholder="Найти новость…" autocomplete="off"></label><button class="bn-refresh" id="bnRefresh" type="button" title="Обновить новости">↻</button></div><div class="bn-sources" id="bnSources">Подключаем новостные источники…</div></section>',
+   '<nav class="bn-cats" id="bnCats" aria-label="Категории новостей"><button class="bn-cat active" data-bn-cat="Все">Все</button><button class="bn-cat" data-bn-cat="Россия">Россия</button><button class="bn-cat" data-bn-cat="Экономика">Экономика</button><button class="bn-cat" data-bn-cat="Общество">Общество</button><button class="bn-cat" data-bn-cat="Технологии">Технологии</button><button class="bn-cat" data-bn-cat="Мир">Мир</button><button class="bn-cat" data-bn-cat="Спорт">Спорт</button></nav>',
+   '<main id="bnFeed"><div class="bn-section"><div><small>ПОСЛЕДНИЕ ПУБЛИКАЦИИ</small><h3 id="bnSectionTitle">Свежие новости</h3></div><small id="bnCount">—</small></div><div class="bn-status" id="bnStatus" aria-live="polite">Загружаем новости…</div><div class="bn-grid" id="bnGrid"></div></main>',
+   '<section class="bn-reader" id="bnReader" hidden></section><footer class="bn-footer">Материалы и заголовки предоставляются новостными источниками через RSS. Доступный объём текста зависит от публикации и её ленты. Источник указывается в каждой новости.</footer>',
+   '</div>'
+  ].join('');
+  const wrap=detailBase('news',markup),app=wrap.querySelector('#blockNewsApp');if(!app)return;
+  const $=id=>app.querySelector('#'+id),grid=$('bnGrid'),status=$('bnStatus'),count=$('bnCount'),feed=$('bnFeed'),reader=$('bnReader'),query=$('bnQuery'),sources=$('bnSources');
+  const api=(window.BLOCK_SUPABASE_URL||'https://bohnivogyrohzbawyxpe.supabase.co').replace(/\/+$/,'')+'/functions/v1/block-news';
+  const apiKey=window.BLOCK_SUPABASE_ANON_KEY||'sb_publishable_oCI1Z4lbDn6c98DXiEy7WA_xvsHxQdE';
+  let items=[],category='Все',controller=null,requestNo=0;
+  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const dateText=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'Дата не указана':d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+  function visibleItems(){
+   const q=query.value.trim().toLowerCase();
+   return items.map((item,index)=>({item,index})).filter(({item})=>(category==='Все'||item.category===category)&&(!q||(item.title+' '+item.description+' '+item.source).toLowerCase().includes(q)));
+  }
+  function render(){
+   const rows=visibleItems();
+   $('bnSectionTitle').textContent=category==='Все'?'Свежие новости':category;
+   count.textContent=rows.length+' материалов';
+   if(!rows.length){grid.innerHTML='<div class="bn-empty">Ничего не найдено. Попробуй изменить запрос или выбрать другую категорию.</div>';return}
+   grid.innerHTML=rows.map(({item,index})=>'<article class="bn-card">'+(item.image?'<img class="bn-cover" src="'+esc(item.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'<div class="bn-cover"></div>')+'<div class="bn-card-main"><h4>'+esc(item.title)+'</h4><div class="bn-excerpt">'+esc(item.description)+'</div><div class="bn-meta">'+esc(item.source)+' · '+esc(dateText(item.publishedAt))+'</div><button class="bn-read" type="button" data-bn-open="'+index+'">Читать в BLOCK →</button></div></article>').join('');
+  }
+  function openArticle(item){
+   feed.hidden=true;reader.hidden=false;
+   reader.innerHTML='<button class="bn-back" id="bnBack" type="button">← Назад к новостям</button>'+(item.image?'<img class="bn-reader-image" src="'+esc(item.image)+'" alt="" referrerpolicy="no-referrer">':'')+'<div class="bn-kicker">'+esc(item.category||'НОВОСТИ')+'</div><h3>'+esc(item.title)+'</h3><div class="bn-reader-meta">'+esc(item.source)+' · '+esc(dateText(item.publishedAt))+'</div><div class="bn-reader-text">'+esc(item.description||'Текст публикации не передан новостной лентой.').replace(/\n/g,'<br><br>')+'</div><div class="bn-reader-note">Источник материала: '+esc(item.source)+'. Встроенный просмотр показывает текст, который источник передал в RSS-ленте; если издание публикует только краткий анонс, полный текст в ленте может отсутствовать.</div>';
+   $('bnBack').addEventListener('click',()=>{reader.hidden=true;feed.hidden=false;});
+   reader.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  async function load(){
+   const seq=++requestNo;if(controller)controller.abort();controller=new AbortController();
+   status.textContent='Обновляем ленту российских новостей…';$('bnRefresh').disabled=true;
+   try{
+    const response=await fetch(api,{method:'GET',mode:'cors',cache:'no-store',headers:{'Accept':'application/json','apikey':apiKey},signal:controller.signal});
+    const data=await response.json().catch(()=>null);
+    if(seq!==requestNo)return;
+    if(!response.ok||!data?.items)throw new Error(data?.error||'Сервис новостей временно недоступен (HTTP '+response.status+').');
+    items=Array.isArray(data.items)?data.items:[];
+    const sourceNames=Array.isArray(data.sources)?data.sources.join(' · '):'RSS';
+    sources.textContent='Источники: '+sourceNames+' · обновлено '+new Date(data.updatedAt||Date.now()).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    status.textContent='Загружено '+items.length+' публикаций. Нажми «Читать в BLOCK», чтобы открыть материал.';
+    if(data.warnings?.length)status.textContent+=' Некоторые источники временно недоступны.';
+    render();
+   }catch(error){
+    if(error?.name==='AbortError')return;
+    status.textContent=(error?.message||'Не удалось загрузить новости.')+' Проверь подключение и попробуй ещё раз.';
+    grid.innerHTML='<div class="bn-empty">Не получилось получить новости. Нажми кнопку ↻, чтобы повторить загрузку.</div>';
+    sources.textContent='Подключение к новостному сервису';
+   }finally{if(seq===requestNo)$('bnRefresh').disabled=false}
+  }
+  $('bnCats').addEventListener('click',event=>{
+   const button=event.target.closest('[data-bn-cat]');if(!button)return;
+   category=button.dataset.bnCat;
+   $('bnCats').querySelectorAll('.bn-cat').forEach(node=>node.classList.toggle('active',node===button));
+   render();
+  });
+  grid.addEventListener('click',event=>{
+   const button=event.target.closest('[data-bn-open]');if(!button)return;
+   const item=items[Number(button.dataset.bnOpen)];if(item)openArticle(item);
+  });
+  query.addEventListener('input',render);
+  $('bnRefresh').addEventListener('click',load);
+  $('bnHome').addEventListener('click',()=>window.blockReturnToEcosystemHome?.());
+  window.__blockNewsStop=()=>{requestNo++;if(controller)controller.abort();controller=null};
+  void load();
  }
  function openMusic(){
   portal.classList.add('block-music-open');
@@ -5511,6 +5621,7 @@ function openUtilities(){
  function openApp(key){
   if(key==='id'){openBlockId();return}
   if(key==='settings'){if(window.blockNavigate)window.blockNavigate('settings');else window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'settings'}}));portal.style.display='none';home.style.display='none';detail.style.display='none';return}
+  if(window.__blockNewsStop){window.__blockNewsStop();window.__blockNewsStop=null}
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
   if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}
@@ -5518,7 +5629,7 @@ function openUtilities(){
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=document.getElementById('vitaBackToBlock');if(back)back.addEventListener('click',()=>window.blockReturnToEcosystemHome?.(),{once:true});const vita=document.getElementById('blockVitaApp');if(vita){['winter','spring','summer','autumn'].forEach(season=>vita.classList.toggle('block-vita-season-'+season,portal.classList.contains('block-season-'+season)))}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
   if(key==='performance'){openPerformance();return}
   if(key==='updates'){openUpdates();return}
-  if(key==='animations'){openAnimations();return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='music'){openMusic();return}if(key==='cinema'){openCinema();return}if(key==='utilities'){openUtilities();return}
+  if(key==='animations'){openAnimations();return}if(key==='ai'){openAI();return}if(key==='cloud'){openCloud();return}if(key==='arcade'){openArcade();return}if(key==='news'){openNews();return}if(key==='music'){openMusic();return}if(key==='cinema'){openCinema();return}if(key==='utilities'){openUtilities();return}
   portal.style.display='none';shell.style.display='';nav.style.display='';pages.style.display='';homeButton.style.display='block';
   const tab=nav.querySelector('[data-block-tab="'+key+'"]');if(tab)tab.click();
  }
