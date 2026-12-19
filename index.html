@@ -602,7 +602,7 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 }
 #blockGlobalPages[data-section="settings"]{display:block;overflow:auto;align-items:stretch;justify-content:flex-start;padding:clamp(16px,3vw,30px);}
 #blockGlobalPages[data-section="settings"] .block-settings-view{display:block;width:min(1000px,100%);margin:0 auto;}
-#blockGlobalPages[data-section="settings"] #settingsScreen{display:block;overflow:visible;padding:0;}
+#blockGlobalPages[data-section="settings"] #settingsScreen{display:block!important;visibility:visible!important;overflow:visible;padding:0;}
 @media(max-width:650px){#blockGlobalPages[data-section="settings"]{padding:15px 11px calc(95px + env(safe-area-inset-bottom));}}
 </style>
 <style id="block-keyboard-navigation-overlap-fix">
@@ -3439,7 +3439,7 @@ authMode();boot();
   if(tab==='messenger'){
    pages.classList.remove('active');pages.style.display='none';
    shell.style.display='';nav.style.display='';
-   if(homeButton)homeButton.style.display='block';
+   if(homeButton){homeButton.hidden=false;homeButton.style.display='grid';}
    document.body.dataset.blockSection='messenger';
    if(sidebar)sidebar.classList.remove('hidden');
    if(typeof window.blockOpenMessenger==='function')window.blockOpenMessenger();
@@ -3449,7 +3449,7 @@ authMode();boot();
   }
   shell.style.display='none';
   nav.style.display=tab==='settings'?'none':'';
-  if(homeButton)homeButton.style.display=tab==='settings'?'none':'block';
+  if(homeButton){homeButton.hidden=tab==='settings';homeButton.style.display=tab==='settings'?'none':'grid';}
   pages.style.display='';pages.dataset.section=tab;pages.classList.add('active');
   document.body.dataset.blockSection=tab;
   resetPageSections();
@@ -3460,9 +3460,13 @@ authMode();boot();
   }
   if(tab==='settings'&&settings){
    settings.classList.remove('hidden');
+   settings.style.display='block';
+   const host=document.getElementById('blockSettingsView');
+   if(host&&settings.parentElement!==host)host.appendChild(settings);
    document.querySelectorAll('.workspace-panel').forEach(panel=>{if(panel!==settings)panel.classList.add('hidden')});
   }
  }
+ window.blockNavigate=activate;
  let holdTimer=null,dragging=false,suppressClick=false,dragPointerId=null,dragCandidate=null;
  const DRAG_HOLD_MS=230;
  function tabAtX(clientX){
@@ -3707,7 +3711,7 @@ authMode();boot();
 #blockPortalDetail .block-portal-status{display:inline-flex;margin:8px 0 15px;padding:7px 11px;border:1px solid #7895c644;border-radius:999px;color:#a9c8f6;background:#477fe91c;font-size:10px;font-weight:800;letter-spacing:.7px}
 .block-portal-home-btn{display:inline-flex;align-items:center;gap:9px;margin-top:15px;padding:12px 16px;border:1px solid #45648d;border-radius:13px;background:#203653;color:#eaf3ff;font-weight:750;cursor:pointer}
 #blockEcosystemHome button:focus-visible,#blockPortalHomeButton:focus-visible{outline:2px solid #9bc6ff;outline-offset:3px}
-#blockPortalHomeButton{position:fixed;z-index:14999;left:18px;bottom:calc(94px + env(safe-area-inset-bottom));width:44px;height:44px;border:1px solid #ffffff30;border-radius:15px;background:#15243bdc;color:#eaf3ff;font-size:21px;box-shadow:0 8px 28px #0007;backdrop-filter:blur(16px);cursor:pointer;display:none;transition:transform .2s,background .2s}
+#blockPortalHomeButton{position:fixed;z-index:30050;left:18px;bottom:calc(94px + env(safe-area-inset-bottom));width:44px;height:44px;border:1px solid #ffffff30;border-radius:15px;background:#15243bdc;color:#eaf3ff;font-size:21px;box-shadow:0 8px 28px #0007;backdrop-filter:blur(16px);cursor:pointer;display:none;transition:transform .2s,background .2s}
 #blockPortalHomeButton:hover{transform:translateY(-3px);background:#29466d}
 @keyframes blockPortalRise{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){#blockEcosystemHome{padding:15px}.block-portal-head{margin-bottom:14px}.block-portal-brand{font-size:20px}.block-portal-mark{width:42px;height:42px}.block-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.block-portal-card{min-height:126px;padding:12px;border-radius:15px}.block-portal-card p{font-size:10px}.block-portal-hero{border-radius:20px;padding:20px}.block-portal-section-title{margin-top:15px}}
@@ -4011,8 +4015,8 @@ authMode();boot();
   updates:{icon:'📰',title:'BLOCK UPDATES',status:'ИСТОРИЯ ОБНОВЛЕНИЙ · GITHUB'}
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.style.display='none'}
- function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';window.scrollTo({top:0,behavior:'auto'})}
+ function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.hidden=true;homeButton.style.display='none'}
+ function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';document.body.dataset.blockSection='home';window.scrollTo({top:0,behavior:'auto'})}
  window.blockReturnToEcosystemHome=showHome;
  function detailBase(key,body){
   if(key!=='arcade'&&window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}
@@ -5191,7 +5195,7 @@ function openAnimations(){
   const oldArcadeStop=window.__blockSnakeStop;window.__blockSnakeStop=()=>{clearInterval(snowTimer);exitArcadeFullscreen();document.removeEventListener('keydown',arcadeEscape);arcadeStyle.remove();if(oldArcadeStop)oldArcadeStop()};
  }
  function openApp(key){
-  if(key==='settings'){portal.style.display='none';home.style.display='none';detail.style.display='none';window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'settings'}}));return}
+  if(key==='settings'){if(window.blockNavigate)window.blockNavigate('settings');else window.dispatchEvent(new CustomEvent('block-navigate',{detail:{tab:'settings'}}));portal.style.display='none';home.style.display='none';detail.style.display='none';return}
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
   if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}
