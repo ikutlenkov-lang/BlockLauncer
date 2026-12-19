@@ -3948,7 +3948,7 @@ authMode();boot();
    <button class="block-portal-card" type="button" data-block-app="cloud"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">☁️</div><h3>BLOCK CLOUD</h3><p>Загружай файлы, скачивай их и сохраняй заметки в браузере.</p></button>
    <button class="block-portal-card" type="button" data-block-app="arcade"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎮</div><h3>BLOCK ARCADE</h3><p>Играй в мини-игры и улучшай личные рекорды.</p></button>
    <button class="block-portal-card" type="button" data-block-app="music"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎵</div><h3>BLOCK MUSIC</h3><p>Поиск и прослушивание музыки Audius прямо в BLOCK.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="cinema"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎬</div><h3>BLOCK CINEMA</h3><p>Подборки российского кино, мультфильмов и сериалов. Поиск через КиноПоиск.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="cinema"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🎬</div><h3>BLOCK CINEMA</h3><p>Ищи видео через открытый каталог и смотри во встроенном плеере BLOCK.</p></button>
    <button class="block-portal-card" type="button" data-block-app="utilities"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⏳</div><h3>BLOCK UTILITIES</h3><p>Обратный отсчёт до событий, QR-коды и полезные инструменты.</p></button>
    <button class="block-portal-card" type="button" data-block-app="weather"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🌦️</div><h3>BLOCK WEATHER</h3><p>Погода сейчас, прогноз по часам и на ближайшие 7 дней.</p></button>
    <button class="block-portal-card block-animations-tile" type="button" data-block-app="animations"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✨</div><h3>BLOCK ANIMATIONS</h3><p>Интерактивные эффекты, живые карточки и приятные микровзаимодействия.</p></button>
@@ -4055,7 +4055,7 @@ authMode();boot();
   cloud:{icon:'☁️',title:'BLOCK CLOUD',status:'ЛИЧНОЕ ХРАНИЛИЩЕ ЭТОГО БРАУЗЕРА'},
   arcade:{icon:'🎮',title:'BLOCK ARCADE',status:'МИНИ-ИГРЫ И РЕКОРДЫ'},
   music:{icon:'🎵',title:'BLOCK MUSIC',status:'AUDIUS · ПОИСК И ПЛЕЕР'},
-  cinema:{icon:'🎬',title:'BLOCK CINEMA',status:'КИНОПОИСК · РОССИЙСКОЕ КИНО · ПОДБОРКИ'},
+  cinema:{icon:'🎬',title:'BLOCK CINEMA',status:'INTERNET ARCHIVE · ПОИСК И ВСТРОЕННЫЙ ПЛЕЕР'},
   utilities:{icon:'⏳',title:'BLOCK UTILITIES',status:'ПОЛЕЗНЫЕ ИНСТРУМЕНТЫ'},
   weather:{icon:'🌦️',title:'BLOCK WEATHER',status:'ПОГОДА · ПРОГНОЗ НА 7 ДНЕЙ · OPEN-METEO'},
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'},
@@ -4173,7 +4173,7 @@ authMode();boot();
  }
 function openUpdates(){
   const updates=[
-   {date:'19 декабря 2026',title:'Открыт BLOCK CINEMA',tag:'BLOCK CINEMA · КИНОПОИСК',summary:'В BLOCK появился отдельный кинозал с подборками российского кино, советской классики, сериалов и мультфильмов. Поиск по каталогу ведёт на КиноПоиск.',added:['Добавлен отдельный раздел BLOCK CINEMA с подборкой из российских фильмов, советской классики, сериалов и мультсериалов.','Добавлены категории, поиск по встроенной подборке и переход к карточкам тайтлов на КиноПоиске.','Появилось локальное избранное: сохранённые фильмы остаются в этом браузере.'],improved:['Интерфейс адаптирован под телефон и большой экран.','Полный поиск выполняется на сайте КиноПоиска, поэтому BLOCK не зависит от заблокированных зарубежных каталогов.'],fixed:['Новый раздел добавлен отдельно и не меняет работу BLOCK MUSIC, Messenger и других приложений.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
+   {date:'19 декабря 2026',title:'BLOCK CINEMA получил встроенный видеоплеер',tag:'BLOCK CINEMA · INTERNET ARCHIVE',summary:'Теперь можно искать видео в открытом каталоге Internet Archive и запускать воспроизведение прямо внутри BLOCK.',added:['Подключён открытый Advanced Search API Internet Archive — отдельный API-ключ не нужен.','Добавлен поиск по каталогу видеоматериалов с указанной лицензией Creative Commons или общественного достояния.','Карточки результатов показывают обложку, название, год, автора и сведения о лицензии из метаданных.','Добавлен встроенный видеоплеер Internet Archive с возможностью развернуть видео на весь экран.'],improved:['Поиск и просмотр выполняются внутри BLOCK без обязательного перехода на внешний сайт.','Интерфейс адаптирован для телефонов и компьютеров; запросы отменяются при новом поиске или выходе из приложения.'],fixed:['Убран прежний сценарий, в котором BLOCK CINEMA был только подборкой ссылок на КиноПоиск.','Другие приложения BLOCK и BLOCK MUSIC не затронуты.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'19 декабря 2026',title:'Запущен BLOCK ID',tag:'BLOCK ID · ПРОФИЛЬ',summary:'В шапке главного экрана появился личный аватар. По нажатию открывается паспорт аккаунта со статистикой и основными данными профиля.',added:['Вместо надписи ONE ECOSYSTEM теперь отображается аватар пользователя.','Добавлен отдельный экран BLOCK ID с никнеймом, статусом, датой регистрации и уникальным идентификатором аккаунта.','Показываются отправленные и полученные личные сообщения, отметки прочтения, сообщения в группах, активные публикации BLOCK LIVE и баланс BloCoin.','Добавлены обновление статистики и понятный переход ко входу, если пользователь ещё не авторизован.'],improved:['Счётчики запрашиваются напрямую из Supabase и не подменяются локальными значениями.','Отметки прочтения начинают собираться при открытии личной переписки.'],fixed:['Сохранена прежняя навигация и работа существующих приложений BLOCK.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Ежедневные испытания BLOCK ARCADE',tag:'BLOCK ARCADE · XP',summary:'В аркаде появились ежедневные задания и общий рейтинг игроков.',added:['Четыре задания связаны с Кликером, Проверкой реакции, Змейкой и уборкой двора.','За выполнение всех заданий дня можно получить 40 Arcade XP.','Добавлен общий рейтинг игроков BLOCK с таблицей лидеров.'],improved:['Прогресс ежедневных заданий сохраняется на устройстве и обновляется по новому дню.','Задания доступны без регистрации; для общего рейтинга нужен аккаунт BLOCK.'],fixed:['Существующие мини-игры и онлайн-крестики-нолики сохранены.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
    {date:'18 декабря 2026',title:'Новогодний экран загрузки BLOCK',tag:'НОВОГОДНЕЕ ОФОРМЛЕНИЕ',summary:'Стартовый экран получил тёмное оформление BLOCK, фирменный логотип и крупную надпись «С Новым годом!» — без сторонней картинки и лишних элементов.',added:['Добавлена отдельная текстовая надпись «С Новым годом!».','Сохранён фирменный логотип BLOCK и лёгкая анимация падающего снега.'],improved:['Вместо чужого изображения используется тёмный фирменный фон с мягким голубым свечением.','Логотип и поздравление выровнены по центру и хорошо читаются на экране телефона.'],fixed:['Полностью удалён внешний фон-картинка с фейерверками и заснеженным лесом.','Убрано прежнее уменьшение и смещение логотипа.'],commit:'https://github.com/ikutlenkov-lang/BlockLauncer/commits/main/index.html',build:'https://github.com/ikutlenkov-lang/BlockLauncer/actions'},
@@ -4405,131 +4405,141 @@ function openAnimations(){
   window.__blockWeatherStop=()=>{clearInterval(refreshTimer);refreshTimer=null;requestVersion++};
  }
  function openCinema(){
-  const markup=[
-   '<style id="blockCinemaStyles">',
-   '#blockCinemaApp{max-width:1080px;margin:0 auto;padding:0 0 28px;color:#eff5ff}#blockCinemaApp *{box-sizing:border-box}',
-   '#blockCinemaApp .bc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}',
-   '#blockCinemaApp .bc-brand{display:flex;align-items:center;gap:12px}.bc-logo{display:grid;place-items:center;width:48px;height:48px;border:1px solid #6d8dbb55;border-radius:16px;background:linear-gradient(145deg,#29466b,#111d31);font-size:23px}',
-   '#blockCinemaApp .bc-kicker{color:#86b9ff;font-size:9px;font-weight:900;letter-spacing:1.6px}#blockCinemaApp h2{margin:4px 0 0;font-size:clamp(22px,4vw,30px)}',
-   '#blockCinemaApp .bc-home{width:42px;height:42px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0b;color:#eff5ff;font-size:21px}',
-   '#blockCinemaApp .bc-hero{position:relative;overflow:hidden;padding:clamp(18px,4vw,30px);border:1px solid #5475a355;border-radius:24px;background:radial-gradient(circle at 88% 12%,#6aa8ff45,transparent 34%),radial-gradient(circle at 5% 100%,#6d52bd30,transparent 36%),linear-gradient(135deg,#1d3555,#101a2b 68%);box-shadow:0 18px 48px #0003}',
-   '#blockCinemaApp .bc-hero small{color:#a7c7f5;font-size:10px;font-weight:850;letter-spacing:1.6px}#blockCinemaApp .bc-hero h3{max-width:600px;margin:10px 0 8px;font-size:clamp(25px,5vw,39px);line-height:1.08;letter-spacing:-1.2px}',
-   '#blockCinemaApp .bc-hero p{max-width:560px;margin:0;color:#b1c2dc;font-size:12px;line-height:1.65}',
-   '#blockCinemaApp .bc-search{display:flex;gap:8px;max-width:650px;margin-top:20px}#blockCinemaApp .bc-search input{flex:1;min-width:0;height:46px;padding:0 14px;border:1px solid #7794bb65;border-radius:14px;outline:none;background:#071326a8;color:#fff;font-size:13px}',
-   '#blockCinemaApp .bc-search button,#blockCinemaApp .bc-kp-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid #a9ccff50;border-radius:13px;background:linear-gradient(120deg,#a8d0ff,#5e9be8);color:#07162a;font-size:12px;font-weight:900;text-decoration:none;cursor:pointer}',
-   '#blockCinemaApp .bc-kp-link{min-height:35px;padding:0 12px;border:1px solid #ffffff1e;background:#ffffff12;color:#e5efff}',
-   '#blockCinemaApp .bc-note{margin-top:11px;color:#8da5c4;font-size:10px;line-height:1.5}#blockCinemaApp .bc-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:22px 2px 12px}',
-   '#blockCinemaApp .bc-section-head h3{margin:4px 0 0;font-size:18px}#blockCinemaApp .bc-section-head small{color:#8fa4c0;font-size:10px}',
-   '#blockCinemaApp .bc-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:none}#blockCinemaApp .bc-filter{flex:none;padding:9px 13px;border:1px solid #ffffff16;border-radius:999px;background:#ffffff08;color:#b8c8df;font-size:11px;font-weight:750;cursor:pointer}',
-   '#blockCinemaApp .bc-filter.active{border-color:#8bbaff70;background:#6ea8f52b;color:#eaf4ff}#blockCinemaApp .bc-status{min-height:20px;margin:4px 2px 11px;color:#91a7c5;font-size:11px;line-height:1.5}',
-   '#blockCinemaApp .bc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}',
-   '#blockCinemaApp .bc-card{position:relative;display:flex;min-width:0;min-height:205px;flex-direction:column;justify-content:space-between;overflow:hidden;padding:14px;border:1px solid #ffffff16;border-radius:17px;background:linear-gradient(145deg,#1b2b42,#101a2a);box-shadow:0 8px 22px #0002}',
-   '#blockCinemaApp .bc-card:before{content:"";position:absolute;top:-50px;right:-55px;width:130px;height:130px;border-radius:50%;background:var(--bc-glow,#6c9fe7);opacity:.16;filter:blur(4px)}',
-   '#blockCinemaApp .bc-card-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px}#blockCinemaApp .bc-type{padding:5px 8px;border:1px solid #ffffff15;border-radius:8px;background:#ffffff0a;color:#a8c4e9;font-size:9px;font-weight:850}',
-   '#blockCinemaApp .bc-fav{width:31px;height:31px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff0b;color:#d9e8ff;font-size:17px;cursor:pointer}#blockCinemaApp .bc-fav.active{color:#ff9ab1;background:#ff73951c}',
-   '#blockCinemaApp .bc-card-main{position:relative;margin:18px 0 15px}#blockCinemaApp .bc-card h4{margin:0 0 8px;font-size:15px;line-height:1.28;overflow-wrap:anywhere}',
-   '#blockCinemaApp .bc-meta{color:#93a9c7;font-size:10px;line-height:1.5}#blockCinemaApp .bc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}#blockCinemaApp .bc-tag{padding:4px 7px;border-radius:7px;background:#ffffff0a;color:#aabedb;font-size:9px}',
-   '#blockCinemaApp .bc-card-actions{position:relative;display:flex;gap:7px}#blockCinemaApp .bc-open{display:flex;align-items:center;justify-content:center;min-height:35px;flex:1;padding:7px 9px;border:1px solid #7e9fc94d;border-radius:10px;background:#34557c44;color:#e8f2ff;font-size:10px;font-weight:850;cursor:pointer}',
-   '#blockCinemaApp .bc-empty{grid-column:1/-1;padding:24px 18px;border:1px dashed #456183;border-radius:16px;color:#9eb2cf;text-align:center;font-size:12px;line-height:1.7}',
-   '#blockCinemaApp .bc-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:13px 15px;border:1px solid #ffffff13;border-radius:15px;background:#ffffff06}#blockCinemaApp .bc-bottom p{margin:0;color:#8da2bf;font-size:10px;line-height:1.6}#blockCinemaApp .bc-bottom strong{color:#c6d9f4}',
-   '@media(max-width:760px){#blockCinemaApp .bc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#blockCinemaApp .bc-card{min-height:200px;padding:11px}#blockCinemaApp .bc-card h4{font-size:13px}}',
-   '@media(max-width:520px){#blockCinemaApp .bc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#blockCinemaApp .bc-card{min-height:195px}#blockCinemaApp .bc-hero{border-radius:19px}#blockCinemaApp .bc-search{gap:7px}#blockCinemaApp .bc-search button{padding:0 13px}}',
-   '</style>',
-   '<div id="blockCinemaApp"><header class="bc-head"><div class="bc-brand"><div class="bc-logo">🎬</div><div><div class="bc-kicker">BLOCK · КИНО И СЕРИАЛЫ</div><h2>BLOCK CINEMA</h2></div></div><button class="bc-home" id="bcHome" type="button" aria-label="На главную BLOCK">⌂</button></header>',
-   '<section class="bc-hero"><small>ТВОЙ ВЕЧЕР · ТВОЁ КИНО</small><h3>Что будем смотреть сегодня?</h3><p>Подборки российского кино, советской классики, мультфильмов и сериалов. Выбирай фильм здесь или ищи его напрямую на КиноПоиске.</p><form class="bc-search" id="bcSearchForm"><input id="bcSearchInput" type="search" maxlength="100" placeholder="Название фильма, мультфильма или сериала" autocomplete="off"><button type="submit">Найти</button></form><div class="bc-note">Поиск по подборкам работает внутри BLOCK. Полный каталог открывается на сайте КиноПоиска.</div></section>',
-   '<div class="bc-section-head"><div><small>КАТАЛОГ BLOCK</small><h3 id="bcSectionTitle">Подборка для тебя</h3></div><small id="bcCount">—</small></div>',
-   '<nav class="bc-filters" aria-label="Категории фильмов"><button class="bc-filter active" type="button" data-bc-mode="all">Всё</button><button class="bc-filter" type="button" data-bc-mode="russia">Российское</button><button class="bc-filter" type="button" data-bc-mode="ussr">Советское</button><button class="bc-filter" type="button" data-bc-mode="series">Сериалы</button><button class="bc-filter" type="button" data-bc-mode="animation">Мультфильмы</button><button class="bc-filter" type="button" data-bc-mode="favorites">Избранное</button></nav>',
-   '<div class="bc-status" id="bcStatus" aria-live="polite"></div><div class="bc-grid" id="bcGrid"></div>',
-   '<footer class="bc-bottom"><p><strong>BLOCK CINEMA × КиноПоиск</strong><br>Каталог-подборка и быстрый переход к карточкам фильмов. Доступность просмотра зависит от сервиса и региона.</p><a class="bc-kp-link" href="https://www.kinopoisk.ru/" target="_blank" rel="noopener noreferrer">Открыть КиноПоиск ↗</a></footer></div>'
-  ].join('');
+  const markup=`
+   <style id="blockCinemaStyles">
+    #blockCinemaApp{max-width:1080px;margin:0 auto;padding:0 0 28px;color:#eff5ff}#blockCinemaApp *{box-sizing:border-box}
+    #blockCinemaApp .bc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    #blockCinemaApp .bc-brand{display:flex;align-items:center;gap:12px}.bc-logo{display:grid;place-items:center;width:48px;height:48px;border:1px solid #6d8dbb55;border-radius:16px;background:linear-gradient(145deg,#29466b,#111d31);font-size:23px}
+    #blockCinemaApp .bc-kicker{color:#86b9ff;font-size:9px;font-weight:900;letter-spacing:1.6px}#blockCinemaApp h2{margin:4px 0 0;font-size:clamp(22px,4vw,30px)}
+    #blockCinemaApp .bc-home{width:42px;height:42px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0b;color:#eff5ff;font-size:21px}
+    #blockCinemaApp .bc-hero{position:relative;overflow:hidden;padding:clamp(18px,4vw,30px);border:1px solid #5475a355;border-radius:24px;background:radial-gradient(circle at 88% 12%,#6aa8ff45,transparent 34%),radial-gradient(circle at 5% 100%,#6d52bd30,transparent 36%),linear-gradient(135deg,#1d3555,#101a2b 68%);box-shadow:0 18px 48px #0003}
+    #blockCinemaApp .bc-hero small{color:#a7c7f5;font-size:10px;font-weight:850;letter-spacing:1.6px}#blockCinemaApp .bc-hero h3{max-width:600px;margin:10px 0 8px;font-size:clamp(25px,5vw,39px);line-height:1.08;letter-spacing:-1.2px}
+    #blockCinemaApp .bc-hero p{max-width:620px;margin:0;color:#b1c2dc;font-size:12px;line-height:1.65}
+    #blockCinemaApp .bc-search{display:flex;gap:8px;max-width:700px;margin-top:20px}#blockCinemaApp .bc-search input{flex:1;min-width:0;height:46px;padding:0 14px;border:1px solid #7794bb65;border-radius:14px;outline:none;background:#071326a8;color:#fff;font-size:13px}
+    #blockCinemaApp .bc-search button,#blockCinemaApp .bc-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid #a9ccff50;border-radius:13px;background:linear-gradient(120deg,#a8d0ff,#5e9be8);color:#07162a;font-size:12px;font-weight:900;text-decoration:none;cursor:pointer}
+    #blockCinemaApp .bc-note{margin-top:11px;color:#8da5c4;font-size:10px;line-height:1.5}
+    #blockCinemaApp .bc-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:22px 2px 12px}
+    #blockCinemaApp .bc-section-head h3{margin:4px 0 0;font-size:18px}#blockCinemaApp .bc-section-head small{color:#8fa4c0;font-size:10px}
+    #blockCinemaApp .bc-status{min-height:20px;margin:4px 2px 11px;color:#91a7c5;font-size:11px;line-height:1.5}
+    #blockCinemaApp .bc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    #blockCinemaApp .bc-card{display:flex;min-width:0;overflow:hidden;flex-direction:column;border:1px solid #ffffff16;border-radius:17px;background:linear-gradient(145deg,#1b2b42,#101a2a);box-shadow:0 8px 22px #0002}
+    #blockCinemaApp .bc-cover{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:linear-gradient(135deg,#263d5e,#111c2c)}
+    #blockCinemaApp .bc-card-main{display:flex;flex:1;flex-direction:column;padding:12px}
+    #blockCinemaApp .bc-card h4{margin:0 0 7px;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+    #blockCinemaApp .bc-meta{color:#93a9c7;font-size:10px;line-height:1.5}
+    #blockCinemaApp .bc-license{margin-top:8px;color:#8fd7b9;font-size:9px;line-height:1.4}
+    #blockCinemaApp .bc-card .bc-action{width:100%;margin-top:12px;min-height:37px;padding:0 10px;font-size:10px}
+    #blockCinemaApp .bc-empty{grid-column:1/-1;padding:24px 18px;border:1px dashed #456183;border-radius:16px;color:#9eb2cf;text-align:center;font-size:12px;line-height:1.7}
+    #blockCinemaApp .bc-player{display:none;margin:20px 0 14px;padding:13px;border:1px solid #7396c855;border-radius:20px;background:linear-gradient(145deg,#182a43,#0d1727);box-shadow:0 18px 44px #0004}
+    #blockCinemaApp .bc-player.active{display:block}
+    #blockCinemaApp .bc-player-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+    #blockCinemaApp .bc-player h3{margin:0;font-size:16px;line-height:1.35}
+    #blockCinemaApp .bc-close{flex:none;padding:8px 11px;border:1px solid #ffffff22;border-radius:10px;background:#ffffff0b;color:#dceaff;font-size:10px}
+    #blockCinemaApp .bc-frame-wrap{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;border-radius:13px;background:#03070d}
+    #blockCinemaApp .bc-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    #blockCinemaApp .bc-player-note{margin:10px 2px 0;color:#8fa6c5;font-size:10px;line-height:1.5}
+    #blockCinemaApp .bc-bottom{margin-top:18px;padding:13px 15px;border:1px solid #ffffff13;border-radius:15px;background:#ffffff06;color:#8da2bf;font-size:10px;line-height:1.6}
+    #blockCinemaApp .bc-bottom strong{color:#c6d9f4}
+    @media(max-width:760px){#blockCinemaApp .bc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#blockCinemaApp .bc-card-main{padding:10px}}
+    @media(max-width:520px){#blockCinemaApp .bc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#blockCinemaApp .bc-hero{border-radius:19px}#blockCinemaApp .bc-search{gap:7px}#blockCinemaApp .bc-search button{padding:0 13px}#blockCinemaApp .bc-player{padding:9px}}
+   </style>
+   <div id="blockCinemaApp">
+    <header class="bc-head"><div class="bc-brand"><div class="bc-logo">🎬</div><div><div class="bc-kicker">BLOCK · ВИДЕО И КИНО</div><h2>BLOCK CINEMA</h2></div></div><button class="bc-home" id="bcHome" type="button" aria-label="На главную BLOCK">⌂</button></header>
+    <section class="bc-hero"><small>ПОИСК И ПРОСМОТР ВНУТРИ BLOCK</small><h3>Найди видео. Запусти плеер.</h3><p>Ищи фильмы, документальное кино и другие видеоматериалы в Internet Archive. Поддерживаются материалы, у которых в каталоге указана лицензия Creative Commons или общественное достояние.</p><form class="bc-search" id="bcSearchForm"><input id="bcSearchInput" type="search" maxlength="120" placeholder="Например: silent comedy, space, animation…" autocomplete="off"><button type="submit">Найти видео</button></form><div class="bc-note">Поиск работает через открытый API Internet Archive. Воспроизведение запускается здесь, во встроенном плеере. Наличие лицензии в карточке каталога — заявление загрузившего материал; перед повторным использованием проверяй условия лицензии.</div></section>
+    <section class="bc-player" id="bcPlayer" aria-label="Видеоплеер"><div class="bc-player-head"><h3 id="bcPlayerTitle">Выбери видео</h3><button class="bc-close" id="bcClosePlayer" type="button">Закрыть плеер ✕</button></div><div class="bc-frame-wrap" id="bcFrameWrap"></div><p class="bc-player-note">Плеер загружается с Internet Archive. Некоторые материалы могут быть недоступны для встраивания, удалены или ограничены правообладателем.</p></section>
+    <div class="bc-section-head"><div><small>INTERNET ARCHIVE · ОТКРЫТЫЙ КАТАЛОГ</small><h3 id="bcSectionTitle">Популярные видео с открытой лицензией</h3></div><small id="bcCount">—</small></div>
+    <div class="bc-status" id="bcStatus" aria-live="polite">Загружаем каталог…</div><div class="bc-grid" id="bcGrid"></div>
+    <footer class="bc-bottom"><strong>BLOCK CINEMA × Internet Archive</strong><br>Это не каталог всех современных фильмов: здесь показываются только найденные материалы с указанной открытой лицензией. Коммерческие фильмы доступны только через официальные сервисы, которые имеют права на их показ.</footer>
+   </div>`;
   const wrap=detailBase('cinema',markup),app=wrap.querySelector('#blockCinemaApp');
   if(!app)return;
-  const grid=app.querySelector('#bcGrid'),status=app.querySelector('#bcStatus'),title=app.querySelector('#bcSectionTitle'),count=app.querySelector('#bcCount'),input=app.querySelector('#bcSearchInput');
-  const favoriteKey='block_cinema_favorites_v1';
-  const films=[
-   {id:'operation-y',name:'Операция «Ы» и другие приключения Шурика',year:1965,kind:'Фильм',country:'СССР',genre:'Комедия',mode:'ussr'},
-   {id:'caucasian-captive',name:'Кавказская пленница, или Новые приключения Шурика',year:1966,kind:'Фильм',country:'СССР',genre:'Комедия',mode:'ussr'},
-   {id:'diamond-arm',name:'Бриллиантовая рука',year:1968,kind:'Фильм',country:'СССР',genre:'Комедия',mode:'ussr'},
-   {id:'ivan-vasilievich',name:'Иван Васильевич меняет профессию',year:1973,kind:'Фильм',country:'СССР',genre:'Комедия · фантастика',mode:'ussr'},
-   {id:'office-romance',name:'Служебный роман',year:1977,kind:'Фильм',country:'СССР',genre:'Комедия · мелодрама',mode:'ussr'},
-   {id:'moscow',name:'Москва слезам не верит',year:1979,kind:'Фильм',country:'СССР',genre:'Мелодрама',mode:'ussr'},
-   {id:'love-pigeons',name:'Любовь и голуби',year:1984,kind:'Фильм',country:'СССР',genre:'Комедия · мелодрама',mode:'ussr'},
-   {id:'kin-dza-dza',name:'Кин-дза-дза!',year:1986,kind:'Фильм',country:'СССР',genre:'Фантастика · комедия',mode:'ussr'},
-   {id:'brother',name:'Брат',year:1997,kind:'Фильм',country:'Россия',genre:'Драма',mode:'russia'},
-   {id:'brother-2',name:'Брат 2',year:2000,kind:'Фильм',country:'Россия',genre:'Драма · криминал',mode:'russia'},
-   {id:'night-watch',name:'Ночной дозор',year:2004,kind:'Фильм',country:'Россия',genre:'Фэнтези · фантастика',mode:'russia'},
-   {id:'yolki',name:'Ёлки',year:2010,kind:'Фильм',country:'Россия',genre:'Комедия · семейный',mode:'russia'},
-   {id:'legend17',name:'Легенда №17',year:2013,kind:'Фильм',country:'Россия',genre:'Спорт · драма',mode:'russia'},
-   {id:'hes-dragon',name:'Он — дракон',year:2015,kind:'Фильм',country:'Россия',genre:'Фэнтези · мелодрама',mode:'russia'},
-   {id:'last-hero',name:'Последний богатырь',year:2017,kind:'Фильм',country:'Россия',genre:'Фэнтези · приключения',mode:'russia'},
-   {id:'moving-up',name:'Движение вверх',year:2017,kind:'Фильм',country:'Россия',genre:'Спорт · драма',mode:'russia'},
-   {id:'ice',name:'Лёд',year:2018,kind:'Фильм',country:'Россия',genre:'Мелодрама · спорт',mode:'russia'},
-   {id:'serf',name:'Холоп',year:2019,kind:'Фильм',country:'Россия',genre:'Комедия',mode:'russia'},
-   {id:'silver-skates',name:'Серебряные коньки',year:2020,kind:'Фильм',country:'Россия',genre:'Приключения · мелодрама',mode:'russia'},
-   {id:'major-thunder',name:'Майор Гром: Чумной Доктор',year:2021,kind:'Фильм',country:'Россия',genre:'Приключения · фантастика',mode:'russia'},
-   {id:'cheburashka',name:'Чебурашка',year:2022,kind:'Фильм',country:'Россия',genre:'Семейный · комедия',mode:'russia'},
-   {id:'po-schechuyemu',name:'По щучьему велению',year:2023,kind:'Фильм',country:'Россия',genre:'Сказка · приключения',mode:'russia'},
-   {id:'challenge',name:'Вызов',year:2023,kind:'Фильм',country:'Россия',genre:'Драма · приключения',mode:'russia'},
-   {id:'100-years',name:'Сто лет тому вперёд',year:2024,kind:'Фильм',country:'Россия',genre:'Фантастика · приключения',mode:'russia'},
-   {id:'kitchen',name:'Кухня',year:2012,kind:'Сериал',country:'Россия',genre:'Комедия',mode:'series'},
-   {id:'voroniny',name:'Воронины',year:2009,kind:'Сериал',country:'Россия',genre:'Комедия · семейный',mode:'series'},
-   {id:'daddys-daughters',name:'Папины дочки',year:2007,kind:'Сериал',country:'Россия',genre:'Комедия · семейный',mode:'series'},
-   {id:'manyunya',name:'Манюня',year:2021,kind:'Сериал',country:'Россия',genre:'Комедия · семейный',mode:'series'},
-   {id:'smeshariki',name:'Смешарики',year:2003,kind:'Мультсериал',country:'Россия',genre:'Мультфильм · семейный',mode:'animation'},
-   {id:'fixiki',name:'Фиксики',year:2010,kind:'Мультсериал',country:'Россия',genre:'Мультфильм · познавательный',mode:'animation'},
-   {id:'three-cats',name:'Три кота',year:2015,kind:'Мультсериал',country:'Россия',genre:'Мультфильм · семейный',mode:'animation'},
-   {id:'prostokvashino',name:'Простоквашино',year:2018,kind:'Мультсериал',country:'Россия',genre:'Мультфильм · семейный',mode:'animation'}
-  ];
-  const modeNames={all:'Подборка для тебя',russia:'Российское кино',ussr:'Советская классика',series:'Российские сериалы',animation:'Мультфильмы',favorites:'Избранное'};
-  const palette=['#6c9fe7','#9178d9','#4f9d96','#bb8c52','#5f83be','#ad6b8d'];
-  let mode='all',term='',favorites=[];
-  try{const saved=JSON.parse(localStorage.getItem(favoriteKey)||'[]');if(Array.isArray(saved))favorites=saved.filter(value=>typeof value==='string')}catch(error){console.warn('[BLOCK CINEMA favorites]',error)}
+  const $=id=>app.querySelector('#'+id);
+  const grid=$('bcGrid'),status=$('bcStatus'),title=$('bcSectionTitle'),count=$('bcCount'),input=$('bcSearchInput');
+  const player=$('bcPlayer'),frameWrap=$('bcFrameWrap'),playerTitle=$('bcPlayerTitle');
+  let activeController=null,searchSequence=0;
   const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const searchUrl=value=>'https://www.kinopoisk.ru/index.php?kp_query='+encodeURIComponent(value);
-  function openKp(value){
-   window.open(searchUrl(value),'_blank','noopener,noreferrer');
+  const licenseLabel=value=>{
+   const url=String(value||'').toLowerCase();
+   if(url.includes('creativecommons.org/publicdomain')||url.includes('creativecommons.org/zero'))return 'Общественное достояние / CC0 (по метаданным)';
+   if(url.includes('creativecommons.org'))return 'Creative Commons (по метаданным)';
+   if(url.includes('publicdomain'))return 'Общественное достояние (по метаданным)';
+   return 'Лицензия указана в каталоге';
+  };
+  function closePlayer(){
+   player.classList.remove('active');frameWrap.replaceChildren();playerTitle.textContent='Выбери видео';
   }
-  function saveFavorites(){try{localStorage.setItem(favoriteKey,JSON.stringify(favorites))}catch(error){status.textContent='Не удалось сохранить избранное в этом браузере.'}}
-  function render(){
-   const normalized=term.trim().toLocaleLowerCase('ru-RU');
-   const items=films.filter(item=>{
-    const matchesMode=mode==='all'||(mode==='favorites'?favorites.includes(item.id):item.mode===mode);
-    const haystack=(item.name+' '+item.year+' '+item.country+' '+item.genre+' '+item.kind).toLocaleLowerCase('ru-RU');
-    return matchesMode&&(!normalized||haystack.includes(normalized));
-   });
-   title.textContent=term?'Результаты в подборке':modeNames[mode];
-   count.textContent=items.length+' '+(items.length===1?'позиция':items.length>1&&items.length<5?'позиции':'позиций');
-   status.textContent=term?'Найдено в подборке BLOCK: '+items.length+'. Для поиска по всему каталогу КиноПоиска используй кнопку «Найти».':'Подборка BLOCK · '+films.length+' фильмов, сериалов и мультсериалов.';
-   if(!items.length)grid.innerHTML='<div class="bc-empty">В подборке ничего не найдено.<br>Попробуй другое название или полный поиск КиноПоиска.<br><br><button class="bc-kp-link" type="button" data-bc-search-kp>Искать на КиноПоиске ↗</button></div>';
-   else grid.innerHTML=items.map((item,index)=>{
-    const fav=favorites.includes(item.id);
-    return '<article class="bc-card" style="--bc-glow:'+palette[index%palette.length]+'"><div class="bc-card-top"><span class="bc-type">'+esc(item.kind)+'</span><button class="bc-fav '+(fav?'active':'')+'" type="button" data-bc-fav="'+esc(item.id)+'" aria-label="'+(fav?'Убрать из избранного':'Добавить в избранное')+'">'+(fav?'♥':'♡')+'</button></div><div class="bc-card-main"><h4>'+esc(item.name)+'</h4><div class="bc-meta">'+item.year+' · '+esc(item.country)+'</div><div class="bc-tags"><span class="bc-tag">'+esc(item.genre)+'</span></div></div><div class="bc-card-actions"><button class="bc-open" type="button" data-bc-open="'+esc(item.id)+'">Карточка на КиноПоиске ↗</button></div></article>';
+  function playItem(item){
+   if(!item?.identifier)return;
+   const id=String(item.identifier).replace(/[^a-zA-Z0-9._-]/g,'');
+   if(!id)return;
+   playerTitle.textContent=item.title||item.identifier;
+   frameWrap.innerHTML='<iframe title="'+esc(item.title||'Видео Internet Archive')+'" src="https://archive.org/embed/'+encodeURIComponent(id)+'" allow="fullscreen; picture-in-picture" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+   player.classList.add('active');
+   player.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function renderItems(items){
+   if(!items.length){grid.innerHTML='<div class="bc-empty">Ничего не найдено. Попробуй другое название или запрос на английском — часть описаний Internet Archive заполнена на английском.</div>';count.textContent='0 результатов';return;}
+   count.textContent=items.length+' видео';
+   grid.innerHTML=items.map(item=>{
+    const id=String(item.identifier||'');
+    const name=item.title||id||'Без названия';
+    const year=item.year?String(item.year):'Год не указан';
+    const creator=item.creator?String(item.creator):'Автор не указан';
+    const license=licenseLabel(item.licenseurl);
+    return '<article class="bc-card"><img class="bc-cover" src="https://archive.org/services/img/'+encodeURIComponent(id)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="bc-card-main"><h4>'+esc(name)+'</h4><div class="bc-meta">'+esc(year)+' · '+esc(creator)+'</div><div class="bc-license">✓ '+esc(license)+'</div><button class="bc-action" type="button" data-bc-play="'+esc(id)+'">▶ Смотреть в BLOCK</button></div></article>';
    }).join('');
-   app.querySelectorAll('.bc-filter').forEach(button=>button.classList.toggle('active',button.dataset.bcMode===mode));
   }
-  app.querySelector('#bcSearchForm').addEventListener('submit',event=>{
-   event.preventDefault();term=input.value.trim();render();
-   if(term)openKp(term);else status.textContent='Введи название фильма или сериала.';
-  });
-  app.querySelector('#bcHome').addEventListener('click',()=>window.blockReturnToEcosystemHome?.());
-  app.querySelector('.bc-filters').addEventListener('click',event=>{
-   const button=event.target.closest('[data-bc-mode]');if(!button)return;
-   mode=button.dataset.bcMode;term='';input.value='';render();
-  });
-  grid.addEventListener('click',event=>{
-   const favorite=event.target.closest('[data-bc-fav]');
-   if(favorite){
-    const id=favorite.dataset.bcFav;
-    favorites=favorites.includes(id)?favorites.filter(value=>value!==id):[...favorites,id];
-    saveFavorites();render();return;
+  async function searchArchive(query,initial=false){
+   const seq=++searchSequence;
+   if(activeController)activeController.abort();
+   activeController=new AbortController();
+   status.textContent=initial?'Загружаем открытый каталог Internet Archive…':'Ищем видео в Internet Archive…';
+   title.textContent=query?'Результаты поиска':'Популярные видео с открытой лицензией';
+   grid.innerHTML='<div class="bc-empty">Подключаем каталог…</div>';
+   const safeTerm=String(query||'').trim().replace(/[+!(){}\[\]^"~*?:\\/]/g,' ').replace(/\s+/g,' ').slice(0,100);
+   const rights='(licenseurl:http*creativecommons.org* OR licenseurl:http*publicdomain*)';
+   const q=(safeTerm?'('+safeTerm+') AND ':'')+'mediatype:movies AND '+rights;
+   const params=new URLSearchParams({q,fl:'identifier,title,year,description,licenseurl,creator',rows:'32',page:'1',output:'json','sort[]':'downloads desc'});
+   try{
+    const response=await fetch('https://archive.org/advancedsearch.php?'+params.toString(),{signal:activeController.signal,headers:{Accept:'application/json'}});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    if(seq!==searchSequence)return;
+    const docs=Array.isArray(data?.response?.docs)?data.response.docs:[];
+    const allowed=docs.filter(item=>item?.identifier&&item?.licenseurl);
+    renderItems(allowed);
+    status.textContent=allowed.length?'Найдено '+(data.response.numFound||allowed.length)+' материалов. В карточке нажми «Смотреть в BLOCK».':'По этому запросу нет видео с найденной открытой лицензией. Попробуй другой запрос.';
+   }catch(error){
+    if(error?.name==='AbortError')return;
+    if(seq!==searchSequence)return;
+    grid.innerHTML='<div class="bc-empty">Не удалось подключить каталог. Проверь интернет-соединение и попробуй ещё раз.<br><br><button class="bc-action" type="button" id="bcRetry">Повторить поиск</button></div>';
+    status.textContent='Ошибка подключения к API Internet Archive: '+String(error?.message||error);
    }
-   const open=event.target.closest('[data-bc-open]');
-   if(open){const item=films.find(value=>value.id===open.dataset.bcOpen);if(item)openKp(item.name+' '+item.year);return;}
-   if(event.target.closest('[data-bc-search-kp]')){openKp(term||'российские фильмы');return;}
+  }
+  $('bcSearchForm').addEventListener('submit',event=>{
+   event.preventDefault();
+   const query=input.value.trim();
+   if(!query){status.textContent='Введи название или тему видео.';input.focus();return;}
+   closePlayer();searchArchive(query,false);
   });
-  window.__blockCinemaStop=()=>{};
-  render();
-}
+  $('bcClosePlayer').addEventListener('click',closePlayer);
+  $('bcHome').addEventListener('click',()=>window.blockReturnToEcosystemHome?.());
+  grid.addEventListener('click',event=>{
+   const play=event.target.closest('[data-bc-play]');
+   if(play){
+    const id=play.dataset.bcPlay;
+    const item=lastItems.find(value=>String(value.identifier)===id);
+    if(item)playItem(item);
+    return;
+   }
+   if(event.target.closest('#bcRetry'))searchArchive(input.value.trim(),!input.value.trim());
+  });
+  let lastItems=[];
+  const originalRender=renderItems;
+  renderItems=items=>{lastItems=items;originalRender(items)};
+  window.__blockCinemaStop=()=>{searchSequence++;if(activeController)activeController.abort();closePlayer()};
+  searchArchive('',true);
+ }
 
 function openUtilities(){
   const w=detailBase('utilities',`
