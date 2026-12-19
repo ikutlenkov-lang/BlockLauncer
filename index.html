@@ -4499,7 +4499,7 @@ function openAnimations(){
    const safeTerm=String(query||'').trim().replace(/[+!(){}\[\]^"~*?:\\/]/g,' ').replace(/\s+/g,' ').slice(0,100);
    const rights='(licenseurl:http*creativecommons.org* OR licenseurl:http*publicdomain*)';
    const q=(safeTerm?'('+safeTerm+') AND ':'')+'mediatype:movies AND '+rights;
-   const params=new URLSearchParams({q,fl:'identifier,title,year,description,licenseurl,creator',rows:'32',page:'1',output:'json','sort[]':'downloads desc'});
+   const params=new URLSearchParams({q,rows:'32',page:'1',output:'json'});['identifier','title','year','description','licenseurl','creator'].forEach(field=>params.append('fl[]',field));params.append('sort[]','downloads desc');
    try{
     const response=await fetch('https://archive.org/advancedsearch.php?'+params.toString(),{signal:activeController.signal,headers:{Accept:'application/json'}});
     if(!response.ok)throw new Error('HTTP '+response.status);
