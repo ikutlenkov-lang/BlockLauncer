@@ -4487,8 +4487,7 @@ function openAnimations(){
   const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const searchUrl=value=>'https://www.kinopoisk.ru/index.php?kp_query='+encodeURIComponent(value);
   function openKp(value){
-   const opened=window.open(searchUrl(value),'_blank','noopener,noreferrer');
-   if(!opened)status.textContent='Браузер заблокировал новую вкладку. Нажми ссылку «Открыть КиноПоиск» внизу раздела.';
+   window.open(searchUrl(value),'_blank','noopener,noreferrer');
   }
   function saveFavorites(){try{localStorage.setItem(favoriteKey,JSON.stringify(favorites))}catch(error){status.textContent='Не удалось сохранить избранное в этом браузере.'}}
   function render(){
