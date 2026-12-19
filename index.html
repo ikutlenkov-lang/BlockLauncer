@@ -4635,7 +4635,7 @@ function openUtilities(){
 
   const $=id=>app.querySelector('#'+id),favKey='block_music_audius_favorites_v1';
   let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favKey)||'[]');if(!Array.isArray(favorites))favorites=[]}catch{}
-  let currentTab='search',currentTrack=null,queue=[],queueIndex=-1,requestId=0,streamRequestId=0,isSeeking=false,progressTimer=null;
+  let currentTab='search',currentTrack=null,queue=[],queueIndex=-1,requestId=0,streamRequestId=0,isSeeking=false,progressTimer=null,lastSearchTracks=[];
   const durationOf=value=>{const n=Math.max(0,Number(value)||0);return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};
   const saveFavorites=()=>{try{localStorage.setItem(favKey,JSON.stringify(favorites))}catch{}};
   const isFavorite=track=>favorites.some(item=>String(item.id)===String(track?.id));
@@ -4755,7 +4755,7 @@ function openUtilities(){
    $('bmSectionTitle').textContent='Популярные треки';
    setStatus('Загружаем страницу исполнителя…');
    const back=document.createElement('button');back.type='button';back.className='bm-artist-back';back.textContent='← К результатам поиска';
-   back.addEventListener('click',()=>{artistPanel.classList.remove('hidden');$('bmHeading').textContent='Результаты поиска';$('bmSectionTitle').textContent='Найденные композиции';setStatus('Каталог Audius')});
+   back.addEventListener('click',()=>{artistPanel.classList.remove('hidden');$('bmHeading').textContent='Результаты поиска';$('bmSectionTitle').textContent='Найденные композиции';showTracks(lastSearchTracks,'По этому запросу ничего не найдено.');setStatus('Каталог Audius')});
    const hero=document.createElement('section');hero.className='bm-artist-hero';
    const image=document.createElement('img');image.alt='Фото '+(artist.name||'исполнителя');image.src=artist.artwork||'';
    const copy=document.createElement('div');copy.className='bm-artist-hero-copy';
@@ -4795,7 +4795,7 @@ function openUtilities(){
     if(id!==requestId)return;
     const artists=artistResult.status==='fulfilled'&&Array.isArray(artistResult.value.artists)?artistResult.value.artists:[];
     const tracks=trackResult.status==='fulfilled'&&Array.isArray(trackResult.value.tracks)?trackResult.value.tracks:[];
-    queue=tracks;queueIndex=-1;
+    lastSearchTracks=tracks;queue=tracks;queueIndex=-1;
     if(artists.length){const exact=artists.find(a=>(a.name||'').toLocaleLowerCase()===value.toLocaleLowerCase());showArtistCard(exact||artists[0]);}
     showTracks(tracks,'По этому запросу ничего не найдено. Попробуй другое название или исполнителя.');
     const errors=[artistResult,trackResult].filter(x=>x.status==='rejected');
