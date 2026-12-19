@@ -1552,7 +1552,7 @@ async function refreshBlockGoogleLoginAvailability(username){
   await ensureSupabaseClient();
   const {data,error}=await db.rpc('block_google_login_available',{p_username:value});
   if(error)throw error;
-  if(revision!==blockGoogleLookupRevision||value!==String($('username')?.value||'').trim().toLowerCase())return false;
+  if(revision!==blockGoogleLookupRevision||registerMode||value!==String($('username')?.value||'').trim().toLowerCase())return false;
   const available=data===true;
   wrap.classList.toggle('hidden',!available);
   if(button){button.disabled=false;button.innerHTML='<span class="block-google-g" aria-hidden="true">G</span>Войти с Google'}
