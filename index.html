@@ -1186,7 +1186,7 @@ button{min-width:0;max-width:100%}
 
 
 
-<section class="workspace-panel hidden" id="settingsScreen"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 class="panel-heading">Настройки BLOCK</h1><p class="panel-subtitle">Оформление, уведомления и поведение всех разделов BLOCK. Параметры сохраняются на этом устройстве.</p></div><button type="button" class="secondary" id="blockSettingsBack">← На главный экран</button></div><div class="settings-list">
+<section class="workspace-panel hidden" id="settingsScreen"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 class="panel-heading">Настройки BLOCK</h1><p class="panel-subtitle">Оформление, уведомления и поведение всех разделов BLOCK. Параметры сохраняются на этом устройстве.</p></div><button type="button" class="secondary" id="blockSettingsBack" aria-label="На главную" title="На главную" style="width:38px;height:38px;min-width:38px;padding:0;display:grid;place-items:center;border-radius:12px;font-size:21px;line-height:1">⌂</button></div><div class="settings-list">
 <div class="setting-card"><h3>🖼️ Фон главного экрана</h3><p>Загрузи свою картинку — она появится за плитками сервисов BLOCK. Изображение сохранится в этом браузере и будет видно после следующего открытия сайта на этом устройстве.</p><div class="setting-row"><div><label for="blockHomeBackgroundFile">Своя фотография или картинка</label><small>JPG, PNG или WebP. Файл обрабатывается на устройстве, скачивать его отдельно не нужно.</small></div><input id="blockHomeBackgroundFile" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="tool-actions"><button type="button" class="primary-mini" id="blockHomeBackgroundRemove">Убрать свой фон</button></div><div class="tool-result" id="blockHomeBackgroundStatus">Сейчас используется стандартный фон BLOCK.</div></div>
 <div class="setting-card"><h3>🎨 Внешний вид</h3><div class="setting-row"><div><label for="themeSetting">Тема оформления</label><small>Выбери общий стиль интерфейса</small></div><select id="themeSetting"><option value="default">BLOCK Blue</option><option value="midnight">Midnight</option><option value="light">Светлая</option></select></div><div class="setting-row"><div><label for="fontSetting">Размер текста</label><small>Увеличивает текст интерфейса</small></div><select id="fontSetting"><option value="13">Обычный</option><option value="14">Крупнее</option><option value="15">Большой</option></select></div><div class="setting-row"><div><label for="compactSetting">Компактный чат</label><small>Уменьшает отступы между сообщениями</small></div><input id="compactSetting" type="checkbox"></div><div class="setting-row"><div><label for="motionSetting">Анимации интерфейса</label><small>Можно отключить плавные переходы</small></div><input id="motionSetting" type="checkbox" checked></div></div>
 <div class="setting-card" id="blockChatThemeSettings"><h3>🎨 Оформление переписки</h3><div class="setting-row"><div><label for="blockChatTheme">Тема этого чата</label><small>Меняет фон и оформление сообщений только в выбранной переписке.</small></div><select id="blockChatTheme"><option value="default">BLOCK · стандартная</option><option value="midnight">Midnight · тёмная</option><option value="ocean">Ocean · синяя</option><option value="forest">Forest · зелёная</option><option value="sunset">Sunset · фиолетовая</option><option value="rose">Rose · розовая</option></select></div><div class="tool-result" id="blockChatThemeStatus">Тема применяется к текущему чату.</div></div>
@@ -5222,24 +5222,37 @@ function openAnimations(){
  try{applyHomeBackground(localStorage.getItem(bgStorageKey))}catch(error){console.warn('[BLOCK background restore]',error)}
  if(bgFile)bgFile.addEventListener('change',()=>{
   const file=bgFile.files&&bgFile.files[0];if(!file)return;
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){if(bgStatus)bgStatus.textContent='Выбери JPG, PNG или WebP.';bgFile.value='';return}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){if(bgStatus)bgStatus.textContent='Поддерживаются только JPG, PNG и WebP.';bgFile.value='';return}
   if(file.size>12*1024*1024){if(bgStatus)bgStatus.textContent='Файл слишком большой. Максимальный размер — 12 МБ.';bgFile.value='';return}
-  const reader=new FileReader();
-  reader.onload=()=>{
+  if(bgStatus)bgStatus.textContent='Обрабатываем изображение…';
+  let objectUrl='';
+  try{
+   objectUrl=URL.createObjectURL(file);
    const img=new Image();
    img.onload=()=>{
-    const scale=Math.min(1,1920/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    const compressed=canvas.toDataURL('image/jpeg',.78);
-    try{localStorage.setItem(bgStorageKey,compressed);applyHomeBackground(compressed)}
-    catch(error){if(bgStatus)bgStatus.textContent='Не удалось сохранить картинку. Попробуй изображение поменьше.';console.warn('[BLOCK background save]',error)}
+    try{
+     const scale=Math.min(1,1920/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+     canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+     const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Не удалось подготовить изображение.');
+     ctx.drawImage(img,0,0,canvas.width,canvas.height);
+     const compressed=canvas.toDataURL('image/jpeg',.72);
+     localStorage.setItem(bgStorageKey,compressed);
+     applyHomeBackground(compressed);
+    }catch(error){
+     if(bgStatus)bgStatus.textContent='Не удалось сохранить фон. Попробуй другое или более лёгкое изображение.';
+     console.warn('[BLOCK background processing]',error);
+    }finally{if(objectUrl)URL.revokeObjectURL(objectUrl)}
    };
-   img.onerror=()=>{if(bgStatus)bgStatus.textContent='Не удалось прочитать изображение.'};
-   img.src=String(reader.result||'');
-  };
-  reader.onerror=()=>{if(bgStatus)bgStatus.textContent='Не удалось загрузить файл.'};
-  reader.readAsDataURL(file);
+   img.onerror=()=>{
+    if(bgStatus)bgStatus.textContent='Не удалось открыть этот файл. Попробуй JPG, PNG или WebP.';
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+   };
+   img.src=objectUrl;
+  }catch(error){
+   if(bgStatus)bgStatus.textContent='Браузер не смог открыть файл. Попробуй выбрать его ещё раз.';
+   if(objectUrl)URL.revokeObjectURL(objectUrl);
+   console.warn('[BLOCK background file]',error);
+  }
  });
  if(bgRemove)bgRemove.addEventListener('click',()=>{try{localStorage.removeItem(bgStorageKey)}catch{}applyHomeBackground('');if(bgFile)bgFile.value=''});
  const settingsBack=document.getElementById('blockSettingsBack');
@@ -5721,7 +5734,7 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 <style id="block-nav-three-tab-fix">
 /* Three equal destinations: no unused fourth grid cell. */
 #blockGlobalNav{
- grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
  width:min(480px,calc(100vw - 24px))!important;
  gap:8px!important;
  padding:8px!important;
@@ -5745,7 +5758,7 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 .block-direct-call-status.has-error{color:#ffaaaF!important}
 .block-direct-controls button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.25)}
 @media(max-width:600px){
- #blockGlobalNav{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:calc(100vw - 24px)!important;gap:6px!important;padding:6px!important}
+ #blockGlobalNav{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:calc(100vw - 24px)!important;gap:6px!important;padding:6px!important}
  #blockGlobalNav .block-global-tab{min-height:56px!important;padding:6px 4px!important;font-size:10px!important}
  #blockGlobalNav .block-tab-icon{font-size:19px!important}
 }
@@ -6157,7 +6170,7 @@ body.block-calls-in-call .block-direct-back{position:relative!important;z-index:
 .bubble.block-message-enter.mine{transform-origin:right bottom}
 
 /* Global navigation: one glass pill glides under the selected tab. */
-#blockGlobalNav{grid-template-columns:repeat(3,minmax(0,1fr))}
+#blockGlobalNav{grid-template-columns:repeat(2,minmax(0,1fr))}
 #blockGlobalNav .block-nav-indicator{
   position:absolute;z-index:0;left:0;top:0;box-sizing:border-box;
   border:1px solid rgba(157,194,255,.34);border-radius:16px;
