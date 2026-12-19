@@ -1852,6 +1852,11 @@ window.BLOCK_ID_BRIDGE={
  renderAvatar:renderBlockIdAvatar,
  async getGoogleIdentityStatus(){
   await ensureSupabaseClient();
+  const {data:userData,error:userError}=await db.auth.getUser();
+  if(userError)throw userError;
+  if(!userData?.user?.id||!me?.id||String(userData.user.id)!==String(me.id)){
+   throw new Error('Сессия не совпадает с открытым BLOCK ID. Обнови экран и войди в нужный аккаунт.');
+  }
   const {data,error}=await db.auth.getUserIdentities();
   if(error)throw error;
   return Array.isArray(data?.identities)&&data.identities.some(identity=>String(identity.provider||'').toLowerCase()==='google');
@@ -5754,7 +5759,7 @@ function openUtilities(){
     const googleStatus=el('blockIdGoogleStatus'),googleButton=el('blockIdGoogleConnect');
     try{
      const googleLinked=await bridge().getGoogleIdentityStatus();
-     googleStatus.textContent=googleLinked?'✓ Google уже подключён к этому BLOCK ID.':'Google пока не подключён. Можно привязать его к этому аккаунту.';
+     googleStatus.textContent=googleLinked?'✓ Google привязан к аккаунту @'+(user.username||'')+'.':'Google пока не подключён к аккаунту @'+(user.username||'')+'. Можно привязать его здесь.';
      googleButton.disabled=googleLinked;
      googleButton.textContent=googleLinked?'✓ Google подключён':'Привязать Google';
     }catch(googleError){
