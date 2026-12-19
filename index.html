@@ -4543,8 +4543,8 @@ function openUtilities(){
  }
  function openMusic(){
   portal.classList.add('block-music-open');
-  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC · AUDIUS</div><h2 id="bmHeading">Найди свою музыку</h2></div><button type="button" class="bm-brand" id="bmHomeButton" aria-label="На главную BLOCK" title="На главную BLOCK">⌂</button></header><main class="bm-content" id="bmContent"><section class="bm-search" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="100" placeholder="Название песни или исполнитель" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Найти музыку</button></section><div class="bm-section-head"><div><span class="bm-eyebrow">КАТАЛОГ AUDIUS</span><h3 id="bmSectionTitle">Поиск по музыке</h3></div><span class="bm-live-dot"></span></div><div class="bm-status" id="bmStatus" aria-live="polite">Введи название песни или исполнителя. Результаты появятся прямо здесь.</div><div class="bm-list" id="bmList"></div></main><main class="bm-content hidden" id="bmPlaylistScreen"><div id="bmPlaylistRoot"></div></main><div class="bm-mini hidden" id="bmMini"><button type="button" class="bm-mini-open" id="bmMiniOpen"><img id="bmMiniCover" alt=""><span><strong id="bmMiniTitle">Выбери трек</strong><small id="bmMiniArtist">AUDIUS</small></span></button><button type="button" class="bm-mini-control" id="bmMiniPlay" aria-label="Воспроизвести">▶</button><div class="bm-mini-progress"><i id="bmMiniProgress"></i></div></div><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-bm-tab="playlists"><span>▤</span><small>Плейлисты</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Избранное</small></button></nav><section class="bm-player hidden" id="bmPlayer" aria-label="Музыкальный плеер"><div class="bm-player-head"><button type="button" id="bmPlayerClose" aria-label="Свернуть плеер">⌄</button><div><small>СЕЙЧАС ИГРАЕТ</small><strong>BLOCK MUSIC · AUDIUS</strong></div><button type="button" id="bmPlayerLikeTop" aria-label="Добавить в избранное">♡</button></div><div class="bm-player-art-wrap"><img id="bmPlayerCover" alt="Обложка трека"></div><div class="bm-player-meta"><div><strong id="bmPlayerTitle">Выбери композицию</strong><span id="bmPlayerArtist">Audius</span></div><button type="button" id="bmPlayerLike" aria-label="Мне нравится">♡</button><button type="button" id="bmAddToPlaylist" aria-label="Добавить в плейлист">＋</button></div><div class="bm-seek-wrap"><input id="bmSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка композиции"><div class="bm-times"><span id="bmElapsed">0:00</span><span id="bmRemaining">−0:00</span></div></div><div class="bm-controls"><button type="button" id="bmPrev" aria-label="Предыдущий трек">⏮</button><button type="button" class="bm-main-play" id="bmPlay" aria-label="Воспроизвести">▶</button><button type="button" id="bmNext" aria-label="Следующий трек">⏭</button></div><div class="bm-player-bottom"><span>♫</span><span id="bmPlayerHint">Аудиопоток предоставляет Audius</span><span>♪</span></div><audio id="bmAudio" preload="none"></audio></section></div>');
-  const app=w.querySelector('#blockMusicApp'),list=app.querySelector('#bmList'),status=app.querySelector('#bmStatus'),query=app.querySelector('#bmQuery'),player=app.querySelector('#bmPlayer'),audio=app.querySelector('#bmAudio');
+  const w=detailBase('music','<div class="block-music" id="blockMusicApp"><header class="bm-top"><div><div class="bm-kicker">BLOCK MUSIC · AUDIUS</div><h2 id="bmHeading">Найди свою музыку</h2></div><button type="button" class="bm-brand" id="bmHomeButton" aria-label="На главную BLOCK" title="На главную BLOCK">⌂</button></header><main class="bm-content" id="bmContent"><section class="bm-search" id="bmSearch"><div class="bm-searchbox"><span>⌕</span><input id="bmQuery" type="search" maxlength="100" placeholder="Название песни или исполнитель" autocomplete="off"><button type="button" id="bmSearchClear" aria-label="Очистить">×</button></div><button type="button" class="bm-search-submit" id="bmSearchButton">Найти музыку</button></section><div class="bm-section-head"><div><span class="bm-eyebrow">КАТАЛОГ AUDIUS</span><h3 id="bmSectionTitle">Поиск по музыке</h3></div><span class="bm-live-dot"></span></div><div class="bm-status" id="bmStatus" aria-live="polite">Введи название песни или исполнителя. Результаты появятся прямо здесь.</div><div class="bm-artist-panel hidden" id="bmArtistPanel"></div><div class="bm-list" id="bmList"></div></main><main class="bm-content hidden" id="bmPlaylistScreen"><div id="bmPlaylistRoot"></div></main><div class="bm-mini hidden" id="bmMini"><button type="button" class="bm-mini-open" id="bmMiniOpen"><img id="bmMiniCover" alt=""><span><strong id="bmMiniTitle">Выбери трек</strong><small id="bmMiniArtist">AUDIUS</small></span></button><button type="button" class="bm-mini-control" id="bmMiniPlay" aria-label="Воспроизвести">▶</button><div class="bm-mini-progress"><i id="bmMiniProgress"></i></div></div><nav class="bm-bottom" aria-label="Навигация BLOCK MUSIC"><button type="button" class="active" data-bm-tab="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-bm-tab="playlists"><span>▤</span><small>Плейлисты</small></button><button type="button" data-bm-tab="liked"><span>♡</span><small>Избранное</small></button></nav><section class="bm-player hidden" id="bmPlayer" aria-label="Музыкальный плеер"><div class="bm-player-head"><button type="button" id="bmPlayerClose" aria-label="Свернуть плеер">⌄</button><div><small>СЕЙЧАС ИГРАЕТ</small><strong>BLOCK MUSIC · AUDIUS</strong></div><button type="button" id="bmPlayerLikeTop" aria-label="Добавить в избранное">♡</button></div><div class="bm-player-art-wrap"><img id="bmPlayerCover" alt="Обложка трека"></div><div class="bm-player-meta"><div><strong id="bmPlayerTitle">Выбери композицию</strong><span id="bmPlayerArtist">Audius</span></div><button type="button" id="bmPlayerLike" aria-label="Мне нравится">♡</button><button type="button" id="bmAddToPlaylist" aria-label="Добавить в плейлист">＋</button></div><div class="bm-seek-wrap"><input id="bmSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка композиции"><div class="bm-times"><span id="bmElapsed">0:00</span><span id="bmRemaining">−0:00</span></div></div><div class="bm-controls"><button type="button" id="bmPrev" aria-label="Предыдущий трек">⏮</button><button type="button" class="bm-main-play" id="bmPlay" aria-label="Воспроизвести">▶</button><button type="button" id="bmNext" aria-label="Следующий трек">⏭</button></div><div class="bm-player-bottom"><span>♫</span><span id="bmPlayerHint">Аудиопоток предоставляет Audius</span><span>♪</span></div><audio id="bmAudio" preload="none"></audio></section></div>');
+  const app=w.querySelector('#blockMusicApp'),list=app.querySelector('#bmList'),artistPanel=app.querySelector('#bmArtistPanel'),status=app.querySelector('#bmStatus'),query=app.querySelector('#bmQuery'),player=app.querySelector('#bmPlayer'),audio=app.querySelector('#bmAudio');
   const playlistScreen=app.querySelector('#bmPlaylistScreen'),playlistRoot=app.querySelector('#bmPlaylistRoot'),mainContent=app.querySelector('#bmContent');
   const playlistOwner=(typeof me!=='undefined'&&me&&me.id)?String(me.id):'guest';
   const playlistKey='block_music_playlists_v1_'+playlistOwner;
@@ -4714,21 +4714,92 @@ function openUtilities(){
    if(!items.length){const empty=document.createElement('div');empty.className='bm-empty';empty.textContent=emptyMessage;list.append(empty);return}
    items.forEach(track=>list.append(trackRow(track)));
   }
+  function ensureArtistStyles(){
+   if(app.querySelector('#bmArtistCss'))return;
+   const style=document.createElement('style');style.id='bmArtistCss';
+   style.textContent=`
+    #blockMusicApp .bm-artist-panel{margin:8px 0 16px}
+    #blockMusicApp .bm-artist-card{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:1px solid #ffffff18;border-radius:18px;background:linear-gradient(115deg,#263f61,#111c2c);color:#fff;text-align:left}
+    #blockMusicApp .bm-artist-card img{width:76px;height:76px;flex:none;border-radius:50%;object-fit:cover;background:#304765}
+    #blockMusicApp .bm-artist-card-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:5px}
+    #blockMusicApp .bm-artist-card-copy strong{font-size:18px}
+    #blockMusicApp .bm-artist-card-copy small{color:#b2c2d8;font-size:11px}
+    #blockMusicApp .bm-artist-arrow{font-size:22px;color:#a9ceff}
+    #blockMusicApp .bm-artist-hero{position:relative;display:flex;align-items:end;gap:16px;min-height:190px;margin:0 -4px 18px;padding:22px 18px;border-radius:20px;overflow:hidden;background:linear-gradient(0deg,#09111feF,#09111f55),linear-gradient(135deg,#34577e,#111b2b)}
+    #blockMusicApp .bm-artist-hero img{width:112px;height:112px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #ffffff55;box-shadow:0 10px 30px #0007}
+    #blockMusicApp .bm-artist-hero-copy{min-width:0}
+    #blockMusicApp .bm-artist-hero-copy small{color:#c0d4f1;font-size:10px;letter-spacing:1.5px;font-weight:800}
+    #blockMusicApp .bm-artist-hero-copy h2{margin:6px 0;font-size:clamp(23px,5vw,34px);overflow-wrap:anywhere}
+    #blockMusicApp .bm-artist-hero-copy p{margin:0;color:#c0cde0;font-size:11px}
+    #blockMusicApp .bm-artist-back{margin:0 0 12px;padding:9px 12px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff0b;color:#eaf2ff;font-size:12px}
+    #blockMusicApp .bm-artist-playall{margin:0 0 12px;padding:10px 15px;border:0;border-radius:12px;background:#a9ceff;color:#10213a;font-size:12px;font-weight:800}
+    @media(max-width:520px){#blockMusicApp .bm-artist-hero{min-height:160px;gap:12px;padding:16px 12px}#blockMusicApp .bm-artist-hero img{width:88px;height:88px}}
+   `;
+   app.append(style);
+  }
+  function showArtistCard(artist){
+   ensureArtistStyles();artistPanel.replaceChildren();artistPanel.classList.remove('hidden');
+   const card=document.createElement('button');card.type='button';card.className='bm-artist-card';
+   const image=document.createElement('img');image.alt='';image.loading='lazy';image.src=artist.artwork||'';
+   const copy=document.createElement('span');copy.className='bm-artist-card-copy';
+   const title=document.createElement('strong');title.textContent=artist.name||artist.handle||'Исполнитель';
+   const sub=document.createElement('small');sub.textContent='ИСПОЛНИТЕЛЬ · AUDIUS';
+   copy.append(title,sub);const arrow=document.createElement('span');arrow.className='bm-artist-arrow';arrow.textContent='›';
+   card.append(image,copy,arrow);card.addEventListener('click',()=>openArtist(artist));artistPanel.append(card);
+  }
+  async function openArtist(artist){
+   const id=String(artist?.id||'');if(!id)return;
+   const request=++requestId;
+   artistPanel.classList.add('hidden');list.replaceChildren();
+   $('bmHeading').textContent=artist.name||'Исполнитель';
+   $('bmSectionTitle').textContent='Популярные треки';
+   setStatus('Загружаем страницу исполнителя…');
+   const back=document.createElement('button');back.type='button';back.className='bm-artist-back';back.textContent='← К результатам поиска';
+   back.addEventListener('click',()=>{artistPanel.classList.remove('hidden');$('bmHeading').textContent='Результаты поиска';$('bmSectionTitle').textContent='Найденные композиции';setStatus('Каталог Audius')});
+   const hero=document.createElement('section');hero.className='bm-artist-hero';
+   const image=document.createElement('img');image.alt='Фото '+(artist.name||'исполнителя');image.src=artist.artwork||'';
+   const copy=document.createElement('div');copy.className='bm-artist-hero-copy';
+   const eyebrow=document.createElement('small');eyebrow.textContent='ИСПОЛНИТЕЛЬ';
+   const title=document.createElement('h2');title.textContent=artist.name||artist.handle||'Исполнитель';
+   const desc=document.createElement('p');desc.textContent='Музыка и композиции в каталоге Audius';
+   copy.append(eyebrow,title,desc);hero.append(image,copy);
+   const playAll=document.createElement('button');playAll.type='button';playAll.className='bm-artist-playall';playAll.textContent='▶ Слушать все треки';
+   const tracksHost=document.createElement('div');tracksHost.className='bm-artist-tracks';
+   list.append(back,hero,playAll,tracksHost);
+   try{
+    const data=await audiusRequest({action:'artist_tracks',artistId:id,limit:100});
+    if(request!==requestId)return;
+    const tracks=Array.isArray(data.tracks)?data.tracks:[];
+    queue=tracks;queueIndex=-1;
+    tracks.forEach(track=>tracksHost.append(trackRow(track)));
+    playAll.disabled=!tracks.length;
+    playAll.addEventListener('click',()=>{if(tracks.length){queue=tracks.slice();queueIndex=0;playTrack(queue[0],true)}});
+    setStatus(tracks.length?'Найдено треков: '+tracks.length+' · Audius':'У этого исполнителя пока нет доступных треков в Audius.');
+    if(!tracks.length){const empty=document.createElement('div');empty.className='bm-empty';empty.textContent='В каталоге Audius пока нет доступных композиций этого исполнителя.';tracksHost.append(empty)}
+   }catch(error){if(request!==requestId)return;setStatus('Не удалось загрузить треки: '+(error.message||error))}
+  }
   async function searchTracks(){
    const value=query.value.trim();
    if(value.length<2){setStatus('Введи хотя бы две буквы для поиска.');query.focus();return}
    const id=++requestId;
    $('bmHeading').textContent='Результаты поиска';
    $('bmSectionTitle').textContent='Найденные композиции';
-   setStatus('Ищем «'+value+'» в каталоге Audius…');
+   artistPanel.classList.add('hidden');artistPanel.replaceChildren();
+   setStatus('Ищем исполнителей и треки «'+value+'» в Audius…');
    showTracks([],'Ищем музыку…');
    try{
-    const data=await audiusRequest({action:'search',query:value,limit:100});
+    const [artistResult,trackResult]=await Promise.allSettled([
+     audiusRequest({action:'artists',query:value,limit:8}),
+     audiusRequest({action:'search',query:value,limit:100})
+    ]);
     if(id!==requestId)return;
-    queue=Array.isArray(data.tracks)?data.tracks:[];
-    queueIndex=-1;
-    showTracks(queue,'По этому запросу ничего не найдено. Попробуй другое название или исполнителя.');
-    setStatus('Найдено композиций: '+queue.length+' · Audius');
+    const artists=artistResult.status==='fulfilled'&&Array.isArray(artistResult.value.artists)?artistResult.value.artists:[];
+    const tracks=trackResult.status==='fulfilled'&&Array.isArray(trackResult.value.tracks)?trackResult.value.tracks:[];
+    queue=tracks;queueIndex=-1;
+    if(artists.length){const exact=artists.find(a=>(a.name||'').toLocaleLowerCase()===value.toLocaleLowerCase());showArtistCard(exact||artists[0]);}
+    showTracks(tracks,'По этому запросу ничего не найдено. Попробуй другое название или исполнителя.');
+    const errors=[artistResult,trackResult].filter(x=>x.status==='rejected');
+    setStatus((artists.length?'Найден исполнитель · ':'')+'Найдено композиций: '+tracks.length+' · Audius'+(errors.length?' · часть результатов недоступна':''));
    }catch(error){
     if(id!==requestId)return;
     showTracks([],'Не удалось выполнить поиск в Audius. Попробуй ещё раз.');
