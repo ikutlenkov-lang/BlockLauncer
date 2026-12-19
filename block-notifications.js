@@ -50,6 +50,15 @@
   const labels = {direct_message:'Сообщения',group_message:'Группы',game_invite:'Игры',incoming_call:'Звонки',blovita:'BloVita',system:'BLOCK'};
   let client = null, userId = null, channel = null, rows = [], filter = 'all', loading = false;
   let overlay, list, badge, button, count = 0;
+  let realtimeRefreshTimer = 0;
+
+  function scheduleRealtimeRefresh(){
+    if (realtimeRefreshTimer) clearTimeout(realtimeRefreshTimer);
+    realtimeRefreshTimer = setTimeout(() => {
+      realtimeRefreshTimer = 0;
+      void refresh();
+    }, 180);
+  }
 
   function mountUi(){
     if (document.getElementById('blockNotificationsButton')) return;
@@ -182,6 +191,8 @@
     }
   }
   function stopUser(){
+    if (realtimeRefreshTimer) clearTimeout(realtimeRefreshTimer);
+    realtimeRefreshTimer=0;
     if (channel && client) client.removeChannel(channel);
     channel=null; userId=null; rows=[]; count=0;
     if (button) button.hidden=true;
@@ -193,7 +204,7 @@
     if (String(id)===String(userId) && channel) { if (button) button.hidden=false; return; }
     stopUser(); userId=String(id); button.hidden=false;
     channel=client.channel('block-notifications-'+userId)
-      .on('postgres_changes',{event:'*',schema:'public',table:'block_notifications',filter:'user_id=eq.'+userId},()=>{ void refresh(); })
+      .on('postgres_changes',{event:'*',schema:'public',table:'block_notifications',filter:'user_id=eq.'+userId},scheduleRealtimeRefresh)
       .subscribe(status=>{ if(status==='CHANNEL_ERROR'||status==='TIMED_OUT') console.warn('[BLOCK notifications realtime]',status); });
     await refresh();
   }
