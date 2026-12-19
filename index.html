@@ -3439,6 +3439,7 @@ authMode();boot();
   if(tab==='messenger'){
    pages.classList.remove('active');pages.style.display='none';
    shell.style.display='';nav.style.display='';
+   if(homeButton)homeButton.style.display='block';
    document.body.dataset.blockSection='messenger';
    if(sidebar)sidebar.classList.remove('hidden');
    if(typeof window.blockOpenMessenger==='function')window.blockOpenMessenger();
@@ -3446,7 +3447,9 @@ authMode();boot();
    resetPageSections();
    return;
   }
-  shell.style.display='none';nav.style.display='';
+  shell.style.display='none';
+  nav.style.display=tab==='settings'?'none':'';
+  if(homeButton)homeButton.style.display=tab==='settings'?'none':'block';
   pages.style.display='';pages.dataset.section=tab;pages.classList.add('active');
   document.body.dataset.blockSection=tab;
   resetPageSections();
