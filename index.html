@@ -3422,6 +3422,7 @@ authMode();boot();
  const settingsPanel=document.getElementById('settingsScreen');
  if(settingsHost&&settingsPanel&&settingsPanel.parentElement!==settingsHost)settingsHost.appendChild(settingsPanel);
  const sidebar=document.getElementById('sidebar');
+ const homeButton=document.getElementById('blockPortalHomeButton');
  function markActive(tab){
   const tabs=[...nav.querySelectorAll('[data-block-tab]')];
   tabs.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blockTab===tab)));
