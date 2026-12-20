@@ -1,11 +1,30 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { Geolocation } from '@capacitor/geolocation';
 
 const native = Capacitor.isNativePlatform();
 const Background = registerPlugin('BlockBackground');
 const CHANNEL_ID = 'block_messages';
 let channelReady = false;
 let nextId = 1000;
+
+
+async function getNativeCurrentPosition(options = {}) {
+  if (!native) throw new Error('Нативная геолокация доступна только в Android-приложении.');
+  let permission = await Geolocation.checkPermissions();
+  const granted = value => value?.location === 'granted' || value?.coarseLocation === 'granted';
+  if (!granted(permission)) permission = await Geolocation.requestPermissions();
+  if (!granted(permission)) {
+    const error = new Error('BLOCK не получил разрешение Android на местоположение. Разреши доступ в настройках приложения.');
+    error.code = 'PERMISSION_DENIED';
+    throw error;
+  }
+  return Geolocation.getCurrentPosition({
+    enableHighAccuracy: options.enableHighAccuracy ?? false,
+    timeout: options.timeout ?? 15000,
+    maximumAge: options.maximumAge ?? 60000
+  });
+}
 
 async function ensureChannel() {
   if (!native || channelReady) return;
@@ -52,6 +71,7 @@ window.BlockNativeNotifications = {
   isNative: () => native,
   requestPermission,
   requestCameraPermission,
+  getCurrentPosition: getNativeCurrentPosition,
   startBackgroundMonitoring: session => Background.startMonitoring(session),
   stopBackgroundMonitoring: () => Background.stopMonitoring(),
   showTestNotification: () => schedule('BLOCK', 'Системные уведомления Android работают.'),
