@@ -4694,17 +4694,23 @@ function openAnimations(){
    $('bmApiKey').value='';$('bmKeySetup').hidden=true;
    try{await loadGoogleMaps();setStatus('Google Maps подключена. Теперь можно строить маршруты.')}catch(error){$('bmKeySetup').hidden=false;setStatus(error?.message||'Не удалось подключить Google Maps.',true)}
   });
-  $('bmUseLocation').addEventListener('click',()=>{
-   if(!navigator.geolocation){setStatus('Это устройство не поддерживает определение местоположения.',true);return}
-   const button=$('bmUseLocation');button.disabled=true;setStatus('Определяем текущее местоположение…');
-   navigator.geolocation.getCurrentPosition(position=>{
+  $('bmUseLocation').addEventListener('click',async()=>{
+   const button=$('bmUseLocation');
+   const nativeGeo=window.BlockNativeGeolocation;
+   const isNative=!!nativeGeo?.isNative?.();
+   if(!isNative&&!navigator.geolocation){setStatus('Это устройство не поддерживает определение местоположения.',true);return}
+   button.disabled=true;setStatus(isNative?'Запрашиваем разрешение Android на местоположение…':'Определяем текущее местоположение…');
+   try{
+    const position=isNative
+     ? await nativeGeo.getCurrentPosition({enableHighAccuracy:false,timeout:15000,maximumAge:60000})
+     : await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:15000,maximumAge:60000}));
     originPoint={lat:position.coords.latitude,lng:position.coords.longitude};
-    $('bmOrigin').value='Моё местоположение';button.disabled=false;
+    $('bmOrigin').value='Моё местоположение';
     setStatus('Начальная точка определена. Теперь выбери место назначения.');
-   },error=>{
-    button.disabled=false;
-    setStatus(error.code===1?'Разреши BLOCK доступ к местоположению в настройках браузера.':'Не удалось определить местоположение. Можно ввести адрес вручную.',true);
-   },{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+   }catch(error){
+    const denied=error?.code===1||error?.code==='PERMISSION_DENIED'||/permission|denied/i.test(String(error?.message||''));
+    setStatus(denied?'BLOCK не получил разрешение на местоположение. Разреши доступ приложению BLOCK в настройках Android: Настройки → Приложения → BLOCK → Разрешения → Местоположение.':'Не удалось определить местоположение. Проверь GPS и попробуй ещё раз или введи адрес вручную.',true);
+   }finally{button.disabled=false}
   });
   $('bmOrigin').addEventListener('input',()=>{originPoint=null});
   $('bmBuildRoute').addEventListener('click',buildRoute);
