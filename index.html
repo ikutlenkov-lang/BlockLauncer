@@ -4704,10 +4704,24 @@ function openAnimations(){
    if(pair){const a=Number(pair[1]),b=Number(pair[2]);if(Math.abs(a)<=90&&Math.abs(b)<=180)return{lat:a,lon:b,label:text}}
    let photonError=null;
    try{
-    const url='https://photon.komoot.io/api/?limit=1&lang=ru&lat=55.7961&lon=49.1061&q='+encodeURIComponent(text);
-    const data=await fetchMapsJson(url),feature=data.features&&data.features[0];
-    if(feature){
-     const coords=feature.geometry.coordinates,p=feature.properties||{},label=[p.name,p.street,p.housenumber,p.city||p.locality,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
+    // Ask Photon for several candidates: the first result is not always the exact house number.
+    const url='https://photon.komoot.io/api/?limit=8&lang=ru&lat=55.7961&lon=49.1061&q='+encodeURIComponent(text);
+    const data=await fetchMapsJson(url),features=Array.isArray(data.features)?data.features:[];
+    if(features.length){
+     const numbers=text.match(/\b\d+[а-яa-z]?(?:\/\d+[а-яa-z]?)?\b/gi)||[],requestedHouse=numbers.length?numbers[numbers.length-1].toLocaleLowerCase('ru-RU'):null;
+     const ranked=features.map(feature=>{
+      const p=feature.properties||{},house=String(p.housenumber||'').toLocaleLowerCase('ru-RU'),country=String(p.country||'').toLocaleLowerCase('ru-RU');
+      let score=0;
+      if(country.includes('россия')||country.includes('russia'))score+=20;
+      if(requestedHouse&&house===requestedHouse)score+=100;
+      else if(requestedHouse&&house)score-=25;
+      if(p.street)score+=5;
+      if(p.city||p.locality)score+=3;
+      return{feature,score};
+     }).sort((a,b)=>b.score-a.score);
+     const feature=ranked[0].feature,coords=feature.geometry.coordinates,p=feature.properties||{};
+     const locality=p.city||p.locality||p.district||p.county;
+     const label=[p.street||p.name,p.housenumber,locality,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
      return{lat:Number(coords[1]),lon:Number(coords[0]),label:label||text}
     }
    }catch(error){photonError=error;console.warn('[BLOCK Maps Photon]',error)}
