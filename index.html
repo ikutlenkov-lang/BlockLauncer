@@ -4172,7 +4172,7 @@ authMode();boot();
    <button class="block-portal-card block-animations-tile" type="button" data-block-app="animations"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✨</div><h3>BLOCK ANIMATIONS</h3><p>Интерактивные эффекты, живые карточки и приятные микровзаимодействия.</p></button>
    <button class="block-portal-card" type="button" data-block-app="performance"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⚡</div><h3>BLOCK OPTIMIZATIONS</h3><p>Настройки скорости, автоматическая оптимизация и мониторинг нагрузки.</p></button>
    <button class="block-portal-card" type="button" data-block-app="updates"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">📰</div><h3>BLOCK UPDATES</h3><p>История обновлений BLOCK: новые функции, улучшения и исправления.</p></button>
-   <button class="block-portal-card" type="button" data-block-app="maps"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🗺️</div><h3>BLOCK MAPS</h3><p>Google Карты: поиск мест и реальные маршруты пешком, на автобусе и на машине.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="maps"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🗺️</div><h3>BLOCK MAPS</h3><p>Интерактивная карта, поиск мест и маршруты без API-ключа и на машине.</p></button>
   </div>
   
   <section class="block-projects-section" aria-label="Проекты BLOCK">
@@ -4278,7 +4278,7 @@ authMode();boot();
   news:{icon:'📰',title:'BLOCK NEWS',status:'РОССИЙСКИЕ НОВОСТИ · RSS · ВСТРОЕННОЕ ЧТЕНИЕ'},
   utilities:{icon:'⏳',title:'BLOCK UTILITIES',status:'ПОЛЕЗНЫЕ ИНСТРУМЕНТЫ'},
   weather:{icon:'🌦️',title:'BLOCK WEATHER',status:'ПОГОДА · ПРОГНОЗ НА 7 ДНЕЙ · OPEN-METEO'},
-  maps:{icon:'🗺️',title:'BLOCK MAPS',status:'GOOGLE MAPS · ПОИСК И МАРШРУТЫ'},
+  maps:{icon:'🗺️',title:'BLOCK MAPS',status:'OPENSTREETMAP · КАРТА И МАРШРУТЫ'},
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'},
   animations:{icon:'✨',title:'BLOCK ANIMATIONS',status:'ИНТЕРАКТИВНАЯ ЗОНА ЭФФЕКТОВ'},
   performance:{icon:'⚡',title:'BLOCK OPTIMIZATIONS',status:'НАСТРОЙКИ ПРОИЗВОДИТЕЛЬНОСТИ · МОНИТОРИНГ'},
@@ -4628,7 +4628,7 @@ function openAnimations(){
   window.__blockWeatherStop=()=>{clearInterval(refreshTimer);refreshTimer=null;requestVersion++};
  }
  function openMaps(){
-  const markup = [
+  const markup=[
    '<style id="blockMapsStyles">',
    '#blockMapsApp{max-width:1180px;margin:0 auto;color:#edf4ff;display:grid;gap:13px}',
    '#blockMapsApp .bm-head{display:flex;align-items:center;justify-content:space-between;gap:12px}',
@@ -4641,155 +4641,118 @@ function openAnimations(){
    '#blockMapsApp input{width:100%;min-width:0;padding:12px;border:1px solid #304766;border-radius:12px;background:#091321;color:#f5f8ff;font:inherit;font-size:14px}',
    '#blockMapsApp .bm-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}',
    '#blockMapsApp .bm-mode{padding:11px 6px;border:1px solid #314966;border-radius:12px;background:#101d30;color:#c4d4eb;font-size:12px;font-weight:750}',
-   '#blockMapsApp .bm-mode.active{background:linear-gradient(135deg,#3979d7,#2856a0);border-color:#83baff;color:#fff;box-shadow:0 7px 18px #1c5db544}',
+   '#blockMapsApp .bm-mode.active{background:linear-gradient(135deg,#3979d7,#2856a0);border-color:#83baff;color:#fff}',
    '#blockMapsApp .bm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}',
    '#blockMapsApp .bm-btn{padding:11px 14px;border:1px solid #385477;border-radius:12px;background:#223650;color:#eaf3ff;font-size:12px;font-weight:750}',
    '#blockMapsApp .bm-btn.primary{background:linear-gradient(135deg,#83baff,#3978e8);border:0;color:#071323}',
    '#blockMapsApp .bm-btn:disabled{opacity:.55;cursor:wait}',
    '#blockMapsApp .bm-status{font-size:12px;color:#a9bdd9;line-height:1.5;min-height:18px;margin-top:9px}',
-   '#blockMapsApp .bm-map{height:min(54vh,560px);min-height:300px;width:100%;overflow:hidden;border:1px solid #344b6a;border-radius:18px;background:#101a29;position:relative}',
+   '#blockMapsApp .bm-map{height:min(54vh,560px);min-height:300px;width:100%;overflow:hidden;border:1px solid #344b6a;border-radius:18px;background:#101a29;position:relative;z-index:0}',
    '#blockMapsApp .bm-map-placeholder{height:100%;display:grid;place-items:center;padding:25px;text-align:center;color:#9fb0ca;font-size:13px;line-height:1.6}',
    '#blockMapsApp .bm-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}',
    '#blockMapsApp .bm-summary strong{font-size:18px;color:#fff}',
    '#blockMapsApp .bm-summary span{font-size:12px;color:#a9bdd9}',
    '#blockMapsApp .bm-steps{display:grid;gap:8px;margin-top:10px}',
    '#blockMapsApp .bm-step{padding:10px 12px;border:1px solid #293e5a;border-radius:12px;background:#0b1626;color:#dce9fa;font-size:12px;line-height:1.5}',
-   '#blockMapsApp .bm-key-help{font-size:11px;color:#9fb0ca;line-height:1.55;margin:8px 0 0}',
-   '#blockMapsApp .bm-key-row{display:flex;gap:8px;margin-top:10px}',
-   '#blockMapsApp .bm-key-row input{flex:1}',
    '#blockMapsApp .bm-disclaimer{font-size:10px;color:#8497b4;line-height:1.5}',
-   '@media(max-width:650px){#blockMapsApp .bm-fields{grid-template-columns:1fr}#blockMapsApp .bm-map{height:48vh;min-height:280px}#blockMapsApp .bm-key-row{flex-direction:column}}',
+   '#blockMapsApp .leaflet-container{font:12px Arial,sans-serif;background:#dce6ee}',
+   '#blockMapsApp .leaflet-control-attribution{font-size:9px}',
+   '@media(max-width:650px){#blockMapsApp .bm-fields{grid-template-columns:1fr}#blockMapsApp .bm-map{height:48vh;min-height:280px}}',
    '</style>',
    '<div id="blockMapsApp">',
-   ' <header class="bm-head"><div><div class="bm-kicker">BLOCK · MAPS</div><h3>Куда направляемся?</h3><p class="bm-copy">Настоящие карты и маршруты Google Maps.</p></div><div aria-hidden="true" style="font-size:34px">🗺️</div></header>',
-   ' <section class="bm-card" id="bmRouteControls">',
-   '  <div class="bm-fields"><div><label for="bmOrigin">Откуда</label><input id="bmOrigin" type="text" maxlength="180" placeholder="Моё местоположение или адрес" autocomplete="street-address"></div><div><label for="bmDestination">Куда</label><input id="bmDestination" type="text" maxlength="180" placeholder="Адрес, место или организация" autocomplete="off"></div></div>',
-   '  <div class="bm-modes" role="group" aria-label="Способ передвижения"><button class="bm-mode active" type="button" data-bm-mode="DRIVING">🚗 Машина</button><button class="bm-mode" type="button" data-bm-mode="TRANSIT">🚌 Автобус</button><button class="bm-mode" type="button" data-bm-mode="WALKING">🚶 Пешком</button></div>',
-   '  <div class="bm-actions"><button class="bm-btn" id="bmUseLocation" type="button">⌖ Моё местоположение</button><button class="bm-btn primary" id="bmBuildRoute" type="button">Построить маршрут</button><button class="bm-btn" id="bmOpenGoogle" type="button">Открыть в Google Картах ↗</button></div>',
-   '  <div class="bm-status" id="bmStatus" role="status" aria-live="polite">Для начала укажи пункт отправления и место назначения.</div>',
-   ' </section>',
-   ' <div class="bm-map" id="bmMap"><div class="bm-map-placeholder">После подключения Google Maps здесь появится интерактивная карта.</div></div>',
-   ' <section class="bm-card" id="bmRouteResult" hidden><div class="bm-summary"><div><span>Расстояние</span><br><strong id="bmDistance">—</strong></div><div><span>Примерное время</span><br><strong id="bmDuration">—</strong></div><div><span>Способ</span><br><strong id="bmModeName">—</strong></div></div><div class="bm-steps" id="bmSteps"></div></section>',
-   ' <section class="bm-card" id="bmKeySetup"><strong>Подключение Google Maps</strong><p class="bm-key-help">Для встроенной карты нужен ключ Google Maps Platform с включёнными Maps JavaScript API и Routes API. Вставь ограниченный ключ ниже. Он сохранится только в этом браузере.</p><div class="bm-key-row"><input id="bmApiKey" type="password" maxlength="240" placeholder="Google Maps API key" autocomplete="off"><button class="bm-btn primary" id="bmSaveKey" type="button">Подключить</button></div><p class="bm-key-help">Ключ браузерный, поэтому его нужно ограничить HTTP-реферерами домена BLOCK и разрешить только нужные Google Maps API. Не используй ключ без ограничений.</p></section>',
-   ' <p class="bm-disclaimer">Время в пути ориентировочное. Автобусные маршруты, расписания и пересадки зависят от доступности транспортных данных Google в конкретном городе.</p>',
+   '<header class="bm-head"><div><div class="bm-kicker">BLOCK · MAPS</div><h3>Куда направляемся?</h3><p class="bm-copy">Интерактивная карта мира без API-ключа.</p></div><div aria-hidden="true" style="font-size:34px">🗺️</div></header>',
+   '<section class="bm-card"><div class="bm-fields"><div><label for="bmOrigin">Откуда</label><input id="bmOrigin" type="text" maxlength="180" placeholder="Моё местоположение или адрес" autocomplete="street-address"></div><div><label for="bmDestination">Куда</label><input id="bmDestination" type="text" maxlength="180" placeholder="Адрес, место или организация" autocomplete="off"></div></div>',
+   '<div class="bm-modes" role="group" aria-label="Способ передвижения"><button class="bm-mode active" type="button" data-bm-mode="driving">🚗 Машина</button><button class="bm-mode" type="button" data-bm-mode="transit">🚌 Автобус</button><button class="bm-mode" type="button" data-bm-mode="foot">🚶 Пешком</button></div>',
+   '<div class="bm-actions"><button class="bm-btn" id="bmUseLocation" type="button">⌖ Моё местоположение</button><button class="bm-btn primary" id="bmBuildRoute" type="button">Построить маршрут</button><button class="bm-btn" id="bmOpenYandex" type="button">Яндекс Карты ↗</button></div><div class="bm-status" id="bmStatus" role="status" aria-live="polite">Карта загружается. API-ключ не нужен.</div></section>',
+   '<div class="bm-map" id="bmMap"><div class="bm-map-placeholder">Загружаем OpenStreetMap…</div></div>',
+   '<section class="bm-card" id="bmRouteResult" hidden><div class="bm-summary"><div><span>Расстояние</span><br><strong id="bmDistance">—</strong></div><div><span>Примерное время</span><br><strong id="bmDuration">—</strong></div><div><span>Способ</span><br><strong id="bmModeName">—</strong></div></div><div class="bm-steps" id="bmSteps"></div></section>',
+   '<p class="bm-disclaimer">Карта и данные © OpenStreetMap contributors. Поиск и маршруты используют публичные сервисы; доступность и скорость могут меняться. Автобусные маршруты открываются в Яндекс Картах.</p>',
    '</div>'
   ].join('');
-  const w=detailBase('maps',markup);
-  const $=id=>w.querySelector('#'+id);
-  let map=null,Route=null,activeMode='DRIVING',originPoint=null,polylines=[],requestNo=0;
-  const keyName='block_google_maps_key_v1';
-  const modeNames={DRIVING:'На машине',TRANSIT:'На автобусе',WALKING:'Пешком'};
-  const setStatus=(message,isError=false)=>{const node=$('bmStatus');if(node){node.textContent=message;node.style.color=isError?'#ffaaaa':'#a9bdd9'}};
-  const getKey=()=>{try{return localStorage.getItem(keyName)||''}catch{return ''}};
-  const clearLines=()=>{polylines.forEach(line=>{try{line.setMap(null)}catch{}});polylines=[]};
-  const openGoogle=()=>{
-   const origin=originPoint||$('bmOrigin').value.trim();
-   const destination=$('bmDestination').value.trim();
-   if(!destination){setStatus('Сначала укажи место назначения.',true);return}
-   const params=new URLSearchParams({api:'1',destination:destination,travelmode:activeMode==='DRIVING'?'driving':activeMode==='WALKING'?'walking':'transit'});
-   if(origin){if(typeof origin==='string')params.set('origin',origin);else params.set('origin',origin.lat+','+origin.lng)}
-   window.open('https://www.google.com/maps/dir/?'+params.toString(),'_blank','noopener');
+  const w=detailBase('maps',markup),$=id=>w.querySelector('#'+id);
+  let map=null,routeLayer=null,originMarker=null,destinationMarker=null,activeMode='driving',originPoint=null,requestNo=0,leafletPromise=null;
+  const modeNames={driving:'На машине',transit:'Автобус',foot:'Пешком'};
+  const setStatus=(message,isError=false)=>{const n=$('bmStatus');if(n){n.textContent=message;n.style.color=isError?'#ffaaaa':'#a9bdd9'}};
+  const loadLeaflet=()=>{
+   if(window.L)return Promise.resolve(window.L);if(leafletPromise)return leafletPromise;
+   leafletPromise=new Promise((resolve,reject)=>{
+    if(!document.querySelector('link[data-block-leaflet]')){const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.dataset.blockLeaflet='1';document.head.appendChild(css)}
+    const existing=document.querySelector('script[data-block-leaflet]');
+    if(existing){existing.addEventListener('load',()=>resolve(window.L),{once:true});existing.addEventListener('error',()=>reject(new Error('Не удалось загрузить библиотеку карты.')),{once:true});return}
+    const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.async=true;script.dataset.blockLeaflet='1';script.onload=()=>window.L?resolve(window.L):reject(new Error('Библиотека карты загрузилась некорректно.'));script.onerror=()=>reject(new Error('Не удалось загрузить Leaflet. Проверь интернет-соединение.'));document.head.appendChild(script)
+   });return leafletPromise
   };
-  async function loadGoogleMaps(){
-   const key=getKey();
-   if(!key){$('bmKeySetup').hidden=false;setStatus('Добавь Google Maps API key, чтобы включить карту.');return false}
-   $('bmKeySetup').hidden=true;
-   if(!window.google?.maps?.importLibrary){
-    setStatus('Загружаем Google Maps…');
-    await new Promise((resolve,reject)=>{
-     const existing=document.querySelector('script[data-block-google-maps]');
-     if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('Не удалось загрузить Google Maps.')),{once:true});return}
-     const script=document.createElement('script');
-     script.dataset.blockGoogleMaps='1';
-     script.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&v=weekly&language=ru&region=RU';
-     script.async=true;script.defer=true;
-     script.onload=resolve;script.onerror=()=>reject(new Error('Не удалось загрузить Google Maps. Проверь API-ключ и подключение.'));
-     document.head.appendChild(script);
+  const initMap=async()=>{
+   const L=await loadLeaflet();
+   if(!map){
+    $('bmMap').innerHTML='';map=L.map($('bmMap'),{zoomControl:true,preferCanvas:true}).setView([55.7961,49.1064],12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',crossOrigin:true}).addTo(map);
+    map.on('click',event=>{
+     if(!originPoint&&!$('bmOrigin').value.trim()){originPoint={lat:event.latlng.lat,lon:event.latlng.lng};$('bmOrigin').value='Точка на карте';setStatus('Начальная точка выбрана. Теперь выбери место назначения.')}
+     else{$('bmDestination').value=event.latlng.lat.toFixed(5)+', '+event.latlng.lng.toFixed(5);setStatus('Место назначения выбрано. Нажми «Построить маршрут».')}
     });
    }
-   const libs=await Promise.all([google.maps.importLibrary('maps'),google.maps.importLibrary('routes')]);
-   const MapClass=libs[0].Map;Route=libs[1].Route;
-   if(!map){$('bmMap').innerHTML='';map=new MapClass($('bmMap'),{center:{lat:55.7961,lng:49.1064},zoom:12,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,clickableIcons:true})}
-   return true;
-  }
+   requestAnimationFrame(()=>{try{map.invalidateSize()}catch{}});return L
+  };
+  const geocode=async query=>{
+   const text=String(query||'').trim(),pair=text.match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);
+   if(pair){const a=Number(pair[1]),b=Number(pair[2]);if(Math.abs(a)<=90&&Math.abs(b)<=180)return{lat:a,lon:b,label:text}}
+   const response=await fetch('https://photon.komoot.io/api/?limit=1&lang=ru&q='+encodeURIComponent(text),{headers:{Accept:'application/json'}});
+   if(!response.ok)throw new Error('Сервис поиска мест временно недоступен.');
+   const data=await response.json(),feature=data.features&&data.features[0];if(!feature)throw new Error('Не удалось найти адрес: '+text);
+   const coords=feature.geometry.coordinates,p=feature.properties||{},label=[p.name,p.street,p.housenumber,p.city||p.locality,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
+   return{lat:Number(coords[1]),lon:Number(coords[0]),label:label||text}
+  };
+  const openYandex=()=>{
+   const origin=originPoint?originPoint.lat+','+originPoint.lon:$('bmOrigin').value.trim(),destination=$('bmDestination').value.trim();
+   if(!destination){setStatus('Сначала укажи место назначения.',true);return}if(!origin){setStatus('Укажи начальную точку или нажми «Моё местоположение».',true);return}
+   const rtt=activeMode==='transit'?'mt':activeMode==='foot'?'pd':'auto';
+   window.open('https://yandex.ru/maps/?rtext='+encodeURIComponent(origin)+'~'+encodeURIComponent(destination)+'&rtt='+rtt,'_blank','noopener')
+  };
   async function buildRoute(){
-   const destination=$('bmDestination').value.trim();
-   const originText=$('bmOrigin').value.trim();
-   if(!destination){setStatus('Укажи, куда нужно добраться.',true);$('bmDestination').focus();return}
+   const destText=$('bmDestination').value.trim(),originText=$('bmOrigin').value.trim();
+   if(!destText){setStatus('Укажи, куда нужно добраться.',true);$('bmDestination').focus();return}
    if(!originPoint&&!originText){setStatus('Укажи начальную точку или нажми «Моё местоположение».',true);$('bmOrigin').focus();return}
-   const version=++requestNo,button=$('bmBuildRoute');
-   button.disabled=true;setStatus('Рассчитываем маршрут…');
+   if(activeMode==='transit'){openYandex();setStatus('Открыл Яндекс Карты для маршрута на общественном транспорте.');return}
+   const version=++requestNo,button=$('bmBuildRoute');button.disabled=true;setStatus('Ищем адреса и рассчитываем маршрут…');
    try{
-    if(!await loadGoogleMaps())return;
-    const request={origin:originPoint||originText,destination:destination,travelMode:activeMode,fields:['path','distanceMeters','durationMillis','legs','viewport']};
-    if(activeMode==='DRIVING')request.routingPreference='TRAFFIC_AWARE';
-    if(activeMode==='TRANSIT'){request.departureTime=new Date();request.transitPreference={allowedTransitModes:['BUS']}}
-    const result=await Route.computeRoutes(request);
-    if(version!==requestNo)return;
-    const route=result.routes?.[0];
-    if(!route)throw new Error('Google не нашёл маршрут для выбранного способа передвижения.');
-    clearLines();
-    polylines=route.createPolylines();
-    polylines.forEach(line=>line.setMap(map));
-    try{if(route.viewport)map.fitBounds(route.viewport);else if(route.path?.length){const bounds=new google.maps.LatLngBounds();route.path.forEach(point=>bounds.extend(point));map.fitBounds(bounds)}}catch{}
-    const distance=Number(route.distanceMeters||0),duration=Number(route.durationMillis||0);
+    const L=await initMap(),origin=originPoint||await geocode(originText),destination=await geocode(destText);if(version!==requestNo)return;
+    const profile=activeMode==='foot'?'routed-foot':'routed-car',url='https://routing.openstreetmap.de/'+profile+'/route/v1/driving/'+origin.lon+','+origin.lat+';'+destination.lon+','+destination.lat+'?overview=full&geometries=geojson&steps=true';
+    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Сервис маршрутов временно недоступен. Попробуй ещё раз или открой Яндекс Карты.');
+    const data=await response.json(),route=data.routes&&data.routes[0];if(data.code!=='Ok'||!route)throw new Error('Маршрут не найден. Попробуй уточнить адреса.');if(version!==requestNo)return;
+    if(routeLayer)map.removeLayer(routeLayer);if(originMarker)map.removeLayer(originMarker);if(destinationMarker)map.removeLayer(destinationMarker);
+    originMarker=L.marker([origin.lat,origin.lon]).addTo(map).bindPopup('Откуда: '+String(origin.label||originText));
+    destinationMarker=L.marker([destination.lat,destination.lon]).addTo(map).bindPopup('Куда: '+String(destination.label||destText));
+    routeLayer=L.geoJSON({type:'Feature',properties:{},geometry:route.geometry},{style:{color:'#3988f5',weight:6,opacity:.9}}).addTo(map);map.fitBounds(routeLayer.getBounds().pad(.15));
+    const distance=Number(route.distance||0),minutes=Math.max(1,Math.round(Number(route.duration||0)/60));
     $('bmDistance').textContent=distance>=1000?(distance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':Math.round(distance)+' м';
-    const minutes=Math.max(1,Math.round(duration/60000));
-    $('bmDuration').textContent=minutes>=60?Math.floor(minutes/60)+' ч '+(minutes%60)+' мин':minutes+' мин';
+    $('bmDuration').textContent=minutes>=60?Math.floor(minutes/60)+' ч '+(minutes%60)+' мин:minutes+' мин';
     $('bmModeName').textContent=modeNames[activeMode];
     const steps=(route.legs||[]).flatMap(leg=>leg.steps||[]);
-    $('bmSteps').innerHTML=steps.slice(0,18).map((step,index)=>{
-     const clean=String(step.instructions||'Продолжайте движение').replace(/<[^>]*>/g,'').trim();
-     const metres=Number(step.distanceMeters||0);
-     const distanceText=metres>=1000?(metres/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':metres?Math.round(metres)+' м':'';
-     return '<div class="bm-step"><b>'+(index+1)+'.</b> '+esc(clean)+(distanceText?' <span style="color:#91a8c8">· '+esc(distanceText)+'</span>':'')+'</div>';
-    }).join('')||'<div class="bm-step">Маршрут построен. Следуй синей линии на карте.</div>';
-    $('bmRouteResult').hidden=false;
-    setStatus('Маршрут построен. Время рассчитано по данным Google Maps.');
-   }catch(error){
-    if(version!==requestNo)return;
-    console.error('[BLOCK Maps]',error);
-    setStatus((error?.message||'Не удалось построить маршрут.')+' Проверь, включён ли Routes API.',true);
-   }finally{if(version===requestNo)button.disabled=false}
+    $('bmSteps').innerHTML=steps.slice(0,18).map((step,index)=>{const m=step.maneuver||{},name=step.name||'Продолжайте движение',instruction=[m.type,m.modifier].filter(Boolean).join(' '),metres=Number(step.distance||0),d=metres>=1000?(metres/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':metres?Math.round(metres)+' м':'';return '<div class="bm-step"><b>'+(index+1)+'.</b> '+esc(instruction?instruction+' — '+name:name)+(d?' <span style="color:#91a8c8">· '+esc(d)+'</span>':'')+'</div>'}).join('')||'<div class="bm-step">Маршрут построен. Следуй синей линии на карте.</div>';
+    $('bmRouteResult').hidden=false;setStatus('Маршрут построен на данных OpenStreetMap.')
+   }catch(error){if(version!==requestNo)return;console.error('[BLOCK Maps]',error);setStatus(error?.message||'Не удалось построить маршрут. Проверь интернет.',true)}
+   finally{if(version===requestNo)button.disabled=false}
   }
-  $('bmSaveKey').addEventListener('click',async()=>{
-   const key=$('bmApiKey').value.trim();
-   if(!key){setStatus('Вставь API-ключ Google Maps.',true);return}
-   try{localStorage.setItem(keyName,key)}catch{setStatus('Браузер запретил сохранить ключ. Проверь настройки сайта.',true);return}
-   $('bmApiKey').value='';$('bmKeySetup').hidden=true;
-   try{await loadGoogleMaps();setStatus('Google Maps подключена. Теперь можно строить маршруты.')}catch(error){$('bmKeySetup').hidden=false;setStatus(error?.message||'Не удалось подключить Google Maps.',true)}
-  });
   $('bmUseLocation').addEventListener('click',async()=>{
-   const button=$('bmUseLocation');
-   const nativeGeo=window.BlockNativeGeolocation;
-   const isNative=!!nativeGeo?.isNative?.();
+   const button=$('bmUseLocation'),nativeGeo=window.BlockNativeGeolocation,isNative=!!nativeGeo?.isNative?.();
    if(!isNative&&!navigator.geolocation){setStatus('Это устройство не поддерживает определение местоположения.',true);return}
    button.disabled=true;setStatus(isNative?'Запрашиваем разрешение Android на местоположение…':'Определяем текущее местоположение…');
    try{
-    const position=isNative
-     ? await nativeGeo.getCurrentPosition({enableHighAccuracy:false,timeout:15000,maximumAge:60000})
-     : await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:15000,maximumAge:60000}));
-    originPoint={lat:position.coords.latitude,lng:position.coords.longitude};
-    $('bmOrigin').value='Моё местоположение';
-    setStatus('Начальная точка определена. Теперь выбери место назначения.');
-   }catch(error){
-    const denied=error?.code===1||error?.code==='PERMISSION_DENIED'||/permission|denied/i.test(String(error?.message||''));
-    setStatus(denied?'BLOCK не получил разрешение на местоположение. Разреши доступ приложению BLOCK в настройках Android: Настройки → Приложения → BLOCK → Разрешения → Местоположение.':'Не удалось определить местоположение. Проверь GPS и попробуй ещё раз или введи адрес вручную.',true);
-   }finally{button.disabled=false}
+    const pos=isNative?await nativeGeo.getCurrentPosition({enableHighAccuracy:false,timeout:15000,maximumAge:60000}):await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:15000,maximumAge:60000}));
+    originPoint={lat:pos.coords.latitude,lon:pos.coords.longitude};$('bmOrigin').value='Моё местоположение';
+    const L=await initMap();if(originMarker)map.removeLayer(originMarker);originMarker=L.marker([originPoint.lat,originPoint.lon]).addTo(map).bindPopup('Моё местоположение').openPopup();map.setView([originPoint.lat,originPoint.lon],15);setStatus('Местоположение определено. Теперь выбери место назначения.')
+   }catch(error){const denied=error?.code===1||error?.code==='PERMISSION_DENIED'||/permission|denied/i.test(String(error?.message||''));setStatus(denied?'BLOCK не получил разрешение на местоположение. Проверь разрешение приложения BLOCK в настройках Android.':'Не удалось определить местоположение. Проверь GPS и попробуй ещё раз.',true)}
+   finally{button.disabled=false}
   });
   $('bmOrigin').addEventListener('input',()=>{originPoint=null});
   $('bmBuildRoute').addEventListener('click',buildRoute);
-  $('bmDestination').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();buildRoute()}});
-  $('bmOrigin').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('bmDestination').focus()}});
-  $('bmOpenGoogle').addEventListener('click',openGoogle);
-  w.querySelectorAll('[data-bm-mode]').forEach(button=>button.addEventListener('click',()=>{
-   activeMode=button.dataset.bmMode;
-   w.querySelectorAll('[data-bm-mode]').forEach(item=>item.classList.toggle('active',item===button));
-   if(!$('bmRouteResult').hidden&&$('bmDestination').value.trim())buildRoute();
-  }));
-  $('bmKeySetup').hidden=!!getKey();
-  if(getKey())loadGoogleMaps().then(()=>setStatus('Google Maps готова. Введи маршрут.')).catch(error=>{$('bmKeySetup').hidden=false;setStatus(error?.message||'Проверь API-ключ.',true)});
-  window.__blockMapsStop=()=>{requestNo++;clearLines();map=null;Route=null};
+  $('bmDestination').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();buildRoute()}});
+  $('bmOrigin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bmDestination').focus()}});
+  $('bmOpenYandex').addEventListener('click',openYandex);
+  w.querySelectorAll('[data-bm-mode]').forEach(button=>button.addEventListener('click',()=>{activeMode=button.dataset.bmMode;w.querySelectorAll('[data-bm-mode]').forEach(item=>item.classList.toggle('active',item===button));setStatus(activeMode==='transit'?'Автобусные маршруты откроются в Яндекс Картах.':'Выбран способ: '+modeNames[activeMode]+'.')}));
+  initMap().then(()=>setStatus('Карта готова. Введи адрес или выбери точку на карте.')).catch(error=>{$('bmMap').innerHTML='<div class="bm-map-placeholder">Не удалось загрузить карту. Проверь подключение к интернету и попробуй снова.</div>';setStatus(error.message||'Не удалось загрузить карту.',true)});
+  window.__blockMapsStop=()=>{requestNo++;try{if(map){map.off();map.remove()}}catch{}map=null;routeLayer=null;originMarker=null;destinationMarker=null}
  }
 
 function openCinema(){
