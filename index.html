@@ -4644,7 +4644,7 @@ function openAnimations(){
    }
    const libs=await Promise.all([google.maps.importLibrary('maps'),google.maps.importLibrary('routes')]);
    const MapClass=libs[0].Map;Route=libs[1].Route;
-   if(!map)map=new MapClass($('bmMap'),{center:{lat:55.7961,lng:49.1064},zoom:12,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,clickableIcons:true});
+   if(!map){$('bmMap').innerHTML='';map=new MapClass($('bmMap'),{center:{lat:55.7961,lng:49.1064},zoom:12,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,clickableIcons:true})}
    return true;
   }
   async function buildRoute(){
@@ -4656,9 +4656,9 @@ function openAnimations(){
    button.disabled=true;setStatus('Рассчитываем маршрут…');
    try{
     if(!await loadGoogleMaps())return;
-    const request={origin:originPoint||originText,destination:destination,travelMode:activeMode,fields:['path','distanceMeters','durationMillis','legs.steps.instructions','legs.steps.distanceMeters','legs.steps.transitDetails','viewport']};
+    const request={origin:originPoint||originText,destination:destination,travelMode:activeMode,fields:['path','distanceMeters','durationMillis','legs','viewport']};
     if(activeMode==='DRIVING')request.routingPreference='TRAFFIC_AWARE';
-    if(activeMode==='TRANSIT')request.departureTime=new Date();
+    if(activeMode==='TRANSIT'){request.departureTime=new Date();request.transitPreference={allowedTransitModes:['BUS']}}
     const result=await Route.computeRoutes(request);
     if(version!==requestNo)return;
     const route=result.routes?.[0];
