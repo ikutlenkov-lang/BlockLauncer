@@ -1898,6 +1898,38 @@ window.BLOCK_ID_BRIDGE={
    user:{id:uid,username:me.username,avatar_url:me.avatar_url,status_text:me.status_text,created_at:me.created_at,block_id:me.block_id},
    stats:{sentTotal:sentDirect+groupSent,sentDirect,sentRead,received,receivedRead,groupSent,livePosts,balance:Number(walletResult.data?.balance||0)}
   };
+ },
+ async getWallet(){
+  await ensureSupabaseClient();
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  const uid=sessionData?.session?.user?.id;
+  if(!uid)return {balance:0,history:[]};
+  const [walletResult,historyResult]=await Promise.all([
+   db.from('blovito_profiles').select('balance').eq('id',uid).single(),
+   db.from('block_wallet_transfers').select('id,sender_id,recipient_id,sender_username,recipient_username,amount,note,created_at').or('sender_id.eq.'+uid+',recipient_id.eq.'+uid).order('created_at',{ascending:false}).limit(50)
+  ]);
+  if(walletResult.error)throw walletResult.error;
+  if(historyResult.error)throw historyResult.error;
+  return {balance:Number(walletResult.data?.balance||0),history:historyResult.data||[]};
+ },
+ async findWalletRecipient(rawValue){
+  await ensureSupabaseClient();
+  const code=String(rawValue||'').trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{4}$/.test(code))throw new Error('Введи корректный четырёхсимвольный BLOCK ID.');
+  const {data,error}=await db.rpc('block_find_user_by_id',{p_block_id:code});
+  if(error)throw error;
+  return Array.isArray(data)?(data[0]||null):(data||null);
+ },
+ async sendWalletTransfer(recipientBlockId,amount,note){
+  await ensureSupabaseClient();
+  const {data,error}=await db.rpc('block_wallet_transfer',{
+   p_recipient_block_id:String(recipientBlockId||'').trim().toUpperCase(),
+   p_amount:Number(amount),
+   p_note:String(note||'').slice(0,140)
+  });
+  if(error)throw error;
+  return data;
  }
 };
 function presenceLabel(user){return presenceIsOnline(user.id)?'🟢 В сети':formatLastSeen(user.last_seen_at)}
@@ -5910,6 +5942,43 @@ function openUtilities(){
     .bd-login h3{margin:0 0 7px;font-size:17px}
     .bd-login p{margin:0 0 15px;color:#a8bad4;font-size:12px;line-height:1.5}
     .bd-login button{padding:12px 17px;border-radius:11px;background:linear-gradient(135deg,#83baff,#3978e8);color:#071323;font-weight:850}
+    .bd-wallet-hero{position:relative;overflow:hidden;margin:16px 0;padding:23px;border:1px solid #456b9a;border-radius:22px;background:radial-gradient(circle at 90% 0,#73aaff4a,transparent 42%),linear-gradient(135deg,#203f68,#111e32 75%);box-shadow:0 15px 38px #0003}
+    .bd-wallet-kicker{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#a8ccff}
+    .bd-wallet-total{display:flex;align-items:baseline;gap:9px;margin:12px 0 5px}
+    .bd-wallet-total strong{font-size:clamp(34px,8vw,48px);font-weight:950;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+    .bd-wallet-total span{font-size:13px;font-weight:800;color:#b8d2f3}
+    .bd-wallet-hero p{margin:0;color:#b4c8e2;font-size:11px;line-height:1.5}
+    .bd-wallet-card{margin:14px 0;padding:16px;border:1px solid #2e4566;border-radius:18px;background:linear-gradient(150deg,#17263e,#101827)}
+    .bd-wallet-field{display:block;margin:12px 0 7px;color:#a9bdd8;font-size:11px;font-weight:750}
+    .bd-wallet-lookup{display:flex;gap:8px}
+    .bd-wallet-input{display:block;width:100%;min-width:0;padding:13px 14px;border:1px solid #3a5273;border-radius:12px;background:#0d1726;color:#edf4ff;font:inherit;font-size:14px;outline:none}
+    .bd-wallet-input:focus{border-color:#82b8ff;box-shadow:0 0 0 3px #68a6ff20}
+    .bd-wallet-lookup .bd-wallet-input{flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:850}
+    .bd-wallet-find{flex:none;padding:0 16px;border:1px solid #5279a9;border-radius:12px;background:#203b5e;color:#eaf3ff;font-size:12px;font-weight:850}
+    .bd-wallet-recipient{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px;border:1px solid #3b5f87;border-radius:13px;background:#13243a}
+    .bd-wallet-recipient-avatar{width:38px;height:38px;display:grid;place-items:center;flex:none;overflow:hidden;border-radius:12px;background:#294a70}
+    .bd-wallet-recipient-avatar img{width:100%;height:100%;object-fit:cover}
+    .bd-wallet-recipient-name{font-size:13px;font-weight:850}
+    .bd-wallet-recipient-code{margin-top:3px;color:#91a9c8;font-size:10px}
+    .bd-wallet-status{min-height:18px;margin:9px 0;color:#a9c8ef;font-size:11px;line-height:1.45}
+    .bd-wallet-status.error{color:#ffb7c2}
+    .bd-wallet-send{width:100%;padding:13px 16px;border:1px solid #78adf1;border-radius:13px;background:linear-gradient(135deg,#8bc1ff,#4b8ce9);color:#071525;font-size:13px;font-weight:950;box-shadow:0 8px 20px #397de833}
+    .bd-wallet-send:disabled{opacity:.42;filter:grayscale(.4);box-shadow:none}
+    .bd-wallet-history{margin:18px 0}
+    .bd-wallet-history-list{display:grid;gap:8px}
+    .bd-wallet-history-item{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #2c405d;border-radius:14px;background:#111d2e;min-width:0}
+    .bd-wallet-history-icon{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:12px;background:#1d3451;font-size:17px}
+    .bd-wallet-history-info{flex:1;min-width:0}
+    .bd-wallet-history-title{font-size:12px;font-weight:850;overflow-wrap:anywhere}
+    .bd-wallet-history-meta{margin-top:4px;color:#8298b8;font-size:10px;line-height:1.4}
+    .bd-wallet-history-amount{flex:none;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+    .bd-wallet-history-amount.out{color:#ffb4c0}
+    .bd-wallet-history-amount.in{color:#78e0b5}
+    .bd-wallet-empty{padding:18px;border:1px dashed #354c6d;border-radius:14px;color:#91a6c5;text-align:center;font-size:11px;line-height:1.5}
+    .bd-bottom-tabs{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:18px -2px 0;padding:8px;border:1px solid #304968;border-radius:17px;background:#0c1625ed;backdrop-filter:blur(18px);box-shadow:0 -8px 28px #0003}
+    .bd-bottom-tab{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:#91a6c5;font-size:12px;font-weight:850}
+    .bd-bottom-tab.active{border-color:#5079a8;background:linear-gradient(135deg,#294b73,#1b3452);color:#f2f7ff;box-shadow:0 5px 16px #0002}
+    .bd-bottom-tab span{font-size:16px}
     @media(max-width:520px){.bd-hero{gap:13px;padding:16px;border-radius:18px}.bd-avatar{width:72px;height:72px;border-radius:23px;font-size:28px}.bd-name{font-size:21px}.bd-stats{gap:8px}.bd-stat{padding:12px}.bd-stat strong{font-size:23px}.bd-meta{gap:7px}.bd-meta-item{padding:10px}.bd-updated{width:100%;margin-left:0}}
    </style>
    <div class="bd-wrap" id="blockIdRoot">
@@ -5924,6 +5993,7 @@ function openUtilities(){
     </section>
     <div class="bd-login" id="blockIdSignedOut" hidden><h3>Войди в BLOCK</h3><p>Чтобы открыть личный BLOCK ID, сначала войди в свой аккаунт. Твои данные и статистика появятся здесь автоматически.</p><button id="blockIdLogin" type="button">Открыть вход в BLOCK</button></div>
     <div id="blockIdPanel" hidden>
+     <div id="blockIdIdentityView">
      <section class="bd-google" aria-label="Привязка Google">
       <div class="bd-google-head"><span class="bd-google-mark" aria-hidden="true">G</span><span>Вход с Google</span></div>
       <p>Привяжи Google к этому BLOCK ID. Твой текущий ID, переписки, профиль и BloCoin останутся на месте. Не создавай новый аккаунт.</p>
@@ -5944,13 +6014,115 @@ function openUtilities(){
      </div>
      <div class="bd-note">Отметки прочтения начали собираться с этого обновления. Старые прочтения задним числом не восстанавливаются. Сообщения в группах пока учитываются отдельно от личных отметок прочтения.</div>
      <div class="bd-actions"><button class="bd-refresh" id="blockIdRefresh" type="button">↻ Обновить статистику</button><button class="bd-copy" id="blockIdCopy" type="button">Копировать ID</button><span class="bd-updated" id="blockIdUpdated">Пока не обновлено</span></div>
+     </div>
+     <section id="blockIdWalletView" hidden>
+      <section class="bd-wallet-hero">
+       <div class="bd-wallet-kicker">BLOCK WALLET</div>
+       <div class="bd-wallet-total"><strong id="blockIdWalletBalance">—</strong><span>BloCoin</span></div>
+       <p>Твой единый баланс BLOCK. Переводы зачисляются сразу после подтверждения.</p>
+      </section>
+      <section class="bd-wallet-card">
+       <div class="bd-section-title"><h3>Перевести BloCoin</h3><span>БЕЗ КОМИССИИ</span></div>
+       <form id="blockWalletTransferForm">
+        <label class="bd-wallet-field" for="blockWalletRecipientId">BLOCK ID получателя</label>
+        <div class="bd-wallet-lookup"><input class="bd-wallet-input" id="blockWalletRecipientId" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="A7KQ" aria-label="BLOCK ID получателя"><button class="bd-wallet-find" id="blockWalletFind" type="button">Найти</button></div>
+        <div class="bd-wallet-status" id="blockWalletLookupStatus" role="status" aria-live="polite"></div>
+        <div id="blockWalletRecipientResult" hidden></div>
+        <label class="bd-wallet-field" for="blockWalletAmount">Сумма перевода</label>
+        <input class="bd-wallet-input" id="blockWalletAmount" type="number" inputmode="numeric" min="1" max="1000000" step="1" placeholder="Например, 25">
+        <label class="bd-wallet-field" for="blockWalletNote">Комментарий <span style="font-weight:400;color:#8196b5">(необязательно)</span></label>
+        <input class="bd-wallet-input" id="blockWalletNote" type="text" maxlength="140" placeholder="За помощь на сервере…">
+        <div class="bd-wallet-status" id="blockWalletTransferStatus" role="status" aria-live="polite"></div>
+        <button class="bd-wallet-send" id="blockWalletSend" type="submit" disabled>Перевести BloCoin</button>
+       </form>
+      </section>
+      <section class="bd-wallet-history">
+       <div class="bd-section-title"><h3>История операций</h3><button class="bd-copy" id="blockWalletRefresh" type="button">↻ Обновить</button></div>
+       <div class="bd-wallet-history-list" id="blockWalletHistory"><div class="bd-wallet-empty">Загружаем историю операций…</div></div>
+      </section>
+     </section>
+     <nav class="bd-bottom-tabs" aria-label="Разделы BLOCK ID">
+      <button class="bd-bottom-tab active" id="blockIdTabIdentity" type="button"><span>🪪</span>ID</button>
+      <button class="bd-bottom-tab" id="blockIdTabWallet" type="button"><span>◈</span>Wallet</button>
+     </nav>
     </div>
-   </div>`;
+   </div>
   const w=detailBase('id',markup);
   const el=id=>w.querySelector('#'+id);
   const formatNumber=value=>new Intl.NumberFormat('ru-RU').format(Number(value||0));
   const bridge=()=>window.BLOCK_ID_BRIDGE;
   let accountId='';
+  let walletBalance=0;
+  let selectedWalletRecipient=null;
+  function setIdTab(tab){
+   const wallet=tab==='wallet';
+   el('blockIdIdentityView').hidden=wallet;
+   el('blockIdWalletView').hidden=!wallet;
+   el('blockIdTabIdentity').classList.toggle('active',!wallet);
+   el('blockIdTabWallet').classList.toggle('active',wallet);
+   if(wallet)void refreshWallet();
+  }
+  function updateWalletSendState(){
+   const amount=Number(el('blockWalletAmount').value);
+   el('blockWalletSend').disabled=!selectedWalletRecipient||!Number.isSafeInteger(amount)||amount<1||amount>1000000||amount>walletBalance;
+  }
+  function renderWalletHistory(items){
+   const list=el('blockWalletHistory');
+   list.innerHTML='';
+   if(!items?.length){
+    const empty=document.createElement('div');empty.className='bd-wallet-empty';empty.textContent='Пока нет переводов. Здесь появятся входящие и исходящие операции.';list.append(empty);return;
+   }
+   for(const item of items){
+    const outgoing=String(item.sender_id)===String(accountId);
+    const other=outgoing?(item.recipient_username||'Пользователь BLOCK'):(item.sender_username||'Пользователь BLOCK');
+    const row=document.createElement('article');row.className='bd-wallet-history-item';
+    const icon=document.createElement('div');icon.className='bd-wallet-history-icon';icon.textContent=outgoing?'↗':'↙';
+    const info=document.createElement('div');info.className='bd-wallet-history-info';
+    const title=document.createElement('div');title.className='bd-wallet-history-title';title.textContent=(outgoing?'Перевод для @':'Перевод от @')+other;
+    const meta=document.createElement('div');meta.className='bd-wallet-history-meta';
+    const date=new Date(item.created_at);
+    meta.textContent=(date&&!Number.isNaN(date.getTime())?date.toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Дата неизвестна')+(item.note?' · '+item.note:'');
+    const amount=document.createElement('div');amount.className='bd-wallet-history-amount '+(outgoing?'out':'in');amount.textContent=(outgoing?'−':'+')+formatNumber(item.amount);
+    info.append(title,meta);row.append(icon,info,amount);list.append(row);
+   }
+  }
+  async function refreshWallet(){
+   const button=el('blockWalletRefresh');
+   if(button){button.disabled=true;button.textContent='Загружаем…'}
+   try{
+    if(!bridge()?.getWallet)throw new Error('Кошелёк ещё подключается. Обнови экран.');
+    const wallet=await bridge().getWallet();
+    walletBalance=Number(wallet.balance||0);
+    el('blockIdWalletBalance').textContent=formatNumber(walletBalance);
+    el('blockIdBalance').textContent=formatNumber(walletBalance);
+    renderWalletHistory(wallet.history||[]);
+    updateWalletSendState();
+   }catch(error){
+    const list=el('blockWalletHistory');list.innerHTML='';
+    const empty=document.createElement('div');empty.className='bd-wallet-empty';empty.textContent='Не удалось загрузить кошелёк: '+(error?.message||String(error));list.append(empty);
+   }finally{if(button){button.disabled=false;button.textContent='↻ Обновить'}}
+  }
+  async function lookupWalletRecipient(){
+   const code=el('blockWalletRecipientId').value.trim().toUpperCase();
+   const status=el('blockWalletLookupStatus'),result=el('blockWalletRecipientResult'),button=el('blockWalletFind');
+   selectedWalletRecipient=null;result.hidden=true;updateWalletSendState();
+   if(!/^[A-HJ-NP-Z2-9]{4}$/.test(code)){status.textContent='Введи ровно 4 символа BLOCK ID.';status.classList.add('error');return}
+   button.disabled=true;button.textContent='Ищем…';status.classList.remove('error');status.textContent='Ищем пользователя…';
+   try{
+    const user=await bridge().findWalletRecipient(code);
+    if(!user){status.textContent='Пользователь с таким BLOCK ID не найден.';status.classList.add('error');return}
+    selectedWalletRecipient=user;result.innerHTML='';
+    const card=document.createElement('div');card.className='bd-wallet-recipient';
+    const avatar=document.createElement('div');avatar.className='bd-wallet-recipient-avatar';avatar.textContent='👤';
+    if(user.avatar_url){const img=document.createElement('img');img.src=user.avatar_url;img.alt='';avatar.textContent='';avatar.append(img)}
+    const info=document.createElement('div');info.style.minWidth='0';
+    const name=document.createElement('div');name.className='bd-wallet-recipient-name';name.textContent=user.username||'Пользователь BLOCK';
+    const id=document.createElement('div');id.className='bd-wallet-recipient-code';id.textContent='BLOCK ID · '+String(user.block_id||code).toUpperCase();
+    info.append(name,id);card.append(avatar,info);result.append(card);result.hidden=false;
+    status.textContent='Получатель найден. Проверь имя и введи сумму.';updateWalletSendState();
+   }catch(error){status.textContent=error?.message||'Не удалось найти пользователя.';status.classList.add('error')}
+   finally{button.disabled=false;button.textContent='Найти'}
+  }
   async function refresh(){
    const button=el('blockIdRefresh');
    if(button){button.disabled=true;button.textContent='Обновляем…'}
@@ -6004,6 +6176,36 @@ function openUtilities(){
    }
   }
   el('blockIdRefresh').addEventListener('click',refresh);
+  el('blockIdTabIdentity').addEventListener('click',()=>setIdTab('id'));
+  el('blockIdTabWallet').addEventListener('click',()=>setIdTab('wallet'));
+  el('blockWalletFind').addEventListener('click',lookupWalletRecipient);
+  el('blockWalletRecipientId').addEventListener('input',event=>{
+   event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+   selectedWalletRecipient=null;el('blockWalletRecipientResult').hidden=true;
+   el('blockWalletLookupStatus').textContent='';el('blockWalletLookupStatus').classList.remove('error');updateWalletSendState();
+  });
+  el('blockWalletAmount').addEventListener('input',updateWalletSendState);
+  el('blockWalletTransferForm').addEventListener('submit',async event=>{
+   event.preventDefault();
+   const status=el('blockWalletTransferStatus'),button=el('blockWalletSend');
+   const amount=Number(el('blockWalletAmount').value);
+   if(!selectedWalletRecipient){status.textContent='Сначала найди получателя по BLOCK ID.';status.classList.add('error');return}
+   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){status.textContent='Укажи целую сумму от 1 до 1 000 000 BloCoin.';status.classList.add('error');return}
+   if(amount>walletBalance){status.textContent='На балансе недостаточно BloCoin.';status.classList.add('error');return}
+   const recipient=selectedWalletRecipient;
+   button.disabled=true;button.textContent='Переводим…';status.classList.remove('error');status.textContent='Проводим перевод безопасно через BLOCK…';
+   try{
+    const result=await bridge().sendWalletTransfer(recipient.block_id,amount,el('blockWalletNote').value);
+    const payload=Array.isArray(result)?result[0]:result;
+    walletBalance=Number(payload?.balance??(walletBalance-amount));
+    status.textContent='Готово! '+formatNumber(amount)+' BloCoin отправлено пользователю @'+(payload?.recipient_username||recipient.username||'BLOCK')+'.';
+    el('blockWalletRecipientId').value='';el('blockWalletAmount').value='';el('blockWalletNote').value='';
+    el('blockWalletRecipientResult').hidden=true;selectedWalletRecipient=null;
+    await refreshWallet();updateWalletSendState();
+   }catch(error){status.textContent=error?.message||'Не удалось выполнить перевод. Попробуй ещё раз.';status.classList.add('error')}
+   finally{button.textContent='Перевести BloCoin';updateWalletSendState()}
+  });
+  el('blockWalletRefresh').addEventListener('click',refreshWallet);
   el('blockIdGoogleConnect').addEventListener('click',async()=>{
    const button=el('blockIdGoogleConnect'),status=el('blockIdGoogleStatus');
    button.disabled=true;button.textContent='Подключаем…';
