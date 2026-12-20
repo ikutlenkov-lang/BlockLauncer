@@ -50,7 +50,7 @@
   const labels = {direct_message:'Сообщения',group_message:'Группы',game_invite:'Игры',incoming_call:'Звонки',blovita:'BloVita',system:'BLOCK'};
   let client = null, userId = null, channel = null, rows = [], filter = 'all', loading = false;
   let overlay, list, badge, button, count = 0;
-  let realtimeRefreshTimer = 0;
+  let realtimeRefreshTimer = 0, refreshVersion = 0;
 
   function scheduleRealtimeRefresh(){
     if (realtimeRefreshTimer) clearTimeout(realtimeRefreshTimer);
@@ -142,20 +142,32 @@
   }
   async function refresh(){
     if (!client || !userId) return;
+    const requestVersion = ++refreshVersion;
+    const requestClient = client;
+    const requestUserId = userId;
     loading = true; render();
-    const [itemsResult, countResult] = await Promise.all([
-      client.from('block_notifications').select('id,type,title,body,url,metadata,read_at,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(60),
-      client.from('block_notifications').select('id',{count:'exact',head:true}).eq('user_id',userId).is('read_at',null)
-    ]);
-    loading = false;
-    if (itemsResult.error) {
-      list.innerHTML='<div class="bn-empty"><span class="bn-emptyicon">⚠️</span>Не удалось загрузить уведомления.<br>Проверь подключение и попробуй ещё раз.</div>';
-      console.warn('[BLOCK notifications]',itemsResult.error);
-      return;
+    try {
+      const [itemsResult, countResult] = await Promise.all([
+        requestClient.from('block_notifications').select('id,type,title,body,url,metadata,read_at,created_at').eq('user_id',requestUserId).order('created_at',{ascending:false}).limit(60),
+        requestClient.from('block_notifications').select('id',{count:'exact',head:true}).eq('user_id',requestUserId).is('read_at',null)
+      ]);
+      if (requestVersion !== refreshVersion || requestUserId !== userId) return;
+      if (itemsResult.error) {
+        loading = false;
+        list.innerHTML='<div class="bn-empty"><span class="bn-emptyicon">⚠️</span>Не удалось загрузить уведомления.<br>Проверь подключение и попробуй ещё раз.</div>';
+        console.warn('[BLOCK notifications]',itemsResult.error);
+        return;
+      }
+      rows = itemsResult.data || [];
+      count = countResult.error ? rows.filter(row=>!row.read_at).length : (countResult.count || 0);
+      loading = false;
+      updateBadge(); render();
+    } catch (error) {
+      if (requestVersion !== refreshVersion || requestUserId !== userId) return;
+      loading = false;
+      list.innerHTML='<div class="bn-empty"><span class="bn-emptyicon">⚠️</span>Нет соединения. Попробуем обновить при следующем событии.</div>';
+      console.warn('[BLOCK notifications network]',error);
     }
-    rows = itemsResult.data || [];
-    count = countResult.error ? rows.filter(row=>!row.read_at).length : (countResult.count || 0);
-    updateBadge(); render();
   }
   function updateBadge(){
     if (!badge) return;
@@ -191,6 +203,8 @@
     }
   }
   function stopUser(){
+    refreshVersion++;
+    loading = false;
     if (realtimeRefreshTimer) clearTimeout(realtimeRefreshTimer);
     realtimeRefreshTimer=0;
     if (channel && client) client.removeChannel(channel);
