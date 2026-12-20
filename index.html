@@ -4090,7 +4090,7 @@ authMode();boot();
  <div class="block-portal-wrap" id="blockPortalHome">
   <header class="block-portal-head"><div class="block-portal-brand"><div class="block-portal-mark"><span class="block-winter-hat" aria-hidden="true"></span>B</div><span>BLOCK</span></div><button class="block-id-avatar-button" id="blockIdAvatarButton" type="button" data-block-app="id" aria-label="Открыть BLOCK ID" title="BLOCK ID"><span id="blockIdAvatarContent">👤</span></button></header>
   <section class="block-portal-hero"><div class="block-portal-eyebrow">ТВОЯ ЦИФРОВАЯ ЭКОСИСТЕМА</div><h1>Всё нужное.<br>В одном BLOCK.</h1><p>Общайся, делись моментами, находи интересное и открывай новые сервисы. Выбери приложение, с которого хочешь начать.</p></section>
-  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>15 сервисов BLOCK</span></div>
+  <div class="block-portal-section-title"><h2>Твои приложения</h2><span>16 сервисов BLOCK</span></div>
   <div class="block-portal-grid">
    <button class="block-portal-card" type="button" data-block-app="messenger"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">💬</div><h3>BLOCK MESSENGER</h3><p>Личные сообщения и общение с друзьями.</p></button>
    <button class="block-portal-card" type="button" data-block-app="settings"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⚙️</div><h3>BLOCK SETTINGS</h3><p>Персонализация, фон главного экрана и настройки приложения.</p></button>
@@ -4107,6 +4107,7 @@ authMode();boot();
    <button class="block-portal-card block-animations-tile" type="button" data-block-app="animations"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">✨</div><h3>BLOCK ANIMATIONS</h3><p>Интерактивные эффекты, живые карточки и приятные микровзаимодействия.</p></button>
    <button class="block-portal-card" type="button" data-block-app="performance"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">⚡</div><h3>BLOCK OPTIMIZATIONS</h3><p>Настройки скорости, автоматическая оптимизация и мониторинг нагрузки.</p></button>
    <button class="block-portal-card" type="button" data-block-app="updates"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">📰</div><h3>BLOCK UPDATES</h3><p>История обновлений BLOCK: новые функции, улучшения и исправления.</p></button>
+   <button class="block-portal-card" type="button" data-block-app="maps"><span class="block-portal-arrow">↗</span><div class="block-portal-icon">🗺️</div><h3>BLOCK MAPS</h3><p>Google Карты: поиск мест и реальные маршруты пешком, на автобусе и на машине.</p></button>
   </div>
   
   <section class="block-projects-section" aria-label="Проекты BLOCK">
@@ -4212,6 +4213,7 @@ authMode();boot();
   news:{icon:'📰',title:'BLOCK NEWS',status:'РОССИЙСКИЕ НОВОСТИ · RSS · ВСТРОЕННОЕ ЧТЕНИЕ'},
   utilities:{icon:'⏳',title:'BLOCK UTILITIES',status:'ПОЛЕЗНЫЕ ИНСТРУМЕНТЫ'},
   weather:{icon:'🌦️',title:'BLOCK WEATHER',status:'ПОГОДА · ПРОГНОЗ НА 7 ДНЕЙ · OPEN-METEO'},
+  maps:{icon:'🗺️',title:'BLOCK MAPS',status:'GOOGLE MAPS · ПОИСК И МАРШРУТЫ'},
   calls:{icon:'🎙️',title:'BLOCK CALLS',status:'ГОЛОСОВЫЕ КОМНАТЫ · SUPABASE REALTIME'},
   animations:{icon:'✨',title:'BLOCK ANIMATIONS',status:'ИНТЕРАКТИВНАЯ ЗОНА ЭФФЕКТОВ'},
   performance:{icon:'⚡',title:'BLOCK OPTIMIZATIONS',status:'НАСТРОЙКИ ПРОИЗВОДИТЕЛЬНОСТИ · МОНИТОРИНГ'},
@@ -4219,7 +4221,7 @@ authMode();boot();
  };
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function hideApps(){shell.style.display='none';nav.style.display='none';pages.classList.remove('active');pages.style.display='none';homeButton.hidden=true;homeButton.style.display='none'}
- function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockNewsStop){window.__blockNewsStop();window.__blockNewsStop=null}if(window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(window.__blockCinemaStop){window.__blockCinemaStop();window.__blockCinemaStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';document.body.dataset.blockSection='home';window.blockRenderIdAvatar?.();window.scrollTo({top:0,behavior:'auto'})}
+ function restoreIdeasPanel(){['blockPortalDetailIcon','blockPortalDetailTitle','blockPortalDetailStatus','blockPortalDetailText'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=''})}function showHome(){if(window.__blockNewsStop){window.__blockNewsStop();window.__blockNewsStop=null}if(window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}if(window.__blockPerformanceStop){window.__blockPerformanceStop();window.__blockPerformanceStop=null}if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}if(window.__blockMapsStop){window.__blockMapsStop();window.__blockMapsStop=null}if(window.__blockMusicStop){window.__blockMusicStop();window.__blockMusicStop=null}if(window.__blockCinemaStop){window.__blockCinemaStop();window.__blockCinemaStop=null}if(portal.classList.contains('block-music-open')){portal.classList.remove('block-music-open');const musicShell=detail.querySelector('.block-app-shell');if(musicShell)musicShell.remove()}portal.classList.remove('block-vita-fullscreen');hideApps();portal.style.display='grid';home.style.display='block';detail.style.display='none';document.body.dataset.blockSection='home';window.blockRenderIdAvatar?.();window.scrollTo({top:0,behavior:'auto'})}
  window.blockReturnToEcosystemHome=showHome;
  function detailBase(key,body){
   if(key!=='arcade'&&window.__blockArcadeStop){window.__blockArcadeStop();window.__blockArcadeStop=null}
@@ -4560,7 +4562,166 @@ function openAnimations(){
   refreshTimer=setInterval(()=>{if(activePlace)loadForecast(activePlace)},20*60*1000);
   window.__blockWeatherStop=()=>{clearInterval(refreshTimer);refreshTimer=null;requestVersion++};
  }
- function openCinema(){
+ function openMaps(){
+  const markup = [
+   '<style id="blockMapsStyles">',
+   '#blockMapsApp{max-width:1180px;margin:0 auto;color:#edf4ff;display:grid;gap:13px}',
+   '#blockMapsApp .bm-head{display:flex;align-items:center;justify-content:space-between;gap:12px}',
+   '#blockMapsApp .bm-kicker{font-size:10px;letter-spacing:1.6px;font-weight:900;color:#8dbbff}',
+   '#blockMapsApp h3{margin:4px 0 0;font-size:clamp(23px,4vw,31px)}',
+   '#blockMapsApp .bm-copy{margin:5px 0 0;color:#9fb0ca;font-size:12px;line-height:1.5}',
+   '#blockMapsApp .bm-card{padding:14px;border:1px solid #2e4565;border-radius:18px;background:linear-gradient(145deg,#17263c,#101a2a)}',
+   '#blockMapsApp .bm-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}',
+   '#blockMapsApp label{display:block;color:#b8c9e2;font-size:11px;margin-bottom:6px}',
+   '#blockMapsApp input{width:100%;min-width:0;padding:12px;border:1px solid #304766;border-radius:12px;background:#091321;color:#f5f8ff;font:inherit;font-size:14px}',
+   '#blockMapsApp .bm-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}',
+   '#blockMapsApp .bm-mode{padding:11px 6px;border:1px solid #314966;border-radius:12px;background:#101d30;color:#c4d4eb;font-size:12px;font-weight:750}',
+   '#blockMapsApp .bm-mode.active{background:linear-gradient(135deg,#3979d7,#2856a0);border-color:#83baff;color:#fff;box-shadow:0 7px 18px #1c5db544}',
+   '#blockMapsApp .bm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}',
+   '#blockMapsApp .bm-btn{padding:11px 14px;border:1px solid #385477;border-radius:12px;background:#223650;color:#eaf3ff;font-size:12px;font-weight:750}',
+   '#blockMapsApp .bm-btn.primary{background:linear-gradient(135deg,#83baff,#3978e8);border:0;color:#071323}',
+   '#blockMapsApp .bm-btn:disabled{opacity:.55;cursor:wait}',
+   '#blockMapsApp .bm-status{font-size:12px;color:#a9bdd9;line-height:1.5;min-height:18px;margin-top:9px}',
+   '#blockMapsApp .bm-map{height:min(54vh,560px);min-height:300px;width:100%;overflow:hidden;border:1px solid #344b6a;border-radius:18px;background:#101a29;position:relative}',
+   '#blockMapsApp .bm-map-placeholder{height:100%;display:grid;place-items:center;padding:25px;text-align:center;color:#9fb0ca;font-size:13px;line-height:1.6}',
+   '#blockMapsApp .bm-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}',
+   '#blockMapsApp .bm-summary strong{font-size:18px;color:#fff}',
+   '#blockMapsApp .bm-summary span{font-size:12px;color:#a9bdd9}',
+   '#blockMapsApp .bm-steps{display:grid;gap:8px;margin-top:10px}',
+   '#blockMapsApp .bm-step{padding:10px 12px;border:1px solid #293e5a;border-radius:12px;background:#0b1626;color:#dce9fa;font-size:12px;line-height:1.5}',
+   '#blockMapsApp .bm-key-help{font-size:11px;color:#9fb0ca;line-height:1.55;margin:8px 0 0}',
+   '#blockMapsApp .bm-key-row{display:flex;gap:8px;margin-top:10px}',
+   '#blockMapsApp .bm-key-row input{flex:1}',
+   '#blockMapsApp .bm-disclaimer{font-size:10px;color:#8497b4;line-height:1.5}',
+   '@media(max-width:650px){#blockMapsApp .bm-fields{grid-template-columns:1fr}#blockMapsApp .bm-map{height:48vh;min-height:280px}#blockMapsApp .bm-key-row{flex-direction:column}}',
+   '</style>',
+   '<div id="blockMapsApp">',
+   ' <header class="bm-head"><div><div class="bm-kicker">BLOCK · MAPS</div><h3>Куда направляемся?</h3><p class="bm-copy">Настоящие карты и маршруты Google Maps.</p></div><div aria-hidden="true" style="font-size:34px">🗺️</div></header>',
+   ' <section class="bm-card" id="bmRouteControls">',
+   '  <div class="bm-fields"><div><label for="bmOrigin">Откуда</label><input id="bmOrigin" type="text" maxlength="180" placeholder="Моё местоположение или адрес" autocomplete="street-address"></div><div><label for="bmDestination">Куда</label><input id="bmDestination" type="text" maxlength="180" placeholder="Адрес, место или организация" autocomplete="off"></div></div>',
+   '  <div class="bm-modes" role="group" aria-label="Способ передвижения"><button class="bm-mode active" type="button" data-bm-mode="DRIVING">🚗 Машина</button><button class="bm-mode" type="button" data-bm-mode="TRANSIT">🚌 Автобус</button><button class="bm-mode" type="button" data-bm-mode="WALKING">🚶 Пешком</button></div>',
+   '  <div class="bm-actions"><button class="bm-btn" id="bmUseLocation" type="button">⌖ Моё местоположение</button><button class="bm-btn primary" id="bmBuildRoute" type="button">Построить маршрут</button><button class="bm-btn" id="bmOpenGoogle" type="button">Открыть в Google Картах ↗</button></div>',
+   '  <div class="bm-status" id="bmStatus" role="status" aria-live="polite">Для начала укажи пункт отправления и место назначения.</div>',
+   ' </section>',
+   ' <div class="bm-map" id="bmMap"><div class="bm-map-placeholder">После подключения Google Maps здесь появится интерактивная карта.</div></div>',
+   ' <section class="bm-card" id="bmRouteResult" hidden><div class="bm-summary"><div><span>Расстояние</span><br><strong id="bmDistance">—</strong></div><div><span>Примерное время</span><br><strong id="bmDuration">—</strong></div><div><span>Способ</span><br><strong id="bmModeName">—</strong></div></div><div class="bm-steps" id="bmSteps"></div></section>',
+   ' <section class="bm-card" id="bmKeySetup"><strong>Подключение Google Maps</strong><p class="bm-key-help">Для встроенной карты нужен ключ Google Maps Platform с включёнными Maps JavaScript API и Routes API. Вставь ограниченный ключ ниже. Он сохранится только в этом браузере.</p><div class="bm-key-row"><input id="bmApiKey" type="password" maxlength="240" placeholder="Google Maps API key" autocomplete="off"><button class="bm-btn primary" id="bmSaveKey" type="button">Подключить</button></div><p class="bm-key-help">Ключ браузерный, поэтому его нужно ограничить HTTP-реферерами домена BLOCK и разрешить только нужные Google Maps API. Не используй ключ без ограничений.</p></section>',
+   ' <p class="bm-disclaimer">Время в пути ориентировочное. Автобусные маршруты, расписания и пересадки зависят от доступности транспортных данных Google в конкретном городе.</p>',
+   '</div>'
+  ].join('');
+  const w=detailBase('maps',markup);
+  const $=id=>w.querySelector('#'+id);
+  let map=null,Route=null,activeMode='DRIVING',originPoint=null,polylines=[],requestNo=0;
+  const keyName='block_google_maps_key_v1';
+  const modeNames={DRIVING:'На машине',TRANSIT:'На автобусе',WALKING:'Пешком'};
+  const setStatus=(message,isError=false)=>{const node=$('bmStatus');if(node){node.textContent=message;node.style.color=isError?'#ffaaaa':'#a9bdd9'}};
+  const getKey=()=>{try{return localStorage.getItem(keyName)||''}catch{return ''}};
+  const clearLines=()=>{polylines.forEach(line=>{try{line.setMap(null)}catch{}});polylines=[]};
+  const openGoogle=()=>{
+   const origin=originPoint||$('bmOrigin').value.trim();
+   const destination=$('bmDestination').value.trim();
+   if(!destination){setStatus('Сначала укажи место назначения.',true);return}
+   const params=new URLSearchParams({api:'1',destination:destination,travelmode:activeMode==='DRIVING'?'driving':activeMode==='WALKING'?'walking':'transit'});
+   if(origin){if(typeof origin==='string')params.set('origin',origin);else params.set('origin',origin.lat+','+origin.lng)}
+   window.open('https://www.google.com/maps/dir/?'+params.toString(),'_blank','noopener');
+  };
+  async function loadGoogleMaps(){
+   const key=getKey();
+   if(!key){$('bmKeySetup').hidden=false;setStatus('Добавь Google Maps API key, чтобы включить карту.');return false}
+   $('bmKeySetup').hidden=true;
+   if(!window.google?.maps?.importLibrary){
+    setStatus('Загружаем Google Maps…');
+    await new Promise((resolve,reject)=>{
+     const existing=document.querySelector('script[data-block-google-maps]');
+     if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('Не удалось загрузить Google Maps.')),{once:true});return}
+     const script=document.createElement('script');
+     script.dataset.blockGoogleMaps='1';
+     script.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&v=weekly&language=ru&region=RU';
+     script.async=true;script.defer=true;
+     script.onload=resolve;script.onerror=()=>reject(new Error('Не удалось загрузить Google Maps. Проверь API-ключ и подключение.'));
+     document.head.appendChild(script);
+    });
+   }
+   const libs=await Promise.all([google.maps.importLibrary('maps'),google.maps.importLibrary('routes')]);
+   const MapClass=libs[0].Map;Route=libs[1].Route;
+   if(!map)map=new MapClass($('bmMap'),{center:{lat:55.7961,lng:49.1064},zoom:12,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,clickableIcons:true});
+   return true;
+  }
+  async function buildRoute(){
+   const destination=$('bmDestination').value.trim();
+   const originText=$('bmOrigin').value.trim();
+   if(!destination){setStatus('Укажи, куда нужно добраться.',true);$('bmDestination').focus();return}
+   if(!originPoint&&!originText){setStatus('Укажи начальную точку или нажми «Моё местоположение».',true);$('bmOrigin').focus();return}
+   const version=++requestNo,button=$('bmBuildRoute');
+   button.disabled=true;setStatus('Рассчитываем маршрут…');
+   try{
+    if(!await loadGoogleMaps())return;
+    const request={origin:originPoint||originText,destination:destination,travelMode:activeMode,fields:['path','distanceMeters','durationMillis','legs.steps.instructions','legs.steps.distanceMeters','legs.steps.transitDetails','viewport']};
+    if(activeMode==='DRIVING')request.routingPreference='TRAFFIC_AWARE';
+    if(activeMode==='TRANSIT')request.departureTime=new Date();
+    const result=await Route.computeRoutes(request);
+    if(version!==requestNo)return;
+    const route=result.routes?.[0];
+    if(!route)throw new Error('Google не нашёл маршрут для выбранного способа передвижения.');
+    clearLines();
+    polylines=route.createPolylines();
+    polylines.forEach(line=>line.setMap(map));
+    try{if(route.viewport)map.fitBounds(route.viewport);else if(route.path?.length){const bounds=new google.maps.LatLngBounds();route.path.forEach(point=>bounds.extend(point));map.fitBounds(bounds)}}catch{}
+    const distance=Number(route.distanceMeters||0),duration=Number(route.durationMillis||0);
+    $('bmDistance').textContent=distance>=1000?(distance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':Math.round(distance)+' м';
+    const minutes=Math.max(1,Math.round(duration/60000));
+    $('bmDuration').textContent=minutes>=60?Math.floor(minutes/60)+' ч '+(minutes%60)+' мин':minutes+' мин';
+    $('bmModeName').textContent=modeNames[activeMode];
+    const steps=(route.legs||[]).flatMap(leg=>leg.steps||[]);
+    $('bmSteps').innerHTML=steps.slice(0,18).map((step,index)=>{
+     const clean=String(step.instructions||'Продолжайте движение').replace(/<[^>]*>/g,'').trim();
+     const metres=Number(step.distanceMeters||0);
+     const distanceText=metres>=1000?(metres/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':metres?Math.round(metres)+' м':'';
+     return '<div class="bm-step"><b>'+(index+1)+'.</b> '+esc(clean)+(distanceText?' <span style="color:#91a8c8">· '+esc(distanceText)+'</span>':'')+'</div>';
+    }).join('')||'<div class="bm-step">Маршрут построен. Следуй синей линии на карте.</div>';
+    $('bmRouteResult').hidden=false;
+    setStatus('Маршрут построен. Время рассчитано по данным Google Maps.');
+   }catch(error){
+    if(version!==requestNo)return;
+    console.error('[BLOCK Maps]',error);
+    setStatus((error?.message||'Не удалось построить маршрут.')+' Проверь, включён ли Routes API.',true);
+   }finally{if(version===requestNo)button.disabled=false}
+  }
+  $('bmSaveKey').addEventListener('click',async()=>{
+   const key=$('bmApiKey').value.trim();
+   if(!key){setStatus('Вставь API-ключ Google Maps.',true);return}
+   try{localStorage.setItem(keyName,key)}catch{setStatus('Браузер запретил сохранить ключ. Проверь настройки сайта.',true);return}
+   $('bmApiKey').value='';$('bmKeySetup').hidden=true;
+   try{await loadGoogleMaps();setStatus('Google Maps подключена. Теперь можно строить маршруты.')}catch(error){$('bmKeySetup').hidden=false;setStatus(error?.message||'Не удалось подключить Google Maps.',true)}
+  });
+  $('bmUseLocation').addEventListener('click',()=>{
+   if(!navigator.geolocation){setStatus('Это устройство не поддерживает определение местоположения.',true);return}
+   const button=$('bmUseLocation');button.disabled=true;setStatus('Определяем текущее местоположение…');
+   navigator.geolocation.getCurrentPosition(position=>{
+    originPoint={lat:position.coords.latitude,lng:position.coords.longitude};
+    $('bmOrigin').value='Моё местоположение';button.disabled=false;
+    setStatus('Начальная точка определена. Теперь выбери место назначения.');
+   },error=>{
+    button.disabled=false;
+    setStatus(error.code===1?'Разреши BLOCK доступ к местоположению в настройках браузера.':'Не удалось определить местоположение. Можно ввести адрес вручную.',true);
+   },{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+  });
+  $('bmOrigin').addEventListener('input',()=>{originPoint=null});
+  $('bmBuildRoute').addEventListener('click',buildRoute);
+  $('bmDestination').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();buildRoute()}});
+  $('bmOrigin').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('bmDestination').focus()}});
+  $('bmOpenGoogle').addEventListener('click',openGoogle);
+  w.querySelectorAll('[data-bm-mode]').forEach(button=>button.addEventListener('click',()=>{
+   activeMode=button.dataset.bmMode;
+   w.querySelectorAll('[data-bm-mode]').forEach(item=>item.classList.toggle('active',item===button));
+   if(!$('bmRouteResult').hidden&&$('bmDestination').value.trim())buildRoute();
+  }));
+  $('bmKeySetup').hidden=!!getKey();
+  if(getKey())loadGoogleMaps().then(()=>setStatus('Google Maps готова. Введи маршрут.')).catch(error=>{$('bmKeySetup').hidden=false;setStatus(error?.message||'Проверь API-ключ.',true)});
+  window.__blockMapsStop=()=>{requestNo++;clearLines();map=null;Route=null};
+ }
+
+function openCinema(){
   const markup=`
    <style id="blockCinemaStyles">
     #blockCinemaApp{max-width:1080px;margin:0 auto;padding:0 0 28px;color:#eff5ff}#blockCinemaApp *{box-sizing:border-box}
@@ -5838,6 +5999,8 @@ function openUtilities(){
   if(window.__blockSnakeStop){window.__blockSnakeStop();window.__blockSnakeStop=null}
   if(window.__blockUtilitiesStop){window.__blockUtilitiesStop();window.__blockUtilitiesStop=null}
   if(window.__blockWeatherStop){window.__blockWeatherStop();window.__blockWeatherStop=null}
+  if(window.__blockMapsStop){window.__blockMapsStop();window.__blockMapsStop=null}
+  if(key==='maps'){openMaps();return}
   if(key==='weather'){openWeather();return}
   if(key==='vita'){const t=document.getElementById('blockVitaTemplate');portal.classList.add('block-vita-fullscreen');detailBase('vita',t.innerHTML);const back=document.getElementById('vitaBackToBlock');if(back)back.addEventListener('click',()=>window.blockReturnToEcosystemHome?.(),{once:true});const vita=document.getElementById('blockVitaApp');if(vita){['winter','spring','summer','autumn'].forEach(season=>vita.classList.toggle('block-vita-season-'+season,portal.classList.contains('block-season-'+season)))}if(window.blockVitaMount)Promise.resolve(window.blockVitaMount()).catch(err=>{console.error('[BloVito mount]',err);const node=document.querySelector('#blockVitaApp #authmsg');if(node)node.textContent='Не удалось запустить BloVito: '+(err?.message||err)});return}
   if(key==='performance'){openPerformance();return}
