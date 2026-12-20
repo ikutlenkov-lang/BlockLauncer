@@ -1905,13 +1905,13 @@ window.BLOCK_ID_BRIDGE={
   if(sessionError)throw sessionError;
   const uid=sessionData?.session?.user?.id;
   if(!uid)return {balance:0,history:[]};
-  const [walletResult,historyResult]=await Promise.all([
-   db.from('blovito_profiles').select('balance').eq('id',uid).single(),
+  const [balanceResult,historyResult]=await Promise.all([
+   db.rpc('block_wallet_ensure'),
    db.from('block_wallet_transfers').select('id,sender_id,recipient_id,sender_username,recipient_username,amount,note,created_at').or('sender_id.eq.'+uid+',recipient_id.eq.'+uid).order('created_at',{ascending:false}).limit(50)
   ]);
-  if(walletResult.error)throw walletResult.error;
+  if(balanceResult.error)throw balanceResult.error;
   if(historyResult.error)throw historyResult.error;
-  return {user_id:uid,balance:Number(walletResult.data?.balance||0),history:historyResult.data||[]};
+  return {user_id:uid,balance:Number(balanceResult.data||0),history:historyResult.data||[]};
  },
  async findWalletRecipient(rawValue){
   await ensureSupabaseClient();
