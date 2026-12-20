@@ -67,4 +67,43 @@ if (!main.includes('BlockBackgroundPlugin')) {
   }
   await writeFile(mainPath, main);
 }
+
+const resRoot = 'android/app/src/main/res';
+await mkdir(join(resRoot, 'drawable'), { recursive: true });
+await mkdir(join(resRoot, 'values'), { recursive: true });
+await mkdir(join(resRoot, 'mipmap-anydpi-v26'), { recursive: true });
+
+await writeFile(join(resRoot, 'values', 'block_launcher_colors.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="block_launcher_background">#0B1020</color>
+</resources>
+`);
+
+await writeFile(join(resRoot, 'drawable', 'block_launcher_foreground.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,22 H59 C76,22 85,31 85,44 C85,52 80,57 72,60 C82,63 87,69 87,77 C87,90 77,86 59,86 H30 Z" />
+    <path
+        android:fillColor="#0B1020"
+        android:pathData="M46,34 H58 C67,34 71,38 71,44 C71,50 67,53 58,53 H46 Z" />
+    <path
+        android:fillColor="#0B1020"
+        android:pathData="M46,65 H59 C69,65 73,68 73,75 C73,81 68,74 59,74 H46 Z" />
+</vector>
+`);
+
+const adaptiveIcon = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/block_launcher_background" />
+    <foreground android:drawable="@drawable/block_launcher_foreground" />
+</adaptive-icon>
+`;
+await writeFile(join(resRoot, 'mipmap-anydpi-v26', 'ic_launcher.xml'), adaptiveIcon);
+await writeFile(join(resRoot, 'mipmap-anydpi-v26', 'ic_launcher_round.xml'), adaptiveIcon);
+
 console.log('BLOCK native foreground message service installed.');
