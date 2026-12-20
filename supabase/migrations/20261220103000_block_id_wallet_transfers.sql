@@ -111,8 +111,8 @@ begin
 
   insert into public.blovito_ledger (user_id, amount, reason, reference_id)
   values
-    (v_sender_id, -p_amount, 'transfer_sent', v_transfer_id::text),
-    (v_recipient_id, p_amount, 'transfer_received', v_transfer_id::text);
+    (v_sender_id, -p_amount, 'transfer_sent', v_transfer_id),
+    (v_recipient_id, p_amount, 'transfer_received', v_transfer_id);
 
   insert into public.blovito_notifications (user_id, title, body, url)
   values (
