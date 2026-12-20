@@ -1911,7 +1911,7 @@ window.BLOCK_ID_BRIDGE={
   ]);
   if(walletResult.error)throw walletResult.error;
   if(historyResult.error)throw historyResult.error;
-  return {balance:Number(walletResult.data?.balance||0),history:historyResult.data||[]};
+  return {user_id:uid,balance:Number(walletResult.data?.balance||0),history:historyResult.data||[]};
  },
  async findWalletRecipient(rawValue){
   await ensureSupabaseClient();
