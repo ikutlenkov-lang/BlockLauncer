@@ -93,7 +93,7 @@ await writeFile(join(resRoot, 'drawable', 'block_launcher_foreground.xml'), `<?x
         android:pathData="M46,34 H58 C67,34 71,38 71,44 C71,50 67,53 58,53 H46 Z" />
     <path
         android:fillColor="#0B1020"
-        android:pathData="M46,65 H59 C69,65 73,68 73,75 C73,81 68,74 59,74 H46 Z" />
+        android:pathData="M46,65 H58 C68,65 73,68 73,75 C73,80 68,82 58,82 H46 Z" />
 </vector>
 `);
 
