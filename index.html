@@ -5150,7 +5150,7 @@ function openUtilities(){
   audio.addEventListener('ended',()=>nextTrack(1));
   audio.addEventListener('error',()=>{setStatus('Аудиопоток не загрузился. Попробуй выбрать другую композицию.');updatePlayButtons()});
   player.addEventListener('click',event=>{if(event.target===player)player.classList.add('hidden')});
-  progressTimer=setInterval(updateProgress,500);
+  // Playback progress is already updated by the audio timeupdate event.
   window.__blockMusicStop=()=>{streamRequestId++;try{audio.pause();audio.removeAttribute('src');audio.load()}catch{}clearInterval(progressTimer);progressTimer=null;player.classList.add('hidden')};
   openTab('search');
  }
