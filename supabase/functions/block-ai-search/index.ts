@@ -63,6 +63,24 @@ function safePublicResultUrl(raw, base) {
   }
 }
 
+function resultUrlKey(raw) {
+  try {
+    const url = new URL(String(raw || ""));
+    url.hash = "";
+    // Tracking parameters do not identify a different article. Preserve all
+    // other parameters because they may change the actual resource.
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^(?:utm_[a-z0-9_]+|fbclid|gclid|dclid|mc_cid|mc_eid|ref_src|ref_url)$/i.test(key)) {
+        url.searchParams.delete(key);
+      }
+    }
+    url.searchParams.sort();
+    return url.href.replace(/\/$/, "");
+  } catch {
+    return String(raw || "");
+  }
+}
+
 function parseJsonResults(data, base) {
   const input = Array.isArray(data?.results) ? data.results : [];
   return input.map(item => {
@@ -612,7 +630,7 @@ Deno.serve(async (req) => {
   }));
   const collected = searchGroups.flat();
   const results = collected
-    .filter((item, index, all) => all.findIndex(other => other.url === item.url) === index);
+    .filter((item, index, all) => all.findIndex(other => resultUrlKey(other.url) === resultUrlKey(item.url)) === index);
   // A named topic is mandatory. If it could not be matched, do not let a
   // generic query word (such as "computer") rescue an unrelated result.
   if (!results.length) {
@@ -632,15 +650,17 @@ Deno.serve(async (req) => {
   // First take one strong result per domain, then fill any remaining slots.
   for (const item of results) {
     const domain = String(item.domain || "").toLowerCase();
-    if (seenUrls.has(item.url) || !domain || seenDomains.has(domain)) continue;
-    seenUrls.add(item.url);
+    const urlKey = resultUrlKey(item.url);
+    if (seenUrls.has(urlKey) || !domain || seenDomains.has(domain)) continue;
+    seenUrls.add(urlKey);
     seenDomains.add(domain);
     unique.push(item);
     if (unique.length >= 4) break;
   }
   for (const item of results) {
-    if (seenUrls.has(item.url)) continue;
-    seenUrls.add(item.url);
+    const urlKey = resultUrlKey(item.url);
+    if (seenUrls.has(urlKey)) continue;
+    seenUrls.add(urlKey);
     unique.push(item);
     if (unique.length >= 6) break;
   }
