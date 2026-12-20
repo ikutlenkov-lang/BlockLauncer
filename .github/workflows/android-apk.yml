@@ -79,7 +79,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           manifest = Path("android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
-          required = ["android.permission.CAMERA", "android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"]
+          required = ["android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION", "android.permission.CAMERA", "android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"]
           missing = [permission for permission in required if permission not in manifest]
           if missing:
               raise SystemExit("Missing Android permissions: " + ", ".join(missing))
