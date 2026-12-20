@@ -4726,7 +4726,7 @@ function openAnimations(){
     routeLayer=L.geoJSON({type:'Feature',properties:{},geometry:route.geometry},{style:{color:'#3988f5',weight:6,opacity:.9}}).addTo(map);map.fitBounds(routeLayer.getBounds().pad(.15));
     const distance=Number(route.distance||0),minutes=Math.max(1,Math.round(Number(route.duration||0)/60));
     $('bmDistance').textContent=distance>=1000?(distance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':Math.round(distance)+' м';
-    $('bmDuration').textContent=minutes>=60?Math.floor(minutes/60)+' ч '+(minutes%60)+' мин:minutes+' мин';
+    $('bmDuration').textContent=minutes>=60?Math.floor(minutes/60)+' ч '+(minutes%60)+' мин':minutes+' мин';
     $('bmModeName').textContent=modeNames[activeMode];
     const steps=(route.legs||[]).flatMap(leg=>leg.steps||[]);
     $('bmSteps').innerHTML=steps.slice(0,18).map((step,index)=>{const m=step.maneuver||{},name=step.name||'Продолжайте движение',instruction=[m.type,m.modifier].filter(Boolean).join(' '),metres=Number(step.distance||0),d=metres>=1000?(metres/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':metres?Math.round(metres)+' м':'';return '<div class="bm-step"><b>'+(index+1)+'.</b> '+esc(instruction?instruction+' — '+name:name)+(d?' <span style="color:#91a8c8">· '+esc(d)+'</span>':'')+'</div>'}).join('')||'<div class="bm-step">Маршрут построен. Следуй синей линии на карте.</div>';
