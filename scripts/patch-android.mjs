@@ -42,7 +42,7 @@ if (!main.includes('BlockBackgroundPlugin')) {
     'import com.getcapacitor.BridgeActivity;',
     'import com.getcapacitor.BridgeActivity;\\nimport com.block.messenger.BlockBackgroundPlugin;'
   );
-  const methodMatch = main.match(/\\bonCreate\\s*\\(/);
+  const methodMatch = main.match(/\bonCreate\s*\(/);
   if (methodMatch) {
     const bodyStart = main.indexOf('{', methodMatch.index);
     if (bodyStart < 0) throw new Error('Не найдено тело MainActivity.onCreate()');
@@ -56,7 +56,7 @@ if (!main.includes('BlockBackgroundPlugin')) {
         'import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;'
       );
     }
-    const classMatch = main.match(/public\\s+class\\s+MainActivity\\s+extends\\s+BridgeActivity\\s*\\{/);
+    const classMatch = main.match(/public\s+class\s+MainActivity\s+extends\s+BridgeActivity\s*\\{/);
     if (!classMatch) throw new Error('Не найден класс MainActivity extends BridgeActivity');
     const bodyStart = classMatch.index + classMatch[0].length - 1;
     main = main.slice(0, bodyStart + 1) +
