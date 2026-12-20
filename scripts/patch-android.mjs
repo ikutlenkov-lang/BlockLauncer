@@ -85,6 +85,7 @@ await writeFile(join(resRoot, 'drawable', 'block_launcher_foreground.xml'), `<?x
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <group android:scaleX="0.64" android:scaleY="0.64" android:pivotX="54" android:pivotY="54">
     <!-- Floating blue voxel cubes -->
     <path android:fillColor="#164BCE" android:pathData="M15,20 L25,14 L35,20 L25,26 Z"/>
     <path android:fillColor="#237BFF" android:pathData="M15,20 L25,26 L25,38 L15,32 Z"/>
@@ -116,6 +117,7 @@ await writeFile(join(resRoot, 'drawable', 'block_launcher_foreground.xml'), `<?x
     <path android:fillColor="#071126" android:pathData="M43,29 L59,29 C65,29 68,31 68,36 C68,40 65,42 59,42 L43,42 Z"/>
     <path android:fillColor="#071126" android:pathData="M43,57 L60,57 C67,57 70,60 70,66 C70,71 67,73 60,73 L43,73 Z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M31,21 L58,21 C67,21 72,24 74,29 C70,26 66,25 59,25 L31,25 Z"/>
+    </group>
 </vector>
 `);
 
