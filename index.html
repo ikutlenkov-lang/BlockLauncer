@@ -6176,9 +6176,9 @@ function openUtilities(){
  <div class="row" id="userbar"></div>
 </header>
 <section id="auth" class="panel auth">
- <h1>Добро пожаловать 👋</h1><p class="muted">Войди или создай аккаунт BloVito. Нужны только никнейм и пароль.</p>
- <div class="stack"><input id="username" class="field" placeholder="Никнейм" maxlength="20" autocomplete="username"><input id="password" class="field" type="password" placeholder="Пароль (от 8 символов)" autocomplete="current-password"><div class="row"><button id="login" style="flex:1">Войти</button><button id="register" class="ghost" style="flex:1">Создать аккаунт</button></div><div id="authmsg" class="muted"></div></div>
- <p class="notice">Не указывай здесь настоящее имя, телефон, адрес или другие личные данные. Для передачи реальных вещей обязательно привлекай родителя или другого доверенного взрослого.</p>
+ <h1>BloVito — часть BLOCK</h1>
+ <p class="muted" id="authmsg">Проверяем единый аккаунт BLOCK…</p>
+ <p class="notice">Отдельная регистрация и отдельный пароль BloVito больше не нужны. Войди в основной аккаунт BLOCK, чтобы открыть маркетплейс.</p>
 </section>
 <main id="app" class="hidden">
 <section class="hero"><div><h1>Покупай. Продавай.<br>Копи BloCoin.</h1><p>Твой мини-маркетплейс. Выставляй вещи, находи интересное и рассчитывайся внутренней валютой.</p></div><div class="stats"><div class="stat"><small>Твой баланс</small><b class="coin" id="balance">0 BloCoin</b></div><div class="stat"><small>Дней подряд</small><b id="streak">0 🔥</b></div></div></section>
@@ -6307,7 +6307,7 @@ const supabase=window.BLOCK_SUPABASE_CLIENT||createClient(URL,KEY,{auth:{persist
 
  let user=null,profile=null,allListings=[],selectedPhotos=[],previewUrls=[],galleryPhotos=[],galleryIndex=0,chatConversations=[],activeConversation=null,purchaseResolver=null;
 const $=id=>root.querySelector('#'+id);
-const emailFor=name=>name.trim().toLowerCase()+'@blovito.app';
+
 let toastTimer=null;
 function toast(t){const box=$('toast');box.textContent=String(t||'Что-то пошло не так.');box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.add('hidden'),5200)}
 function friendlyError(error,fallback='Не удалось выполнить действие. Попробуй ещё раз.'){const raw=String(error?.message||error?.error_description||error||'');if(/недостаточно\s*blo\s*coin|insufficient|not enough.*(coin|balance)|balance.*(low|insufficient)/i.test(raw))return 'Не хватает BloCoin. Проверь баланс и цену объявления.';if(/failed to fetch|networkerror|network request|cors|edge function.*request/i.test(raw))return 'Не удалось связаться с сервером BloVito. Проверь интернет и попробуй ещё раз.';return raw||fallback}
@@ -6331,14 +6331,38 @@ $('purchaseCancel').onclick=$('purchaseCancelBottom').onclick=()=>finishPurchase
 $('purchaseAccept').onclick=()=>finishPurchaseConfirmation(true);
 $('purchaseConfirm').addEventListener('click',e=>{if(e.target===$('purchaseConfirm'))finishPurchaseConfirmation(false)});
 root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('purchaseConfirm').classList.contains('hidden'))finishPurchaseConfirmation(false)});
-async function authDone(session){user=session.user;await loadProfile();$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('userbar').innerHTML='<span class="muted">@'+escapeHtml(profile.username)+'</span><button class="ghost" id="logout">Выйти</button>';$('logout').onclick=logout;await claimDaily();await refreshAll();listen()}
+async function authDone(session){
+ if(!session?.user?.id)throw new Error('Войди в основной аккаунт BLOCK.');
+ user=session.user;
+ const {error:ensureError}=await supabase.rpc('block_vita_ensure_profile');
+ if(ensureError)throw ensureError;
+ await loadProfile();
+ $('auth').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ $('nav').classList.remove('hidden');
+ $('userbar').innerHTML='<span class="muted">BLOCK ID · @'+escapeHtml(profile.username)+'</span>';
+ await claimDaily();
+ await refreshAll();
+ listen();
+}
+function showBlockSignIn(message){
+ user=null;profile=null;activeConversation=null;
+ $('app').classList.add('hidden');$('nav').classList.add('hidden');
+ $('auth').classList.remove('hidden');$('userbar').innerHTML='';
+ $('authmsg').textContent=message||'Войди в BLOCK — BloVito автоматически использует этот же аккаунт.';
+}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadProfile(){const {data,error}=await supabase.from('blovito_profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;paintStats()}
 function paintStats(){$('balance').textContent=profile.balance+' BloCoin';$('streak').textContent=profile.streak+' 🔥'}
-async function claimDaily(){const {data,error}=await supabase.rpc('blovito_claim_daily_bonus');if(error){if(!String(error.message).includes('already claimed'))console.warn(error);return}await loadProfile();toast('+'+data.reward+' BloCoin за вход!'+(data.week_bonus?' Бонус за неделю 🔥':''))}
-async function login(){const n=$('username').value.trim(),p=$('password').value;if(!cleanName(n))throw Error('Никнейм: 3–20 символов, латиница, цифры и _');if(!p)throw Error('Введи пароль');const {data,error}=await supabase.auth.signInWithPassword({email:emailFor(n),password:p});if(error){if(error.message?.toLowerCase().includes('invalid login'))throw Error('Неверный никнейм или пароль. Проверь раскладку. Если аккаунт ещё не создан, нажми «Создать аккаунт».');throw error}await authDone(data.session)}
-async function register(){const n=$('username').value.trim(),p=$('password').value;if(!cleanName(n))throw Error('Никнейм: 3–20 символов, латиница, цифры и _');if(p.length<8)throw Error('Пароль должен быть не короче 8 символов');if(p.length>72)throw Error('Пароль должен быть не длиннее 72 символов');const r=await fetch(URL+'/functions/v1/blovito-register',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({username:n,password:p})});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Error(j.error||'Не удалось создать аккаунт');const {data,error}=await supabase.auth.signInWithPassword({email:emailFor(n),password:p});if(error){if(error.message?.toLowerCase().includes('invalid login'))throw Error('Аккаунт создан, но вход не прошёл. Проверь никнейм и пароль. Если это повторяется, возможно, функция регистрации ещё не обновлена на Supabase.');throw error}await authDone(data.session)}
-async function logout(){await supabase.auth.signOut();user=null;profile=null;activeConversation=null;$('app').classList.add('hidden');$('nav').classList.add('hidden');$('auth').classList.remove('hidden');$('userbar').innerHTML='';$('authmsg').textContent='Ты вышел из аккаунта.'}
+async function claimDaily(){const {data,error}=await supabase.rpc('blovito_claim_daily_bonus');if(error){if(!String(error.message).toLowerCase().includes('already'))console.warn(error);return}await loadProfile();toast('+'+data.reward+' BloCoin за вход!'+(data.week_bonus?' Бонус за неделю 🔥':''))}
+let authSubscription=null;
+async function syncBlockSession(){
+ const {data,error}=await supabase.auth.getSession();
+ if(error)throw error;
+ if(data?.session)await authDone(data.session);
+ else showBlockSignIn();
+}
+
 async function refreshAll(){await loadListings();await loadMy();await loadOrders();await loadNotifications();await loadChats()}
 async function loadListings(){const {data,error}=await supabase.from('blovito_listings').select('*,blovito_profiles(username)').eq('status','active').order('created_at',{ascending:false});if(error){console.error(error);return}allListings=data||[];renderListings()}
 function listingPhotos(x){return Array.isArray(x.image_urls)&&x.image_urls.length?x.image_urls:(x.image_url?[x.image_url]:[])}
@@ -6451,7 +6475,14 @@ async function buy(id){
 async function markReady(id){const {error}=await supabase.rpc('blovito_mark_handed_over',{p_order_id:id});if(error)throw error;toast('Статус обновлён');await refreshAll()}
 async function subscribePush(){if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push не поддерживается этим браузером');const reg=await navigator.serviceWorker.register('./sw.js');const perm=await Notification.requestPermission();if(perm!=='granted')throw Error('Разрешение на уведомления не выдано');const {data}=await supabase.functions.invoke('blovito-push',{body:{action:'get_public_key'}});if(!data?.publicKey)throw Error('Push пока не настроен на сервере');const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(data.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});const j=sub.toJSON();const {error}=await supabase.from('blovito_push_subscriptions').upsert({user_id:user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(error)throw error;toast('Push-уведомления включены')}
 function listen(){supabase.channel('blovito-live-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'blovito_listings'},()=>loadListings()).on('postgres_changes',{event:'INSERT',schema:'public',table:'blovito_notifications',filter:'user_id=eq.'+user.id},()=>loadNotifications()).on('postgres_changes',{event:'INSERT',schema:'public',table:'blovito_messages'},payload=>{loadChats();if(activeConversation&&payload.new.conversation_id===activeConversation.id)loadChatMessages()}).subscribe()}
-$('login').onclick=()=>login().catch(e=>$('authmsg').textContent=e.message);$('register').onclick=()=>register().catch(e=>$('authmsg').textContent=e.message);
+
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){showBlockSignIn('Ты вышел из BLOCK. Войди в BLOCK, чтобы продолжить пользоваться BloVito.');return}
+ if(session?.user&&(!user||String(user.id)!==String(session.user.id))){
+  Promise.resolve().then(()=>authDone(session)).catch(error=>{console.error('[BloVito BLOCK session]',error);showBlockSignIn(error?.message||'Не удалось открыть аккаунт BLOCK.')});
+ }
+});
+syncBlockSession().catch(error=>{console.error('[BloVito BLOCK session]',error);showBlockSignIn(error?.message||'Не удалось проверить вход в BLOCK.')});
 $('search').oninput=renderListings;$('category').onchange=renderListings;
 $('newlisting').onclick=$('newlisting2').onclick=()=>$('modal').classList.remove('hidden');$('closemodal').onclick=()=>$('modal').classList.add('hidden');
 function renderPhotoPreview(){previewUrls.forEach(URL.revokeObjectURL);previewUrls=selectedPhotos.map(file=>URL.createObjectURL(file));const box=$('photopreview');box.innerHTML=selectedPhotos.map((file,i)=>'<div class="preview-tile"><img src="'+previewUrls[i]+'" alt="Предпросмотр фото '+(i+1)+'"><button type="button" data-remove-photo="'+i+'" aria-label="Убрать фото">✕</button></div>').join('');$('photohint').textContent=selectedPhotos.length?('Выбрано фото: '+selectedPhotos.length+'/6. Так они будут выглядеть в объявлении.'):'Добавь несколько фотографий — они появятся здесь до публикации.'}
