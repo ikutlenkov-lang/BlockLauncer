@@ -516,7 +516,10 @@ async function fetchSearx(base, query) {
         },
       });
       if (!response.ok) continue;
-      const contentType = response.headers.get("content-type") || "";
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      // Search responses must be JSON or HTML. Reject unexpected media types
+      // before reading their bodies to avoid spending bandwidth on binary data.
+      if (!/(?:application\/json|text\/html|application\/xhtml\+xml)/i.test(contentType)) continue;
       const text = await readResponseTextLimited(response, 900000);
       if (!text) continue;
       if (format === "json" || contentType.includes("application/json")) {
