@@ -6331,8 +6331,11 @@ $('purchaseCancel').onclick=$('purchaseCancelBottom').onclick=()=>finishPurchase
 $('purchaseAccept').onclick=()=>finishPurchaseConfirmation(true);
 $('purchaseConfirm').addEventListener('click',e=>{if(e.target===$('purchaseConfirm'))finishPurchaseConfirmation(false)});
 root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('purchaseConfirm').classList.contains('hidden'))finishPurchaseConfirmation(false)});
+let sessionBootUserId=null;
 async function authDone(session){
  if(!session?.user?.id)throw new Error('Войди в основной аккаунт BLOCK.');
+ if(sessionBootUserId===session.user.id)return;
+ sessionBootUserId=session.user.id;
  user=session.user;
  const {error:ensureError}=await supabase.rpc('block_vita_ensure_profile');
  if(ensureError)throw ensureError;
@@ -6346,7 +6349,7 @@ async function authDone(session){
  listen();
 }
 function showBlockSignIn(message){
- user=null;profile=null;activeConversation=null;
+ user=null;profile=null;activeConversation=null;sessionBootUserId=null;
  $('app').classList.add('hidden');$('nav').classList.add('hidden');
  $('auth').classList.remove('hidden');$('userbar').innerHTML='';
  $('authmsg').textContent=message||'Войди в BLOCK — BloVito автоматически использует этот же аккаунт.';
