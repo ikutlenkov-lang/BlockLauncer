@@ -463,9 +463,17 @@ function validSearxInstances() {
 
 async function readResponseTextLimited(response, maxBytes) {
   const declaredLength = Number(response.headers.get("content-length") || "0");
-  if (declaredLength > maxBytes) return "";
+  // Reject oversized responses before buffering and explicitly cancel the body
+  // so the upstream connection does not keep transferring unused data.
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    try { await response.body?.cancel(); } catch {}
+    return "";
+  }
   const reader = response.body?.getReader();
-  if (!reader) return "";
+  if (!reader) {
+    try { await response.body?.cancel(); } catch {}
+    return "";
+  }
   const chunks = [];
   let total = 0;
   try {
@@ -481,6 +489,7 @@ async function readResponseTextLimited(response, maxBytes) {
       if (slice.length < bytes.length || total >= maxBytes) break;
     }
   } finally {
+    // Cancel both when the byte cap is reached and when the stream ends early.
     try { await reader.cancel(); } catch {}
   }
   const joined = new Uint8Array(total);
