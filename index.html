@@ -2793,10 +2793,12 @@ loadLauncherSettings();
 
 
 /* BLOCK LIVE social feed */
-let blockLiveSelectedFile=null,blockLiveSelectedMime=null,blockLiveRefreshTimer=null,blockLiveLoading=false;
+let blockLiveSelectedFile=null,blockLiveSelectedMime=null,blockLiveRefreshTimer=null,blockLiveLoading=false,blockLiveCleanupLastAt=0;
 function blockLiveAvatar(user){const name=esc(user?.username||'B');return user?.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="">':esc(name.slice(0,1).toUpperCase())}
 function blockLiveTime(value){const d=new Date(value);return isNaN(d.getTime())?'':d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 async function blockLiveCleanup(){
+ const now=Date.now();
+ if(now-blockLiveCleanupLastAt<10*60*1000)return;
  try{
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
@@ -2808,6 +2810,7 @@ async function blockLiveCleanup(){
    const {error:removeError}=await db.storage.from('block-live-images').remove(paths.slice(i,i+100));
    if(removeError)console.warn('Block Live image cleanup:',removeError.message);
   }
+  blockLiveCleanupLastAt=Date.now();
  }catch(e){console.warn('Block Live expiry cleanup:',e.message)}
 }
 async function blockLiveLoad(){
