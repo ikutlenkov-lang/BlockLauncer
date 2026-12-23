@@ -229,16 +229,27 @@ function querySubjectMatch(query, title, evidence = "") {
   return titleHits >= 1 && (titleHits + evidenceHits) >= 2;
 }
 
+function isFreshnessSensitiveQuery(query) {
+  return /(?:сейчас|сегодня|вчера|на этой неделе|последн(?:ие|их|яя|юю)|свеж(?:ие|ая|ую)|актуальн(?:ые|ая|ую)|новост|обновлен|релиз|вышел|вышла|вышли|цена|стоимость|сколько стоит|в наличии|доступен ли|работает ли)/i.test(String(query || ""));
+}
+
+function publishedAgeDays(value) {
+  if (!value) return null;
+  const timestamp = Date.parse(String(value));
+  if (!Number.isFinite(timestamp)) return null;
+  const age = (Date.now() - timestamp) / 86400000;
+  return age < -1 ? null : Math.max(0, age);
+}
+
 function filterRelevantResults(query, results) {
   const profile = querySubjectProfile(query);
   if (!profile.entity && !profile.terms.length) return [];
 
   const asksForNews = /новост|событи|что произошло|что случилось|сводка дня|последние события/i.test(query);
+  const freshnessSensitive = isFreshnessSensitiveQuery(query);
   const broadNewsTitle = /новост|событи[яй]|происшеств|политик[аи]|дайджест/i;
 
   return results.map((item, index) => {
-    // Reject irrelevant titles before ranking. In particular, "computer" alone
-    // cannot make an operating-system article relevant to a GTA 6 question.
     if (!querySubjectMatch(query, item.title, item.snippet)) return null;
     const wanted = profile.terms;
     const titleWords = queryTokens(item.title);
@@ -247,17 +258,22 @@ function filterRelevantResults(query, results) {
     const snippetMatches = wanted.filter(term => snippetWords.some(word => termMatches(term, word))).length;
     if (!asksForNews && broadNewsTitle.test(item.title) && titleMatches === 0 && !profile.entity) return null;
 
+    // Freshness boosts dated recent results but never excludes undated sources.
+    const ageDays = freshnessSensitive ? publishedAgeDays(item.published) : null;
+    const freshnessBonus = ageDays === null ? 0 : ageDays <= 1 ? 5 : ageDays <= 7 ? 4 : ageDays <= 30 ? 2 : ageDays <= 90 ? 1 : 0;
+
     return {
       ...item,
       _relevance: (profile.entity ? 12 : titleMatches * 4 + snippetMatches * 2) +
-        titleMatches + snippetMatches +
-        (/(?:^|\.)(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\.com$/i.test(item.domain || "") ? 4 : 0),
+        titleMatches + snippetMatches + freshnessBonus +
+        (/(?:^|\\.)(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\\.com$/i.test(item.domain || "") ? 4 : 0),
       _position: index,
     };
   }).filter(Boolean)
     .sort((a, b) => b._relevance - a._relevance || a._position - b._position)
     .map(({ _relevance, _position, ...item }) => item);
 }
+
 function looksLikeRequestedLanguage(query, text) {
   const source = String(query || "");
   const snippet = String(text || "");
