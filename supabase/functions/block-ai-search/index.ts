@@ -266,7 +266,7 @@ function filterRelevantResults(query, results) {
       ...item,
       _relevance: (profile.entity ? 12 : titleMatches * 4 + snippetMatches * 2) +
         titleMatches + snippetMatches + freshnessBonus +
-        (/(?:^|\\.)(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\\.com$/i.test(item.domain || "") ? 4 : 0),
+        (/(?:^|\.)(?:rockstargames|playstation|xbox|microsoft|nintendo|steampowered|ea|ubisoft|epicgames|take2games)\.com$/i.test(item.domain || "") ? 4 : 0),
       _position: index,
     };
   }).filter(Boolean)
