@@ -333,11 +333,20 @@ async function readSearchPage(item) {
       signal: controller.signal,
       headers: { "Accept": "text/html,application/xhtml+xml,text/plain;q=0.8" },
     });
-    if (!response.ok) return "";
+    if (!response.ok) {
+      try { await response.body?.cancel(); } catch {}
+      return "";
+    }
     const contentType = response.headers.get("content-type") || "";
-    if (!/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(contentType)) return "";
+    if (!/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(contentType)) {
+      try { await response.body?.cancel(); } catch {}
+      return "";
+    }
     const contentLength = Number(response.headers.get("content-length") || "0");
-    if (contentLength > 420000) return "";
+    if (contentLength > 420000) {
+      try { await response.body?.cancel(); } catch {}
+      return "";
+    }
 
     const reader = response.body?.getReader();
     let raw = "";
@@ -540,11 +549,17 @@ async function fetchSearx(base, query) {
           "User-Agent": "BLOCK-AI-Search/1.1",
         },
       });
-      if (!response.ok) continue;
+      if (!response.ok) {
+        try { await response.body?.cancel(); } catch {}
+        continue;
+      }
       const contentType = (response.headers.get("content-type") || "").toLowerCase();
       // Search responses must be JSON or HTML. Reject unexpected media types
-      // before reading their bodies to avoid spending bandwidth on binary data.
-      if (!/(?:application\/json|text\/html|application\/xhtml\+xml)/i.test(contentType)) continue;
+      // before reading their bodies and release the unused response stream.
+      if (!/(?:application\/json|text\/html|application\/xhtml\+xml)/i.test(contentType)) {
+        try { await response.body?.cancel(); } catch {}
+        continue;
+      }
       const text = await readResponseTextLimited(response, 900000);
       if (!text) continue;
       if (format === "json" || contentType.includes("application/json")) {
