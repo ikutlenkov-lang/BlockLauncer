@@ -7972,7 +7972,25 @@ html[data-block-performance="low"] .group-poll-modal{-webkit-backdrop-filter:non
  applyLanguage(saved);
  select.addEventListener('change',()=>applyLanguage(select.value));
  document.getElementById('resetSettings')?.addEventListener('click',()=>setTimeout(()=>applyLanguage('ru'),0));
- const observer=new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateText(record.target);for(const n of record.addedNodes||[])if(n.nodeType===Node.ELEMENT_NODE||n.nodeType===Node.TEXT_NODE)scan(n)}});
+ const pendingRoots=new Set(),pendingText=new Set();
+ let translationFrame=0;
+ function flushTranslationChanges(){
+  translationFrame=0;
+  const roots=[...pendingRoots];pendingRoots.clear();
+  const topRoots=roots.filter(node=>!roots.some(other=>other!==node&&other.nodeType===Node.ELEMENT_NODE&&other.contains(node)));
+  for(const root of topRoots)if(root.isConnected)scan(root);
+  for(const node of pendingText){
+   if(!topRoots.some(root=>root===node||(root.nodeType===Node.ELEMENT_NODE&&root.contains(node)))&&node.isConnected)translateText(node);
+  }
+  pendingText.clear();
+ }
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='characterData')pendingText.add(record.target);
+   for(const node of record.addedNodes||[])if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)pendingRoots.add(node);
+  }
+  if(!translationFrame)translationFrame=requestAnimationFrame(flushTranslationChanges);
+ });
  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
  window.BlockLanguage={get:lang,set:applyLanguage,translations};
 })();
