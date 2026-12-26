@@ -2317,7 +2317,7 @@ $('gameBoard').addEventListener('click',async e=>{
 });
 
 function callStatus(text){$('friendState').textContent=text}
-async function preparePeer(callId){activeCallId=callId;pendingIce=[];pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});pc.onicecandidate=e=>{if(e.candidate&&activeCallId===callId)sendCallSignal('ice',{candidate:e.candidate.toJSON()},callId).catch(()=>{})};pc.ontrack=e=>{let audio=$('remoteCallAudio');if(!audio){audio=document.createElement('audio');audio.id='remoteCallAudio';audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio)}audio.srcObject=e.streams[0];audio.play().catch(()=>toast('Нажми на страницу, чтобы включить звук'))};pc.onconnectionstatechange=()=>{if(!pc)return;if(pc.connectionState==='connected'){callStatus('Идёт голосовой звонок');$('hangupBtn').classList.remove('hidden')}if(['failed','disconnected','closed'].includes(pc.connectionState)&&activeCallId===callId)endVoiceCall(false)};localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});localStream.getTracks().forEach(track=>pc.addTrack(track,localStream))}
+async function preparePeer(callId){activeCallId=callId;pendingIce=[];pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun3.l.google.com:19302'}],iceTransportPolicy:'all',iceCandidatePoolSize:8});pc.onicecandidate=e=>{if(e.candidate&&activeCallId===callId)sendCallSignal('ice',{candidate:e.candidate.toJSON()},callId).catch(()=>{})};pc.ontrack=e=>{let audio=$('remoteCallAudio');if(!audio){audio=document.createElement('audio');audio.id='remoteCallAudio';audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio)}audio.srcObject=e.streams[0];audio.play().catch(()=>toast('Нажми на страницу, чтобы включить звук'))};pc.onconnectionstatechange=()=>{if(!pc)return;if(pc.connectionState==='connected'){callStatus('Идёт голосовой звонок');$('hangupBtn').classList.remove('hidden')}if(['failed','disconnected','closed'].includes(pc.connectionState)&&activeCallId===callId)endVoiceCall(false)};localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});localStream.getTracks().forEach(track=>pc.addTrack(track,localStream))}
 async function startVoiceCall(){if(!friend||callBusy)return;if(!navigator.mediaDevices?.getUserMedia){toast('Нужен браузер с доступом к микрофону и HTTPS');return}callBusy=true;const callId=crypto.randomUUID();try{let callSettings={};try{callSettings=JSON.parse(localStorage.getItem('block_launcher_settings_v1')||'{}')}catch{}if(callSettings.calls!==false){try{const {error:pushError}=await db.from('call_push_events').insert({sender_id:me.id,receiver_id:friend.id,call_id:callId,caller_name:me.username||'Пользователь BLOCK'});if(pushError)console.warn('[BLOCK Call Push]',pushError.message)}catch(pushError){console.warn('[BLOCK Call Push]',pushError)}}await callChannelReady;await preparePeer(callId);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendCallSignal('offer',{sdp:pc.localDescription},callId);$('hangupBtn').classList.remove('hidden');$('voiceCallBtn').classList.add('hidden');callStatus('Вызов… Ожидаем ответа');toast('Звоним…')}catch(err){toast('Не удалось начать звонок: '+(err.message||err));await endVoiceCall(false)}finally{callBusy=false}}
 async function acceptVoiceCall(callId,offer){if(callBusy)return;callBusy=true;try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Для звонка нужен HTTPS и доступ к микрофону');incomingCallId=callId;await callChannelReady;await preparePeer(callId);await pc.setRemoteDescription(new RTCSessionDescription(offer));for(const c of pendingIce.splice(0))try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch{}const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendCallSignal('answer',{sdp:pc.localDescription},callId);$('hangupBtn').classList.remove('hidden');$('voiceCallBtn').classList.add('hidden');callStatus('Подключаем голосовой звонок…')}catch(err){toast('Не удалось принять звонок: '+(err.message||err));await endVoiceCall(false)}finally{callBusy=false}}
 async function handleCallSignal(p){const id=String(p.callId);if(p.type==='offer'){if(pc||callBusy){await sendCallSignal('busy',{},id).catch(()=>{});return}incomingCallId=id;const accept=window.confirm('Входящий голосовой звонок в BLOCK. Принять?');if(accept)await acceptVoiceCall(id,p.data.sdp);else{await sendCallSignal('reject',{},id).catch(()=>{});incomingCallId=null}return}if(id!==String(activeCallId))return;if(p.type==='answer'&&pc){await pc.setRemoteDescription(new RTCSessionDescription(p.data.sdp));for(const c of pendingIce.splice(0))try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch{}callStatus('Подключаем голосовой звонок…')}else if(p.type==='ice'&&p.data?.candidate){if(pc?.remoteDescription)try{await pc.addIceCandidate(new RTCIceCandidate(p.data.candidate))}catch{}else pendingIce.push(p.data.candidate)}else if(p.type==='hangup'||p.type==='reject'){toast(p.type==='reject'?'Звонок отклонён':'Собеседник завершил звонок');await endVoiceCall(false)}else if(p.type==='busy'){toast('Собеседник сейчас занят');await endVoiceCall(false)}}
@@ -2961,7 +2961,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 /* BLOCK CALLS — Supabase Realtime + WebRTC */
-const blockCallIce={urls:'stun:stun.l.google.com:19302'};
+const blockCallIce=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun3.l.google.com:19302'}];
 function blockCallError(message){$('callLobbyError').textContent=message||''}
 function blockCallRoomName(v){return String(v||'').trim().replace(/\s+/g,' ').toLowerCase()}
 function blockCallUserInfo(){return {user_id:String(me.id),username:me.username||'Участник BLOCK',avatar_url:me.avatar_url||null,muted:blockCallMuted,camera:!!blockCallCameraTrack}}
@@ -2996,7 +2996,7 @@ async function blockCallSend(to,kind,data){
 }
 async function blockCallEnsurePeer(uid,user){
  uid=String(uid);if(uid===String(me.id))return null;if(blockCallPeers.has(uid))return blockCallPeers.get(uid);
- const pc=new RTCPeerConnection({iceServers:[blockCallIce,{urls:'stun:stun1.l.google.com:19302'}]});
+ const pc=new RTCPeerConnection({iceServers:blockCallIce,iceTransportPolicy:'all',iceCandidatePoolSize:8});
  pc._iceQueue=[];pc._remoteStream=new MediaStream();pc._videoSender=pc.addTransceiver('video',{direction:'sendrecv'}).sender;
  if(blockCallLocalStream)blockCallLocalStream.getAudioTracks().forEach(t=>pc.addTrack(t,blockCallLocalStream));
  if(blockCallCameraTrack)await pc._videoSender.replaceTrack(blockCallCameraTrack);
@@ -3259,8 +3259,13 @@ async function blockDirectCreatePeer(){
  const pc=new RTCPeerConnection({
   iceServers:[
    {urls:'stun:stun.cloudflare.com:3478'},
-   {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}
+   {urls:'stun:stun.l.google.com:19302'},
+   {urls:'stun:stun1.l.google.com:19302'},
+   {urls:'stun:stun2.l.google.com:19302'},
+   {urls:'stun:stun3.l.google.com:19302'}
   ],
+  iceTransportPolicy:'all',
+  iceCandidatePoolSize:8,
   bundlePolicy:'max-bundle',
   rtcpMuxPolicy:'require'
  });
