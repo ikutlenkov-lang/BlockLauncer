@@ -2621,11 +2621,19 @@ async function voteGroupPoll(pollId,choice){
  try{const {data,error}=await db.from('block_group_messages').insert({group_id:activeGroup.id,sender_id:me.id,content:'BLOCK_VOTE:'+pollId+':'+choice}).select().single();if(error)throw error;await renderGroupMessage(data)}
  catch(err){toast('Не удалось отправить голос: '+errorText(err))}
 }
+const groupMessageLoads=new Map();
 async function loadGroupMessages(silent=false){
   if(!activeGroup)return;
-  const {data,error}=await db.from('block_group_messages').select('id,group_id,sender_id,content,created_at').eq('group_id',activeGroup.id).order('created_at',{ascending:true}).limit(300);
-  if(error){if(!silent)toast('Не удалось загрузить сообщения группы: '+errorText(error));return}
-  for(const m of data||[])await renderGroupMessage(m);
+  const groupId=String(activeGroup.id);
+  if(groupMessageLoads.has(groupId))return groupMessageLoads.get(groupId);
+  const load=(async()=>{
+    const {data,error}=await db.from('block_group_messages').select('id,group_id,sender_id,content,created_at').eq('group_id',groupId).order('created_at',{ascending:true}).limit(300);
+    if(error){if(!silent)toast('Не удалось загрузить сообщения группы: '+errorText(error));return}
+    for(const m of data||[])await renderGroupMessage(m);
+  })();
+  groupMessageLoads.set(groupId,load);
+  try{return await load}
+  finally{if(groupMessageLoads.get(groupId)===load)groupMessageLoads.delete(groupId)}
 }
 async function sendGroupMessage(){
   const content=$('groupMessageInput').value.trim();if(!content||!activeGroup)return;
