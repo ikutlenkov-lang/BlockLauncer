@@ -1,3 +1,5 @@
+import { getSearchTimeRange } from "../_shared/search-freshness.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "apikey, x-client-info, content-type",
@@ -526,7 +528,7 @@ async function readResponseTextLimited(response, maxBytes) {
   return new TextDecoder("utf-8").decode(joined);
 }
 
-async function fetchSearx(base, query) {
+async function fetchSearx(base, query, timeRange = null) {
   // Many public instances disable JSON output. Their normal /search response
   // is HTML, so the HTML fallback must omit the "format" parameter entirely.
   for (const format of ["json", "html"]) {
@@ -535,6 +537,7 @@ async function fetchSearx(base, query) {
     url.searchParams.set("categories", "general");
     url.searchParams.set("language", "ru-RU");
     url.searchParams.set("safesearch", "1");
+    if (timeRange) url.searchParams.set("time_range", timeRange);
     if (format === "json") url.searchParams.set("format", "json");
 
     const controller = new AbortController();
@@ -668,7 +671,7 @@ Deno.serve(async (req) => {
   // Each engine now receives one formulation; every request remains parallel.
   const searchGroups = await Promise.all(instances.slice(0, 4).map(async (base, index) => {
     const variant = queryVariants[index] || query;
-    const found = await fetchSearx(base, variant);
+    const found = await fetchSearx(base, variant, getSearchTimeRange(query));
     return filterRelevantResults(query, found);
   }));
   const collected = searchGroups.flat();
