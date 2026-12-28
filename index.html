@@ -1848,6 +1848,7 @@ window.BLOCK_APP_BRIDGE={
  get db(){return db},
  get me(){return me},
  setMe(value){if(value)me=value},
+ openProfileChat:async(user,callNow=false)=>{await openFriend(user);if(callNow){const button=document.getElementById('friendCallBtn');if(button&&!button.classList.contains('hidden'))button.click()}},
  get presenceChannel(){return presenceChannel},
  get blockArcadeChannel(){return blockArcadeChannel},
  set blockArcadeChannel(value){blockArcadeChannel=value},
@@ -8135,6 +8136,94 @@ html[data-block-performance="low"] .group-poll-modal{-webkit-backdrop-filter:non
  window.BlockLanguage={get:lang,set:applyLanguage,translations};
 })();
 </script>
+
+<script>
+(()=>{'use strict';
+const PROFILE_BASE='/profile/';
+const ID_RE=/^[A-HJ-NP-Z2-9]{4}$/;
+const escHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const profileIdFromPath=()=>{const match=location.pathname.match(/\/profile\/([A-Za-z0-9]{4})\/?$/);return match?match[1].toUpperCase():''};
+let profileLayer=null,profileUser=null;
+function ensureProfileLayer(){
+ if(profileLayer)return profileLayer;
+ profileLayer=document.createElement('section');
+ profileLayer.id='blockPublicProfileLayer';
+ profileLayer.style.cssText='position:fixed;inset:0;z-index:20000;display:none;overflow:auto;padding:20px;background:radial-gradient(ellipse at 20% 0%,#1a3558,#07101e 70%);color:#f3f6fc;font-family:Inter,system-ui,sans-serif';
+ profileLayer.innerHTML='<div style="width:min(520px,100%);margin:5vh auto;padding:24px;border:1px solid #344966;border-radius:24px;background:linear-gradient(155deg,#192a43,#0d1728);box-shadow:0 24px 90px #0009"><div style="display:flex;align-items:center;gap:12px;margin-bottom:22px"><div style="width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#83baff,#3975df);display:grid;place-items:center;color:#091323;font-size:22px;font-weight:950">B</div><strong style="letter-spacing:2px">BLOCK PROFILE</strong><button id="blockPublicProfileHome" type="button" style="margin-left:auto;background:#243650;border:1px solid #3a5274;border-radius:10px;padding:8px 11px;color:#eaf2ff">Главная</button></div><div id="blockPublicProfileContent" style="text-align:center"><div style="color:#9fb2cf">Загружаем профиль…</div></div></div>';
+ document.body.append(profileLayer);
+ profileLayer.querySelector('#blockPublicProfileHome').addEventListener('click',()=>{history.pushState({},'', '/');profileLayer.style.display='none';});
+ return profileLayer;
+}
+function avatarHtml(user){
+ if(user?.avatar_url)return '<img src="'+escHtml(user.avatar_url)+'" alt="" style="width:104px;height:104px;object-fit:cover;border-radius:30px;border:2px solid #54749d">';
+ return '<div style="width:104px;height:104px;margin:auto;display:grid;place-items:center;border-radius:30px;background:linear-gradient(145deg,#83baff,#3975df);color:#091323;font-size:42px;font-weight:900">'+escHtml((user?.username||'B').slice(0,1).toUpperCase())+'</div>';
+}
+async function showPublicProfile(code){
+ const layer=ensureProfileLayer(),body=layer.querySelector('#blockPublicProfileContent');
+ layer.style.display='block';body.innerHTML='<div style="padding:35px;color:#9fb2cf">Загружаем профиль…</div>';
+ try{
+  if(!ID_RE.test(code))throw new Error('Некорректный BLOCK ID.');
+  const bridge=window.BLOCK_ID_BRIDGE;
+  if(!bridge?.findWalletRecipient)throw new Error('BLOCK ещё запускается. Обнови страницу через несколько секунд.');
+  const user=await bridge.findWalletRecipient(code);
+  if(!user?.id)throw new Error('Пользователь с таким BLOCK ID не найден.');
+  profileUser=user;
+  const signedIn=!!window.BLOCK_APP_BRIDGE?.me?.id;
+  body.innerHTML='<div style="margin:0 auto 16px">'+avatarHtml(user)+'</div><div style="font-size:25px;font-weight:850;overflow-wrap:anywhere">@'+escHtml(user.username||'BLOCK user')+'</div><div style="margin:8px 0;color:#8fbaff;font-size:13px;font-weight:750;letter-spacing:1px">BLOCK ID · '+escHtml(user.block_id||code)+'</div><p style="margin:12px 0 22px;color:#a9bad3;font-size:13px;line-height:1.5">'+escHtml(user.status_text||'Профиль пользователя BLOCK')+'</p><div style="display:grid;gap:10px"><button id="blockPublicChat" type="button" style="padding:13px;border-radius:12px;background:linear-gradient(135deg,#72adff,#3978e8);color:#071323;font-weight:850;border:0">'+(signedIn?'Добавить в чаты':'Войти, чтобы написать')+'</button><button id="blockPublicCall" type="button" '+(signedIn?'':'disabled')+' style="padding:12px;border-radius:12px;background:#243650;border:1px solid #3a5274;color:#eaf2ff;font-weight:750;opacity:'+(signedIn?'1':'.5')+'">☎ Позвонить</button></div><div style="margin-top:16px;color:#7188a8;font-size:11px">Персональная ссылка BLOCK · /profile/'+escHtml(code)+'</div>';
+  body.querySelector('#blockPublicChat').addEventListener('click',async()=>{
+   const app=window.BLOCK_APP_BRIDGE;
+   if(!app?.me?.id){layer.style.display='none';history.pushState({},'','/');document.querySelector('#authScreen')?.scrollIntoView?.();return}
+   try{await app.openProfileChat(user,false);layer.style.display='none'}catch(error){alert(error?.message||'Не удалось открыть чат.')}
+  });
+  body.querySelector('#blockPublicCall').addEventListener('click',async()=>{
+   const app=window.BLOCK_APP_BRIDGE;
+   if(!app?.me?.id)return;
+   try{await app.openProfileChat(user,true);layer.style.display='none'}catch(error){alert(error?.message||'Не удалось начать звонок.')}
+  });
+ }catch(error){
+  body.innerHTML='<div style="padding:30px 8px"><div style="font-size:42px;margin-bottom:12px">👤</div><h2 style="margin:0 0 8px">Профиль не найден</h2><p style="color:#a9bad3;font-size:13px;line-height:1.5">'+escHtml(error?.message||'Не удалось загрузить профиль.')+'</p></div>';
+ }
+}
+function addMyProfileQr(root){
+ if(!root||root.querySelector('#blockIdShareCard'))return;
+ const meta=root.querySelector('#blockIdMeta');
+ if(!meta)return;
+ const card=document.createElement('section');
+ card.id='blockIdShareCard';
+ card.style.cssText='margin:14px 0;padding:18px;border:1px solid #344966;border-radius:18px;background:#111f33;text-align:center';
+ card.innerHTML='<div style="font-weight:850;font-size:15px;margin-bottom:5px">Твоя ссылка BLOCK</div><p style="margin:0 0 12px;color:#91a6c5;font-size:12px">Поделись ссылкой или покажи QR-код, чтобы тебя быстро нашли.</p><div id="blockIdShareUrl" style="overflow-wrap:anywhere;color:#9fc5ff;font-size:12px;margin-bottom:12px"></div><div id="blockIdShareQr" style="display:inline-grid;place-items:center;min-width:190px;min-height:190px;padding:10px;border-radius:12px;background:white"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button id="blockIdShareCopy" type="button" style="padding:10px 13px;border-radius:10px;background:#263b59;color:#e4efff">Копировать ссылку</button><button id="blockIdShareDownload" type="button" style="padding:10px 13px;border-radius:10px;background:#263b59;color:#e4efff">Скачать QR</button></div><div id="blockIdShareStatus" style="margin-top:9px;color:#8fa5c4;font-size:11px"></div>';
+ meta.insertAdjacentElement('afterend',card);
+ const update=()=>{
+  const code=String(root.querySelector('#blockIdCode')?.textContent||'').trim().toUpperCase();
+  if(!ID_RE.test(code))return;
+  const url=location.origin+PROFILE_BASE+code+'/';
+  card.querySelector('#blockIdShareUrl').textContent=url;
+  const qr=card.querySelector('#blockIdShareQr');qr.innerHTML='';
+  if(window.QRCode)new QRCode(qr,{text:url,width:190,height:190,colorDark:'#101827',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  else qr.textContent='QR-библиотека не загрузилась';
+  card.querySelector('#blockIdShareCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);card.querySelector('#blockIdShareStatus').textContent='Ссылка скопирована.'}catch{card.querySelector('#blockIdShareStatus').textContent=url}};
+  card.querySelector('#blockIdShareDownload').onclick=()=>{
+   const canvas=qr.querySelector('canvas'),img=qr.querySelector('img'),data=canvas?.toDataURL('image/png')||img?.src;
+   if(!data){card.querySelector('#blockIdShareStatus').textContent='Сначала дождись создания QR-кода.';return}
+   const a=document.createElement('a');a.href=data;a.download='BLOCK-profile-'+code+'.png';a.click();
+  };
+ };
+ new MutationObserver(update).observe(root,{subtree:true,childList:true,characterData:true});
+ update();
+}
+function scanForIdRoot(){const root=document.querySelector('#blockIdRoot');if(root)addMyProfileQr(root)}
+const observer=new MutationObserver(scanForIdRoot);
+observer.observe(document.body,{subtree:true,childList:true});
+document.addEventListener('click',event=>{
+ const target=event.target.closest?.('[data-block-app="id"]');
+ if(target)setTimeout(scanForIdRoot,80);
+});
+window.addEventListener('popstate',()=>{const code=profileIdFromPath();if(code)void showPublicProfile(code);else if(profileLayer)profileLayer.style.display='none'});
+const initial=profileIdFromPath();
+if(initial){history.replaceState({},'',location.pathname);setTimeout(()=>void showPublicProfile(initial),700)}
+})();
+</script>
+
 </body>
 <!-- BLOCK WINTER PUBLISH REFRESH 2026-12-16 -->
 </html>
