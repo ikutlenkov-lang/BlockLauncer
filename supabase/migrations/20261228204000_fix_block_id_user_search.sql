@@ -1,4 +1,4 @@
-create or replace function public.block_find_user_by_id(p_block_id text)
+create or replace function private.block_find_user_by_id(p_block_id text)
 returns table (
   id uuid,
   username text,
@@ -20,6 +20,25 @@ as $function$
     and p.block_id is not null
     and upper(btrim(p.block_id)) = upper(btrim(coalesce(p_block_id, '')))
   limit 1;
+$function$;
+
+revoke all on function private.block_find_user_by_id(text) from public, anon, authenticated;
+grant usage on schema private to authenticated;
+grant execute on function private.block_find_user_by_id(text) to authenticated;
+
+create or replace function public.block_find_user_by_id(p_block_id text)
+returns table (
+  id uuid,
+  username text,
+  avatar_url text,
+  block_id text
+)
+language sql
+stable
+security invoker
+set search_path = ''
+as $function$
+  select * from private.block_find_user_by_id(p_block_id);
 $function$;
 
 revoke all on function public.block_find_user_by_id(text) from public, anon;
