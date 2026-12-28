@@ -3,6 +3,7 @@ import { build } from 'esbuild';
 
 await mkdir('www', { recursive: true });
 await copyFile('index.html', 'www/index.html');
+await copyFile('404.html', 'www/404.html');
 await copyFile('sw.js', 'www/sw.js');
 await copyFile('block-ai-knowledge.js', 'www/block-ai-knowledge.js');
 await copyFile('block-ai-chat-search.js', 'www/block-ai-chat-search.js');
