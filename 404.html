@@ -8193,9 +8193,11 @@ function addMyProfileQr(root){
  card.style.cssText='margin:14px 0;padding:18px;border:1px solid #344966;border-radius:18px;background:#111f33;text-align:center';
  card.innerHTML='<div style="font-weight:850;font-size:15px;margin-bottom:5px">Твоя ссылка BLOCK</div><p style="margin:0 0 12px;color:#91a6c5;font-size:12px">Поделись ссылкой или покажи QR-код, чтобы тебя быстро нашли.</p><div id="blockIdShareUrl" style="overflow-wrap:anywhere;color:#9fc5ff;font-size:12px;margin-bottom:12px"></div><div id="blockIdShareQr" style="display:inline-grid;place-items:center;min-width:190px;min-height:190px;padding:10px;border-radius:12px;background:white"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button id="blockIdShareCopy" type="button" style="padding:10px 13px;border-radius:10px;background:#263b59;color:#e4efff">Копировать ссылку</button><button id="blockIdShareDownload" type="button" style="padding:10px 13px;border-radius:10px;background:#263b59;color:#e4efff">Скачать QR</button></div><div id="blockIdShareStatus" style="margin-top:9px;color:#8fa5c4;font-size:11px"></div>';
  meta.insertAdjacentElement('afterend',card);
+ let renderedCode='';
  const update=()=>{
   const code=String(root.querySelector('#blockIdCode')?.textContent||'').trim().toUpperCase();
-  if(!ID_RE.test(code))return;
+  if(!ID_RE.test(code)||code===renderedCode)return;
+  renderedCode=code;
   const url=location.origin+PROFILE_BASE+code+'/';
   card.querySelector('#blockIdShareUrl').textContent=url;
   const qr=card.querySelector('#blockIdShareQr');qr.innerHTML='';
