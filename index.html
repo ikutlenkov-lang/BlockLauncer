@@ -1342,21 +1342,26 @@ function blockAuthStorageDb(){
 }
 const blockPersistentAuthStorage={
  async getItem(key){
+  // Read the synchronous browser store first so an older IndexedDB copy can
+  // never override the newest Supabase refresh token.
+  try{
+   const value=localStorage.getItem(key);
+   if(value!==null){
+    try{const d=await blockAuthStorageDb();await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(error){console.warn('[BLOCK auth storage: IndexedDB sync]',error)}
+    return value;
+   }
+  }catch(error){console.warn('[BLOCK auth storage: localStorage read]',error)}
   try{
    const d=await blockAuthStorageDb();
    const value=await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readonly'),req=tx.objectStore('sessions').get(key);req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error)});
-   if(value!==null)return value;
-  }catch(error){console.warn('[BLOCK auth storage: IndexedDB read]',error)}
-  try{
-   const value=localStorage.getItem(key);
-   if(value!==null){try{const d=await blockAuthStorageDb();await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch{}}
+   if(value!==null){try{localStorage.setItem(key,value)}catch{}}
    return value;
-  }catch(error){console.warn('[BLOCK auth storage: localStorage read]',error);return null}
+  }catch(error){console.warn('[BLOCK auth storage: IndexedDB read]',error);return null}
  },
  async setItem(key,value){
   let stored=false;
-  try{const d=await blockAuthStorageDb();await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(String(value),key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});stored=true}catch(error){console.warn('[BLOCK auth storage: IndexedDB write]',error)}
   try{localStorage.setItem(key,String(value));stored=true}catch(error){console.warn('[BLOCK auth storage: localStorage write]',error)}
+  try{const d=await blockAuthStorageDb();await new Promise((resolve,reject)=>{const tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(String(value),key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});stored=true}catch(error){console.warn('[BLOCK auth storage: IndexedDB write]',error)}
   if(!stored)throw new Error('Не удалось сохранить вход на устройстве. Проверь свободное место и настройки хранения браузера.');
  },
  async removeItem(key){
