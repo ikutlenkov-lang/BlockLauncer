@@ -8139,6 +8139,7 @@ html[data-block-performance="low"] .group-poll-modal{-webkit-backdrop-filter:non
 
 <script>
 (()=>{'use strict';
+if(window.BlockLanguage?.translations)Object.assign(window.BlockLanguage.translations,{'Главная':'Home','Загружаем профиль…':'Loading profile…','Некорректный BLOCK ID.':'Invalid BLOCK ID.','Пользователь с таким BLOCK ID не найден.':'No user found with this BLOCK ID.','BLOCK ещё запускается. Обнови страницу через несколько секунд.':'BLOCK is still starting. Refresh the page in a few seconds.','Профиль не найден':'Profile not found','Профиль пользователя BLOCK':'BLOCK user profile','Добавить в чаты':'Open chat','Войти, чтобы написать':'Sign in to message','☎ Позвонить':'☎ Call','Персональная ссылка BLOCK · /profile/':'Personal BLOCK link · /profile/','Твоя ссылка BLOCK':'Your BLOCK link','Поделись ссылкой или покажи QR-код, чтобы тебя быстро нашли.':'Share your link or show the QR code so people can find you quickly.','Копировать ссылку':'Copy link','Скачать QR':'Download QR','Ссылка скопирована.':'Link copied.','QR-библиотека не загрузилась':'QR library did not load','Сначала дождись создания QR-кода.':'Wait for the QR code to finish generating.'});
 const PROFILE_BASE='/profile/';
 const ID_RE=/^[A-HJ-NP-Z2-9]{4}$/;
 const escHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
