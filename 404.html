@@ -1928,6 +1928,14 @@ window.BLOCK_ID_BRIDGE={
   if(error)throw error;
   return Array.isArray(data)?(data[0]||null):(data||null);
  },
+ async getPublicProfile(rawValue){
+  await ensureSupabaseClient();
+  const code=String(rawValue||'').trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{4}$/.test(code))throw new Error('Некорректный BLOCK ID.');
+  const {data,error}=await db.rpc('block_get_public_profile_by_id',{p_block_id:code});
+  if(error)throw error;
+  return Array.isArray(data)?(data[0]||null):(data||null);
+ },
  async sendWalletTransfer(recipientBlockId,amount,note){
   await ensureSupabaseClient();
   const {data,error}=await db.rpc('block_wallet_transfer',{
@@ -8165,9 +8173,8 @@ async function showPublicProfile(code){
  try{
   if(!ID_RE.test(code))throw new Error('Некорректный BLOCK ID.');
   const bridge=window.BLOCK_ID_BRIDGE;
-  if(!bridge?.findWalletRecipient)throw new Error('BLOCK ещё запускается. Обнови страницу через несколько секунд.');
-  if(bridge.getStats)try{await bridge.getStats()}catch{}
-  const user=await bridge.findWalletRecipient(code);
+  if(!bridge?.getPublicProfile)throw new Error('BLOCK ещё запускается. Обнови страницу через несколько секунд.');
+  const user=await bridge.getPublicProfile(code);
   if(!user?.id)throw new Error('Пользователь с таким BLOCK ID не найден.');
   profileUser=user;
   const signedIn=!!window.BLOCK_APP_BRIDGE?.me?.id;
