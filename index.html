@@ -2644,6 +2644,7 @@ async function loadGroups(){
     groups.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='group-item'+(activeGroup&&activeGroup.id===g.group_id?' active':'');b.innerHTML='<span class="group-icon">👥</span><span style="min-width:0"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(g.group_name)+'</strong><small style="color:var(--muted)">'+esc(g.role==='owner'?'Создатель':'Участник')+'</small></span>';b.addEventListener('click',()=>openGroup(g));$('groupsList').appendChild(b)});
   }catch(err){$('groupsError').textContent='Группы пока не подключены. Выполни SQL-файл из GitHub: '+errorText(err);$('groupsList').innerHTML='<div class="group-empty">Нужна настройка Supabase из файла supabase-groups.sql.</div>'}
 }
+window.blockLoadGroups=loadGroups;
 async function openGroup(g){
   activeGroup={id:g.group_id,name:g.group_name};
   $('groupsScreen').classList.add('group-mobile-chat-open');groupMessageIds.clear();$('groupChatTitle').textContent=g.group_name;$('groupChatSubtitle').textContent='Групповой чат BLOCK';$('groupMessageInput').disabled=false;$('groupSendBtn').disabled=false;$('groupAttachBtn').disabled=false;
@@ -3844,8 +3845,7 @@ authMode();boot();
    groupsPanel.style.height='100%';
    groupsPanel.style.maxWidth='980px';
    groupsPanel.style.overflow='auto';
-   if(typeof window.loadGroups==='function')window.loadGroups();
-   else document.getElementById('createGroupBtn')?.click();
+   if(typeof window.blockLoadGroups==='function')window.blockLoadGroups();
   }
   if(tab==='settings'&&settings){
    settings.classList.remove('hidden');
