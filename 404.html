@@ -5180,7 +5180,8 @@ function openUtilities(){
   }
   function closeMusicShare(){if(musicShareLayer)musicShareLayer.classList.add('hidden')}
   function openMusicShare(){if(!currentTrack){setStatus('Сначала выбери композицию.');return}const layer=ensureMusicShareLayer(),url=musicShareUrl(currentTrack),qr=layer.querySelector('#bmShareQr');layer.querySelector('#bmShareTrackTitle').textContent=currentTrack.title||'Без названия';layer.querySelector('#bmShareTrackArtist').textContent=currentTrack.artist||'Неизвестный исполнитель';layer.querySelector('#bmShareCover').src=currentTrack.artwork||'';qr.replaceChildren();if(window.QRCode){try{new QRCode(qr,{text:url,width:190,height:190,colorDark:'#101827',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch{qr.textContent='Не удалось создать QR-код.'}}else qr.textContent='QR-библиотека пока не загрузилась.';layer.querySelector('#bmShareStatus').textContent='';layer.querySelector('#bmShareRecipient').classList.add('hidden');layer.classList.remove('hidden')}
-  async function openSharedMusicTrack(trackId){const id=String(trackId||'').trim();if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){setStatus('Некорректная ссылка на композицию.');return}setStatus('Загружаем композицию по ссылке…');try{const data=await audiusRequest({action:'track',trackId:id});const track=data.track;if(!track?.id)throw new Error('Композиция не найдена в Audius.');queue=[track];queueIndex=0;await playTrack(track,true);setStatus('Композиция открыта по ссылке.')}catch(error){setStatus('Не удалось открыть композицию: '+(error?.message||String(error)))}}
+  async function openSharedMusicTrack(trackId){const id=String(trackId||'').trim();if(!/^[A-Za-z0-9_-]{1,100}$/.test(id))throw new Error('Неверный ID композиции.');setStatus('Загружаем композицию по ссылке…');const data=await audiusRequest({action:'track',trackId:id});const track=data?.track;if(!track?.id||String(track.id)!==id)throw new Error('Композиция с таким ID не найдена.');queue=[track];queueIndex=0;await playTrack(track,true);setStatus('Композиция открыта по ссылке.');return true}
+  function showInvalidMusicLink(){const layer=document.createElement('section');layer.id='bmInvalidMusicLink';layer.style.cssText='position:fixed;inset:0;z-index:250000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#203b60,#07101e 70%);color:#f4f7ff;font-family:Inter,system-ui,sans-serif;text-align:center';layer.innerHTML='<div style="width:min(100%,420px);padding:30px 22px;border:1px solid #ffffff20;border-radius:22px;background:#15243a;box-shadow:0 24px 80px #0008"><div style="font-size:42px;margin-bottom:12px">♫</div><h2 style="margin:0 0 10px;font-size:22px">Вы ввели неправильный ID</h2><p style="margin:0 0 22px;color:#aebed4;font-size:13px;line-height:1.55">Композиция не найдена. Проверь ссылку и попробуй ещё раз.</p><button type="button" id="bmInvalidMusicHome" style="min-height:42px;padding:10px 18px;border:0;border-radius:12px;background:#9bc7ff;color:#10213a;font-weight:800">На главную BLOCK</button></div>';document.body.append(layer);layer.querySelector('#bmInvalidMusicHome').addEventListener('click',()=>{history.pushState({},'', '/BlockLauncer/');layer.remove();showHome()})}
   function updateLikeButtons(){
    const liked=isFavorite(currentTrack);
    $('bmPlayerLike').textContent=liked?'♥':'♡';
@@ -5393,7 +5394,15 @@ function openUtilities(){
   window.__blockMusicStop=()=>{streamRequestId++;try{audio.pause();audio.removeAttribute('src');audio.load()}catch{}clearInterval(progressTimer);progressTimer=null;player.classList.add('hidden')};
   openTab('search');
   window.blockOpenSharedMusicTrack=openSharedMusicTrack;
-  const sharedId=window.__blockPendingMusicTrackId;if(sharedId){window.__blockPendingMusicTrackId=null;setTimeout(()=>void openSharedMusicTrack(sharedId),120)}
+  const musicPathPrefix='/BlockLauncer/music/';
+  if(location.pathname.startsWith(musicPathPrefix)){
+   let rawId=location.pathname.slice(musicPathPrefix.length).split('/')[0]||'';
+   try{rawId=decodeURIComponent(rawId)}catch{rawId=''}
+   if(!rawId||!/^[A-Za-z0-9_-]{1,100}$/.test(rawId)){showInvalidMusicLink()}
+   else{setTimeout(()=>void openSharedMusicTrack(rawId).catch(error=>{console.warn('[BLOCK MUSIC deep link]',error);showInvalidMusicLink()}),120)}
+  }else{
+   const sharedId=window.__blockPendingMusicTrackId;if(sharedId){window.__blockPendingMusicTrackId=null;setTimeout(()=>void openSharedMusicTrack(sharedId).catch(()=>showInvalidMusicLink()),120)}
+  }
  }
  function openAI(){ 
   const w=detailBase('ai',`
