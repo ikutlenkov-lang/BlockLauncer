@@ -2864,6 +2864,8 @@ $('saveCreateGroup').addEventListener('click',async()=>{
 
 async function openGroupManage(g){
  groupManageCurrent=g;groupManageAvatarUrl=g.group_avatar_url||g.avatar_url||null;
+ const canManage=g.role==='owner';
+ $('groupManageName').disabled=!canManage;$('groupManageChooseAvatar').disabled=!canManage;$('groupManageSave').disabled=!canManage;
  $('groupManageError').textContent='';$('groupManageName').value=g.group_name||g.name||'';
  const preview=$('groupManageAvatarPreview');preview.innerHTML=groupManageAvatarUrl?'<img src="'+esc(groupManageAvatarUrl)+'" alt="">':'👥';
  $('groupManageModal').classList.remove('hidden');
