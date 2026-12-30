@@ -2668,7 +2668,19 @@ async function loadGroupMessages(silent=false){
   const load=(async()=>{
     const {data,error}=await db.from('block_group_messages').select('id,group_id,sender_id,content,created_at').eq('group_id',groupId).order('created_at',{ascending:true}).limit(300);
     if(error){if(!silent)toast('Не удалось загрузить сообщения группы: '+errorText(error));return}
-    for(const m of data||[])await renderGroupMessage(m);
+    const messages=data||[];
+    const missingSenderIds=[...new Set(messages
+      .filter(m=>!String(m.content||'').startsWith('BLOCK_VOTE:')&&!groupProfiles[m.sender_id])
+      .map(m=>String(m.sender_id))
+      .filter(Boolean))];
+    if(missingSenderIds.length){
+      const profilesResult=await db.from('profiles').select('id,username').in('id',missingSenderIds);
+      if(!profilesResult.error){
+        for(const profile of profilesResult.data||[])groupProfiles[String(profile.id)]=profile.username||'Участник';
+        for(const id of missingSenderIds)if(!groupProfiles[id])groupProfiles[id]='Участник';
+      }
+    }
+    for(const m of messages)await renderGroupMessage(m);
   })();
   groupMessageLoads.set(groupId,load);
   try{return await load}
