@@ -394,7 +394,7 @@ button,a,label{ -webkit-user-select:none;user-select:none; }
 .block-project-note{font-size:10px;color:#7386a4;margin-top:12px;line-height:1.5}
 @media(max-width:600px){.block-projects-grid{grid-template-columns:1fr}.block-project-card p{min-height:0}}
 
-</style>
+.group-member-picker-modal{position:fixed;inset:0;z-index:12030;display:grid;place-items:center;padding:16px;background:#030712e8;backdrop-filter:blur(14px)}.group-member-picker-card{width:min(480px,100%);max-height:88dvh;display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #3b5272;border-radius:20px;background:linear-gradient(155deg,#1a2941,#0d1728);box-shadow:0 24px 80px #000b}.group-member-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.group-member-picker-head h2{margin:0;font-size:18px}.group-member-picker-head p{margin:4px 0 0;color:#91a6c4;font-size:11px}.group-member-picker-close{width:34px;height:34px;border-radius:10px;background:#ffffff12;color:#fff;font-size:22px}.group-member-picker-search{display:flex;gap:7px}.group-member-picker-search input{flex:1;min-width:0;padding:10px 12px;border:1px solid #344966;border-radius:11px;background:#091322;color:#fff}.group-member-picker-list{min-height:80px;max-height:48dvh;overflow:auto;display:flex;flex-direction:column;gap:7px}.group-member-picker-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid #2c405d;border-radius:12px;background:#101c2e;color:#edf4ff;text-align:left}.group-member-picker-row.selected{border-color:#76b3ff;background:#203b5d}.group-member-picker-row .avatar{width:34px;height:34px}.group-member-picker-row span:nth-child(2){min-width:0;flex:1}.group-member-picker-row small{display:block;color:#91a6c4;font-size:10px;margin-top:3px}.group-member-picker-check{width:22px;height:22px;border:1px solid #6c88aa;border-radius:50%;display:grid;place-items:center}.group-member-picker-row.selected .group-member-picker-check{background:#3978e8;border-color:#80baff}.group-member-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid #2c405d}.group-member-picker-footer small{color:#9db4d3;font-size:11px}.group-member-picker-footer button{padding:10px 13px;font-size:11px}</style>
 <style id="block-motion-system">
 /* BLOCK motion system — smooth, lightweight and mobile-safe */
 @keyframes blockViewIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.992);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
@@ -2702,11 +2702,19 @@ async function loadGroups(){
    const b=document.createElement('button');b.type='button';b.className='group-item'+(activeGroup&&activeGroup.id===g.group_id?' active':'');
    const icon=g.group_avatar_url?'<img src="'+esc(g.group_avatar_url)+'" alt="">':'👥';
    b.innerHTML='<span class="group-icon">'+icon+'</span><span style="min-width:0;flex:1"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(g.group_name)+'</strong><small style="color:var(--muted)">'+esc(g.role==='owner'?'Создатель':'Участник')+'</small></span>';
-   b.addEventListener('click',()=>openGroupManage(g));
-   const add=document.createElement('button');add.type='button';add.className='group-add-mini';add.textContent='+';add.title='Добавить участников';add.setAttribute('aria-label','Добавить участников в '+g.group_name);
-   add.addEventListener('click',()=>startGroupMemberPicker(g));
+   b.dataset.groupAction='manage';b.dataset.groupId=String(g.group_id);
+   const add=document.createElement('button');add.type='button';add.className='group-add-mini';add.textContent='+';add.title='Добавить участников';add.setAttribute('aria-label','Добавить участников в '+g.group_name);add.dataset.groupAction='add';add.dataset.groupId=String(g.group_id);
    row.append(b,add);$('groupsList').appendChild(row);
   });
+  window.__blockGroupsById=Object.fromEntries(groups.map(g=>[String(g.group_id),g]));
+  $('groupsList').onclick=event=>{
+   const target=event.target.closest('[data-group-action][data-group-id]');
+   if(!target)return;
+   event.preventDefault();event.stopPropagation();
+   const group=window.__blockGroupsById?.[target.dataset.groupId];if(!group)return;
+   if(target.dataset.groupAction==='add')startGroupMemberPicker(group);
+   else openGroupManage(group);
+  };
  }catch(err){$('groupsError').textContent='Группы пока не подключены. Выполни SQL-файл из GitHub: '+errorText(err);$('groupsList').innerHTML='<div class="group-empty">Нужна настройка Supabase из файла supabase-groups.sql.</div>'}
 }
 window.blockLoadGroups=loadGroups;
@@ -2863,61 +2871,67 @@ $('saveCreateGroup').addEventListener('click',async()=>{
 
 
 async function openGroupManage(g){
+ const modal=$('groupManageModal');if(!modal)throw new Error('Окно настроек группы не найдено');
+ if(modal.parentElement!==document.body)document.body.appendChild(modal);
  groupManageCurrent=g;groupManageAvatarUrl=g.group_avatar_url||g.avatar_url||null;
  const canManage=g.role==='owner';
  $('groupManageName').disabled=!canManage;$('groupManageChooseAvatar').disabled=!canManage;$('groupManageSave').disabled=!canManage;
  $('groupManageError').textContent='';$('groupManageName').value=g.group_name||g.name||'';
  const preview=$('groupManageAvatarPreview');preview.innerHTML=groupManageAvatarUrl?'<img src="'+esc(groupManageAvatarUrl)+'" alt="">':'👥';
- $('groupManageModal').classList.remove('hidden');
+ modal.classList.remove('hidden');modal.style.display='grid';
  $('groupManageMembers').innerHTML='<div class="group-empty">Загружаем участников…</div>';
  try{
-  const {data:members,error}=await db.from('block_group_members').select('user_id,role').eq('group_id',g.group_id);
-  if(error)throw error;
+  const {data:members,error}=await db.from('block_group_members').select('user_id,role').eq('group_id',g.group_id);if(error)throw error;
   const ids=(members||[]).map(x=>x.user_id);
-  const {data:profiles,error:profileError}=ids.length?await db.from('profiles').select('id,username,avatar_url').in('id',ids):{data:[],error:null};
-  if(profileError)throw profileError;
+  const {data:profiles,error:profileError}=ids.length?await db.from('profiles').select('id,username,avatar_url').in('id',ids):{data:[],error:null};if(profileError)throw profileError;
   const byId=new Map((profiles||[]).map(p=>[String(p.id),p]));
-  $('groupManageMemberCount').textContent=String(ids.length);
-  $('groupManageMembers').innerHTML='';
-  (members||[]).forEach(m=>{
-   const p=byId.get(String(m.user_id))||{id:m.user_id,username:'Участник'};
-   const item=document.createElement('div');item.className='group-manage-member';
-   const avatar=document.createElement('div');avatar.className='avatar';avatar.innerHTML=avatarMarkup(p);
-   const name=document.createElement('strong');name.textContent=p.username||'Участник';
-   const role=document.createElement('small');role.textContent=m.role==='owner'?'Создатель':'Участник';
-   item.append(avatar,name,role);$('groupManageMembers').appendChild(item);
-  });
+  $('groupManageMemberCount').textContent=String(ids.length);$('groupManageMembers').innerHTML='';
+  (members||[]).forEach(m=>{const p=byId.get(String(m.user_id))||{id:m.user_id,username:'Участник'};const item=document.createElement('div');item.className='group-manage-member';const avatar=document.createElement('div');avatar.className='avatar';avatar.innerHTML=avatarMarkup(p);const name=document.createElement('strong');name.textContent=p.username||'Участник';const role=document.createElement('small');role.textContent=m.role==='owner'?'Создатель':'Участник';item.append(avatar,name,role);$('groupManageMembers').appendChild(item)});
   if(!members?.length)$('groupManageMembers').innerHTML='<div class="group-empty">Участников пока нет.</div>';
- }catch(err){$('groupManageMembers').innerHTML='<div class="group-empty">Не удалось загрузить участников.</div>';$('groupManageError').textContent=errorText(err)}
+ }catch(err){$('groupManageMembers').innerHTML='<div class="group-empty">Не удалось загрузить участников.</div>';$('groupManageError').textContent=errorText(err);console.error('[BLOCK group settings]',err)}
+}
+function ensureGroupMemberPicker(){
+ let modal=$('groupMemberPickerModal');if(modal)return modal;
+ modal=document.createElement('div');modal.id='groupMemberPickerModal';modal.className='group-member-picker-modal hidden';
+ modal.innerHTML='<div class="group-member-picker-card"><div class="group-member-picker-head"><div><h2>Добавить участников</h2><p>Выбери контакты Messenger или найди человека по BLOCK ID</p></div><button type="button" class="group-member-picker-close" id="groupMemberPickerClose">×</button></div><form class="group-member-picker-search" id="groupMemberPickerSearch"><input id="groupMemberPickerId" maxlength="4" placeholder="BLOCK ID" autocomplete="off"><button type="submit" class="secondary" id="groupMemberPickerFind">Найти</button></form><div class="group-member-picker-list" id="groupMemberPickerList"><div class="group-empty">Загружаем контакты…</div></div><div class="group-member-picker-footer"><small id="groupMemberPickerCount">Выбрано: 0</small><div style="display:flex;gap:7px"><button type="button" class="secondary" id="groupMemberPickerCancel">Отмена</button><button type="button" class="primary" id="groupMemberPickerDone">Готово</button></div></div><div class="error" id="groupMemberPickerError"></div></div>';
+ document.body.appendChild(modal);
+ $('groupMemberPickerClose').onclick=closeGroupMemberPicker;$('groupMemberPickerCancel').onclick=closeGroupMemberPicker;$('groupMemberPickerDone').onclick=finishGroupMemberPick;$('groupMemberPickerSearch').onsubmit=searchGroupMemberByBlockId;$('groupMemberPickerId').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)};
+ modal.addEventListener('click',e=>{if(e.target===modal)closeGroupMemberPicker()});return modal;
+}
+function closeGroupMemberPicker(){const modal=$('groupMemberPickerModal');if(modal){modal.classList.add('hidden');modal.style.display='none'}groupMemberPickState=null}
+function renderGroupMemberPicker(){
+ const list=$('groupMemberPickerList');if(!list||!groupMemberPickState)return;list.innerHTML='';
+ const candidates=[...groupMemberPickState.candidates.values()].filter(p=>!groupMemberPickState.existing.has(String(p.id)));
+ if(!candidates.length)list.innerHTML='<div class="group-empty">Контактов пока нет. Найди человека по BLOCK ID выше.</div>';
+ candidates.forEach(p=>{const id=String(p.id),selected=groupMemberPickState.selected.has(id);const row=document.createElement('button');row.type='button';row.className='group-member-picker-row'+(selected?' selected':'');const avatar=document.createElement('span');avatar.className='avatar';avatar.innerHTML=avatarMarkup(p);const meta=document.createElement('span');meta.innerHTML='<strong>'+esc(p.username||'Пользователь BLOCK')+'</strong><small>BLOCK ID: '+esc(p.block_id||'—')+'</small>';const check=document.createElement('span');check.className='group-member-picker-check';check.textContent=selected?'✓':'';row.append(avatar,meta,check);row.onclick=()=>{if(groupMemberPickState.selected.has(id))groupMemberPickState.selected.delete(id);else groupMemberPickState.selected.add(id);renderGroupMemberPicker()};list.appendChild(row)});
+ $('groupMemberPickerCount').textContent='Выбрано: '+groupMemberPickState.selected.size;
 }
 async function startGroupMemberPicker(g){
- const group=g?.group_id?g:groupManageCurrent;
- if(!group?.group_id)return;
+ const group=g?.group_id?g:groupManageCurrent;if(!group?.group_id)return;
+ const modal=ensureGroupMemberPicker();$('groupMemberPickerError').textContent='';$('groupMemberPickerId').value='';$('groupMemberPickerList').innerHTML='<div class="group-empty">Загружаем контакты…</div>';
+ groupMemberPickState={group,selected:new Set(),existing:new Set(),candidates:new Map()};modal.classList.remove('hidden');modal.style.display='grid';
  try{
-  const {data:members,error}=await db.from('block_group_members').select('user_id').eq('group_id',group.group_id);
-  if(error)throw error;
-  groupMemberPickState={group,selected:new Set(),existing:new Set((members||[]).map(x=>String(x.user_id)))};
-  $('groupManageModal').classList.add('hidden');
-  await loadUsers();
- }catch(err){toast('Не удалось открыть выбор участников: '+errorText(err))}
+  const {data:members,error}=await db.from('block_group_members').select('user_id').eq('group_id',group.group_id);if(error)throw error;
+  groupMemberPickState.existing=new Set((members||[]).map(x=>String(x.user_id)));
+  const ids=getBlockContactIds();
+  if(ids.length){const {data:profiles,error:profileError}=await db.from('profiles').select('id,username,avatar_url,block_id').in('id',ids).order('username');if(profileError)throw profileError;(profiles||[]).forEach(p=>groupMemberPickState.candidates.set(String(p.id),p))}
+  renderGroupMemberPicker();
+ }catch(err){$('groupMemberPickerError').textContent='Не удалось загрузить контакты: '+errorText(err);console.error('[BLOCK group member picker]',err)}
+}
+async function searchGroupMemberByBlockId(event){
+ event.preventDefault();if(!groupMemberPickState)return;
+ const input=$('groupMemberPickerId'),button=$('groupMemberPickerFind'),id=String(input.value||'').trim().toUpperCase();
+ if(!/^[A-HJ-NP-Z2-9]{4}$/.test(id)){$('groupMemberPickerError').textContent='Введи корректный четырёхсимвольный BLOCK ID.';return}
+ button.disabled=true;$('groupMemberPickerError').textContent='Ищем пользователя…';
+ try{const {data,error}=await db.rpc('block_find_user_by_id',{p_block_id:id});if(error)throw error;const user=Array.isArray(data)?data[0]:data;if(!user)throw new Error('Пользователь с таким BLOCK ID не найден.');if(groupMemberPickState.existing.has(String(user.id)))throw new Error('Этот человек уже состоит в группе.');groupMemberPickState.candidates.set(String(user.id),user);saveBlockContact(user.id);$('groupMemberPickerError').textContent='Пользователь найден. Отметь его в списке.';renderGroupMemberPicker()}
+ catch(err){$('groupMemberPickerError').textContent=errorText(err)}finally{button.disabled=false}
 }
 async function finishGroupMemberPick(){
- if(!groupMemberPickState)return;
- const state=groupMemberPickState,ids=[...state.selected];
- if(!ids.length){toast('Сначала выбери хотя бы одного человека');return}
- const button=$('groupPickDone');button.disabled=true;button.textContent='Добавляем…';
- try{
-  const {data,error}=await db.rpc('block_add_group_members',{p_group_id:state.group.group_id,p_member_ids:ids});
-  if(error)throw error;
-  groupMemberPickState=null;
-  $('groupPickBar').classList.add('hidden');
-  $('groupManageModal').classList.add('hidden');
-  show('groupsScreen');await loadGroups();
-  const fresh=(await db.rpc('block_my_groups')).data||[];
-  const row=fresh.find(x=>String(x.group_id)===String(state.group.group_id))||state.group;
-  await openGroupManage(row);
-  toast('Добавлено участников: '+(Number(data)||ids.length));
- }catch(err){toast('Не удалось добавить участников: '+errorText(err))}
+ if(!groupMemberPickState)return;const state=groupMemberPickState,ids=[...state.selected];
+ if(!ids.length){$('groupMemberPickerError').textContent='Выбери хотя бы одного человека.';return}
+ const button=$('groupMemberPickerDone');button.disabled=true;button.textContent='Добавляем…';
+ try{const {data,error}=await db.rpc('block_add_group_members',{p_group_id:state.group.group_id,p_member_ids:ids});if(error)throw error;const groupId=state.group.group_id;closeGroupMemberPicker();await loadGroups();const fresh=(await db.rpc('block_my_groups')).data||[];const row=fresh.find(x=>String(x.group_id)===String(groupId))||state.group;await openGroupManage(row);toast('Добавлено участников: '+(Number(data)||ids.length))}
+ catch(err){$('groupMemberPickerError').textContent='Не удалось добавить участников: '+errorText(err)}
  finally{button.disabled=false;button.textContent='Готово'}
 }
 $('groupPickDone').addEventListener('click',finishGroupMemberPick);
@@ -2925,8 +2939,8 @@ $('groupPickCancel').addEventListener('click',async()=>{
  const state=groupMemberPickState;if(!state)return;
  groupMemberPickState=null;$('groupPickBar').classList.add('hidden');show('groupsScreen');await openGroupManage(state.group);
 });
-$('groupManageClose').addEventListener('click',()=>$('groupManageModal').classList.add('hidden'));
-$('groupManageModal').addEventListener('click',e=>{if(e.target===$('groupManageModal'))$('groupManageModal').classList.add('hidden')});
+$('groupManageClose').addEventListener('click',()=>{$('groupManageModal').classList.add('hidden');$('groupManageModal').style.display='none'});
+$('groupManageModal').addEventListener('click',e=>{if(e.target===$('groupManageModal')){$('groupManageModal').classList.add('hidden');$('groupManageModal').style.display='none'}});
 $('groupManageChooseAvatar').addEventListener('click',()=>$('groupManageAvatarFile').click());
 $('groupManageAvatarFile').addEventListener('change',async()=>{
  const file=$('groupManageAvatarFile').files?.[0];if(!file||!groupManageCurrent)return;
