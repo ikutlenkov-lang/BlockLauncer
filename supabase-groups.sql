@@ -173,3 +173,58 @@ create policy "Chat participants can read shared files" on storage.objects
       )
     )
   );
+ 
+-- BLOCK group management: avatars, rename and adding members from Messenger.
+alter table public.block_groups add column if not exists avatar_url text;
+
+drop function if exists public.block_my_groups();
+create function public.block_my_groups()
+returns table(group_id uuid, group_name text, role text, created_at timestamptz, group_avatar_url text)
+language sql security definer set search_path = public stable
+as $$
+  select g.id, g.name, m.role, g.created_at, g.avatar_url
+  from public.block_groups g
+  join public.block_group_members m on m.group_id = g.id
+  where m.user_id = auth.uid()
+  order by g.created_at desc;
+$$;
+
+create or replace function public.block_add_group_members(p_group_id uuid, p_member_ids uuid[])
+returns integer language plpgsql security definer set search_path = public
+as $$
+declare added_count integer := 0;
+begin
+  if auth.uid() is null then raise exception 'Нужно войти в BLOCK'; end if;
+  if not exists (select 1 from public.block_group_members where group_id=p_group_id and user_id=auth.uid() and role='owner') then
+    raise exception 'Добавлять участников может только создатель группы';
+  end if;
+  if coalesce(array_length(p_member_ids,1),0)<1 then raise exception 'Выбери хотя бы одного участника'; end if;
+  insert into public.block_group_members(group_id,user_id,role)
+  select p_group_id,p.id,'member' from public.profiles p
+  where p.id=any(coalesce(p_member_ids,'{}'::uuid[])) and p.id<>auth.uid()
+  on conflict(group_id,user_id) do nothing;
+  get diagnostics added_count=row_count;
+  if added_count=0 then raise exception 'Новых участников не добавлено'; end if;
+  return added_count;
+end;
+$$;
+
+create or replace function public.block_update_group(p_group_id uuid,p_name text,p_avatar_url text)
+returns void language plpgsql security definer set search_path = public
+as $$
+declare clean_name text := trim(coalesce(p_name,''));
+begin
+  if auth.uid() is null then raise exception 'Нужно войти в BLOCK'; end if;
+  if not exists (select 1 from public.block_group_members where group_id=p_group_id and user_id=auth.uid() and role='owner') then
+    raise exception 'Изменять группу может только её создатель';
+  end if;
+  if char_length(clean_name)<2 or char_length(clean_name)>48 then raise exception 'Название группы должно быть от 2 до 48 символов'; end if;
+  if p_avatar_url is not null and char_length(p_avatar_url)>2048 then raise exception 'Ссылка на аватар слишком длинная'; end if;
+  update public.block_groups set name=clean_name,avatar_url=p_avatar_url where id=p_group_id;
+end;
+$$;
+
+revoke all on function public.block_add_group_members(uuid,uuid[]) from public;
+revoke all on function public.block_update_group(uuid,text,text) from public;
+grant execute on function public.block_add_group_members(uuid,uuid[]) to authenticated;
+grant execute on function public.block_update_group(uuid,text,text) to authenticated;
