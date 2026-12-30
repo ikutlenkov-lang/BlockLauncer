@@ -107,6 +107,14 @@ Deno.serve(async (req: Request) => {
       }
       return reply({ ok: true, tracks, total: tracks.length, source: "Audius" });
     }
+    if (action === "track") {
+      const trackId = String(payload?.trackId || "").trim();
+      if (!/^[a-zA-Z0-9_-]{1,100}$/.test(trackId)) return reply({ error: "Некорректный идентификатор композиции." }, 400);
+      const results = await audiusApi("/tracks/" + encodeURIComponent(trackId));
+      const track = results.length ? normalizeTrack(results[0]) : null;
+      if (!track?.id) return reply({ error: "Композиция не найдена в Audius." }, 404);
+      return reply({ ok: true, track, source: "Audius" });
+    }
     if (action === "stream") {
       const trackId = String(payload?.trackId || "").trim();
       if (!/^[a-zA-Z0-9_-]{1,100}$/.test(trackId)) return reply({ error: "Некорректный идентификатор композиции." }, 400);
