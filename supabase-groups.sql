@@ -195,8 +195,8 @@ as $$
 declare added_count integer := 0;
 begin
   if auth.uid() is null then raise exception 'Нужно войти в BLOCK'; end if;
-  if not exists (select 1 from public.block_group_members where group_id=p_group_id and user_id=auth.uid() and role='owner') then
-    raise exception 'Добавлять участников может только создатель группы';
+  if not exists (select 1 from public.block_group_members where group_id=p_group_id and user_id=auth.uid()) then
+    raise exception 'Ты не состоишь в этой группе';
   end if;
   if coalesce(array_length(p_member_ids,1),0)<1 then raise exception 'Выбери хотя бы одного участника'; end if;
   insert into public.block_group_members(group_id,user_id,role)
