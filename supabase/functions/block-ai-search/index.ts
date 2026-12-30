@@ -1,4 +1,5 @@
 import { getSearchTimeRange } from "../_shared/search-freshness.ts";
+import { dedupeIdenticalPageContent } from "../_shared/source-dedup.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -722,15 +723,23 @@ Deno.serve(async (req) => {
     const fallback = await readPages(unique.slice(4, 6));
     enriched = [...enriched, ...fallback];
   }
-  const pageByUrl = new Map(enriched.map(item => [item.url, item.pageText]));
-  const summaryResults = unique.map(item => ({ ...item, pageText: pageByUrl.get(item.url) || "" }));
+  // Collapse only byte-for-byte-equivalent readable page text after
+  // normalization. Similar titles alone are not enough to call sources copies.
+  const deduplicatedEnriched = dedupeIdenticalPageContent(enriched);
+  const retainedUrls = new Set(deduplicatedEnriched.map(item => item.url));
+  const duplicateReadUrls = new Set(
+    enriched.filter(item => item.pageText.length >= 500 && !retainedUrls.has(item.url)).map(item => item.url),
+  );
+  const deduplicatedUnique = unique.filter(item => !duplicateReadUrls.has(item.url));
+  const pageByUrl = new Map(deduplicatedEnriched.map(item => [item.url, item.pageText]));
+  const summaryResults = deduplicatedUnique.map(item => ({ ...item, pageText: pageByUrl.get(item.url) || "" }));
 
   return json({
     ok: true,
     engine: "SearXNG",
     searchedAt: new Date().toISOString(),
-    pagesRead: enriched.filter(item => item.pageText.length >= 160).length,
+    pagesRead: deduplicatedEnriched.filter(item => item.pageText.length >= 160).length,
     summary: makeExtractiveSummary(query, summaryResults),
-    results: unique,
+    results: deduplicatedUnique,
   });
 });
