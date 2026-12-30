@@ -8341,3 +8341,46 @@ if(initial){history.replaceState({},'',location.pathname);setTimeout(()=>void sh
 </html>
 
 <!-- BLOCK release: full-screen BloVito, reliable Calls route, listing publication fix. -->
+
+
+<style id="block-global-nav-horizontal-three-tabs">
+/* Keep Messenger, Live and Groups side-by-side in one horizontal bottom bar. */
+#blockGlobalNav{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  width:min(520px,calc(100vw - 20px))!important;
+  gap:5px!important;
+}
+#blockGlobalNav .block-global-tab{
+  min-width:0!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  justify-content:center!important;
+  gap:5px!important;
+  white-space:nowrap!important;
+  padding:8px 4px!important;
+  min-height:48px!important;
+  font-size:clamp(9px,2.7vw,12px)!important;
+}
+#blockGlobalNav .block-tab-icon{font-size:16px!important;flex:0 0 auto!important}
+@media(max-width:600px){
+  #blockGlobalNav{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-flow:column!important;
+    width:calc(100vw - 16px)!important;
+    gap:4px!important;
+    padding:5px!important;
+  }
+  #blockGlobalNav .block-global-tab{
+    flex-direction:row!important;
+    min-width:0!important;
+    min-height:48px!important;
+    gap:4px!important;
+    padding:6px 2px!important;
+    font-size:clamp(9px,2.7vw,11px)!important;
+    white-space:nowrap!important;
+  }
+  #blockGlobalNav .block-tab-icon{font-size:15px!important}
+}
+</style>
