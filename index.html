@@ -485,7 +485,7 @@ button:focus-visible,.nav-btn:focus-visible{outline:2px solid #9bc7ff;outline-of
 :root{--block-nav-height:68px}
 .shell{min-height:100dvh;padding:22px 22px calc(var(--block-nav-height) + 34px)}
 .window{height:min(820px,calc(100dvh - var(--block-nav-height) - 56px))}
-#blockGlobalNav{position:fixed;z-index:9999;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(440px,calc(100vw - 20px));padding:7px;border:1px solid #ffffff20;border-radius:22px;background:rgba(12,19,33,.78);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 12px 42px #0008}
+#blockGlobalNav{position:fixed;z-index:9999;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(440px,calc(100vw - 20px));padding:7px;border:1px solid #ffffff20;border-radius:22px;background:rgba(12,19,33,.78);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 12px 42px #0008}
 .block-global-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:9px 12px;border:1px solid transparent;border-radius:16px;background:transparent;color:#aab7cc;font-family:inherit;font-size:13px;font-weight:600;line-height:1.1;cursor:pointer;transition:background .28s ease,color .28s ease,border-color .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;white-space:nowrap}
 .block-global-tab .block-tab-icon{font-size:18px;line-height:1;transition:transform .28s ease}
 .block-global-tab:hover{background:#ffffff0d;color:#fff;transform:translateY(-1px)}
@@ -1230,7 +1230,7 @@ button{min-width:0;max-width:100%}
 
 <div class="shell"><main class="window">
 <header class="topbar"><div class="logo">B</div><div><div class="brand">BLO<span>CK</span></div><div class="tagline">единая платформа BLOCK</div></div><div class="top-actions"><button class="ghost hidden" id="pushBtn" type="button" title="Включить push-уведомления">🔔 Включить уведомления</button><div class="status"><span class="dot"></span><span id="connectionText">подключение</span></div><button class="ghost hidden" id="profileBtn">Профиль</button><button class="ghost hidden" id="logoutBtn">Выйти</button></div></header>
-<div class="content"><aside class="sidebar hidden" id="sidebar"><div class="side-label">Навигация</div><button class="nav-btn active" data-view="chatScreen"><span class="nav-icon">💬</span><span class="nav-text">Мессенджер</span></button><button class="nav-btn" data-view="groupsScreen"><span class="nav-icon">👥</span><span class="nav-text">Группы</span></button><button class="nav-btn" data-view="gamesScreen"><span class="nav-icon">🎮</span><span class="nav-text">Игры</span></button><button class="nav-btn" data-view="notesScreen"><span class="nav-icon">📝</span><span class="nav-text">Заметки</span></button><button class="nav-btn" data-view="toolsScreen"><span class="nav-icon">🧰</span><span class="nav-text">Инструменты</span></button><div class="sidebar-spacer"></div><div class="side-label">BLOCK</div><div class="launcher-credit" title="Создатель: Иван Кутленков">Создатель:<strong>Иван Кутленков</strong></div><button class="nav-btn" id="sideProfileBtn"><span class="nav-icon">👤</span><span class="nav-text">Мой профиль</span></button></aside>
+<div class="content"><aside class="sidebar hidden" id="sidebar"><div class="side-label">Навигация</div><button class="nav-btn active" data-view="chatScreen"><span class="nav-icon">💬</span><span class="nav-text">Мессенджер</span></button><button class="nav-btn" data-view="gamesScreen"><span class="nav-icon">🎮</span><span class="nav-text">Игры</span></button><button class="nav-btn" data-view="notesScreen"><span class="nav-icon">📝</span><span class="nav-text">Заметки</span></button><button class="nav-btn" data-view="toolsScreen"><span class="nav-icon">🧰</span><span class="nav-text">Инструменты</span></button><div class="sidebar-spacer"></div><div class="side-label">BLOCK</div><div class="launcher-credit" title="Создатель: Иван Кутленков">Создатель:<strong>Иван Кутленков</strong></div><button class="nav-btn" id="sideProfileBtn"><span class="nav-icon">👤</span><span class="nav-text">Мой профиль</span></button></aside>
 <section class="auth-wrap" id="authScreen"><div class="auth-card"><div class="auth-mark">B</div><h1 id="authTitle">Войти в BLOCK</h1><p>Единый аккаунт BLOCK для Messenger, Live и других сервисов. Вход по имени пользователя и паролю — личная почта не нужна.</p><form id="authForm" novalidate><label class="field" id="usernameField"><span>Имя пользователя</span><input id="username" autocomplete="username" minlength="3" maxlength="40" required placeholder="Например, player_01"></label><label class="field"><span>Пароль</span><input id="password" type="password" autocomplete="current-password" minlength="8" maxlength="100" required placeholder="Не менее 8 символов"></label><button class="primary" id="authSubmit" type="submit">Войти</button></form><div class="block-google-login-wrap hidden" id="blockGoogleLoginWrap"><div class="block-google-divider">или</div><button class="block-google-btn" id="blockGoogleLoginBtn" type="button"><span class="block-google-g" aria-hidden="true">G</span>Войти с Google</button><small class="block-google-note">Введи свой ник BLOCK ID. Кнопка появится, только если этот аккаунт уже связан с Google.</small></div><div class="error" id="authError"></div><div class="switch"><span id="switchText">Нет аккаунта?</span><button id="switchMode" type="button">Создать</button></div></div></section>
 <section class="pick-wrap hidden" id="pickScreen"><div class="pick-card"><h2>Выбери друга</h2><p>В BLOCK будет один личный чат. Выбери человека, с которым хочешь общаться.</p><button class="user-row favorites-picker" id="openFavoritesPicker" type="button"><div class="group-icon">⭐</div><div><div class="user-name">Избранное</div><div class="user-hint">Личный чат с собой · заметки и файлы</div></div></button><div class="users" id="usersList"><div class="empty">Загружаем пользователей…</div></div><button class="block-id-find-trigger" id="openBlockIdSearch" type="button"><span class="block-id-find-icon">＋<small>ID</small></span><span><b>Найти по BLOCK ID</b><small>Добавить человека в чаты</small></span></button><div class="error" id="usersError"></div></div></section><div class="block-id-search-modal hidden" id="blockIdSearchModal" role="dialog" aria-modal="true" aria-labelledby="blockIdSearchTitle"><div class="block-id-search-card"><button class="block-id-search-close" id="closeBlockIdSearch" type="button" aria-label="Закрыть">×</button><div class="block-id-search-mark">ID</div><h2 id="blockIdSearchTitle">Найти пользователя</h2><p>Введи короткий четырёхсимвольный BLOCK ID человека.</p><form id="blockIdSearchForm"><label class="block-id-search-label" for="blockIdSearchInput">BLOCK ID</label><input id="blockIdSearchInput" maxlength="4" minlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A7KQ" required><button class="primary" id="blockIdSearchSubmit" type="submit">Найти</button></form><div class="block-id-search-status" id="blockIdSearchStatus" role="status" aria-live="polite"></div><div class="block-id-search-result" id="blockIdSearchResult"></div></div></div>
 <section class="chat hidden" id="chatScreen"><header class="chat-head"><button class="avatar friend-profile-trigger" id="friendAvatar" type="button" aria-label="Открыть профиль друга">F</button><div style="min-width:0"><div class="chat-title-row"><button class="friend-name friend-profile-trigger" id="friendName" type="button" style="background:none;padding:0;text-align:left">Друг</button></div><div class="friend-state" id="friendState"></div><div class="typing-indicator hidden" id="typingIndicator">Печатает…</div></div><div style="margin-left:auto;display:flex;gap:7px;align-items:center"><button class="ghost call-icon-btn" id="friendCallBtn" type="button" title="Позвонить" aria-label="Позвонить другу">☎</button><button class="ghost favorite-open" id="favoriteChatBtn" type="button" title="Открыть Избранное">☆ Избранное</button><button class="ghost" id="searchMessagesBtn">⌕ Поиск</button><button class="ghost" id="miniGameBtn" title="Мини-игры">🎮 Играть</button><button class="ghost" id="changeFriend" type="button" aria-label="Вернуться к списку чатов">← Чаты</button></div></header><div class="pinned-bar hidden" id="pinnedBar" role="button" tabindex="0"><span class="pinned-mark">📌</span><div class="pinned-copy"><strong>Закреплённое сообщение</strong><span id="pinnedText"></span></div><button class="pinned-clear" id="unpinMessage" type="button">Открепить</button></div><div class="message-search hidden" id="messageSearchPanel"><input id="messageSearchInput" type="search" placeholder="Найти сообщение…"><div id="messageSearchResults" class="message-search-results"></div></div><div class="messages" id="messages"><div class="date-pill">Сообщения</div></div><div class="composer-area"><div class="composer"><input id="fileInput" type="file" class="hidden" multiple><input id="photoInput" type="file" accept="image/*" class="hidden" multiple><input id="videoInput" type="file" accept="video/*" class="hidden" multiple><button class="tool" id="attachBtn" type="button" title="Фото, видео и файлы" aria-label="Прикрепить">＋</button><button class="tool" id="recordVoiceBtn" title="Записать голосовое сообщение" aria-label="Записать голосовое сообщение">🎙</button><button class="tool" id="scheduleMessageBtn" title="Отложенная отправка">🕒</button><span class="recording-indicator hidden" id="recordingIndicator">00:00</span><textarea id="messageInput" rows="1" placeholder="Написать сообщение…"></textarea><button class="send" id="sendBtn" title="Отправить">➤</button></div><div class="voice-preview hidden" id="voicePreview"><audio id="voicePreviewAudio" controls></audio><button id="cancelVoiceBtn" type="button">Отмена</button><button class="voice-send" id="sendVoiceBtn" type="button">Отправить</button></div><div class="long-message-offer hidden" id="longMessageOffer"><span>Сообщение большое — отправить его отдельным файлом?</span><button id="makeTextFileBtn" type="button">Создать message.txt</button></div><div class="composer-note">Enter — отправить · Shift + Enter — новая строка</div></div></section><div class="schedule-modal hidden" id="scheduleModal><div class="schedule-card"><h2>Отложенная отправка</h2><p>Сообщение отправится в выбранное время, если BLOCK открыт. Если приложение закрыто, оно будет отправлено при следующем запуске.</p><label class="schedule-label">Текст сообщения<textarea id="scheduledText" rows="3" placeholder="Текст сообщения"></textarea></label><label class="schedule-label">Дата и время<input id="scheduledAt" type="datetime-local"></label><div class="schedule-actions"><button class="secondary" id="closeScheduleBtn" type="button">Закрыть</button><button class="primary" id="saveScheduledBtn" type="button">Запланировать</button></div><div class="scheduled-list-wrap"><strong>Запланированные сообщения</strong><div id="scheduledList" class="scheduled-list"></div></div></div></div>
@@ -3768,8 +3768,9 @@ authMode();boot();
 .block-live-compose-heading span{font-size:11px;color:#91a6c6}
 </style>
 <nav id="blockGlobalNav" aria-label="Разделы BLOCK">
+  <button class="block-global-tab" type="button" data-block-tab="messenger" aria-pressed="true"><span class="block-tab-icon">💬</span><span>Мессенджер</span></button>
   <button class="block-global-tab" type="button" data-block-tab="live" aria-pressed="false"><span class="block-tab-icon">✦</span><span>Live</span></button>
-  <button class="block-global-tab" type="button" data-block-tab="messenger" aria-pressed="true"><span class="block-tab-icon">💬</span><span>Messenger</span></button>
+  <button class="block-global-tab" type="button" data-block-tab="groups" aria-pressed="false"><span class="block-tab-icon">👥</span><span>Группы</span></button>
 </nav>
 <script id="block-global-navigation">
 (()=>{
@@ -3794,6 +3795,8 @@ authMode();boot();
  if(settingsHost&&settingsPanel&&settingsPanel.parentElement!==settingsHost)settingsHost.appendChild(settingsPanel);
  const sidebar=document.getElementById('sidebar');
  const homeButton=document.getElementById('blockPortalHomeButton');
+ const groupsPanel=document.getElementById('groupsScreen');
+ if(groupsPanel&&groupsPanel.parentElement!==pages){pages.appendChild(groupsPanel);groupsPanel.style.display='none';}
  function markActive(tab){
   const tabs=[...nav.querySelectorAll('[data-block-tab]')];
   tabs.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blockTab===tab)));
@@ -3809,6 +3812,7 @@ authMode();boot();
   const settings=document.getElementById('settingsScreen');
   if(settings)settings.classList.toggle('hidden',tab!=='settings');
   if(tab==='messenger'){
+   if(groupsPanel)groupsPanel.style.display='none';
    pages.classList.remove('active');pages.style.display='none';
    shell.style.display='';nav.style.display='';
    if(homeButton){homeButton.hidden=false;homeButton.style.display='grid';}
@@ -3826,9 +3830,22 @@ authMode();boot();
   document.body.dataset.blockSection=tab;
   resetPageSections();
   if(tab==='live'){
+   if(groupsPanel)groupsPanel.style.display='none';
    if(settings)settings.classList.add('hidden');
    if(typeof window.blockLiveOpen==='function')window.blockLiveOpen();
    else window.dispatchEvent(new Event('block-live-open'));
+  }
+  if(tab==='groups'&&groupsPanel){
+   if(settings)settings.classList.add('hidden');
+   pages.querySelectorAll(':scope > section').forEach(section=>{if(section!==groupsPanel)section.style.display='none'});
+   groupsPanel.classList.remove('hidden');
+   groupsPanel.style.display='block';
+   groupsPanel.style.width='100%';
+   groupsPanel.style.height='100%';
+   groupsPanel.style.maxWidth='980px';
+   groupsPanel.style.overflow='auto';
+   if(typeof window.loadGroups==='function')window.loadGroups();
+   else document.getElementById('createGroupBtn')?.click();
   }
   if(tab==='settings'&&settings){
    settings.classList.remove('hidden');
@@ -3897,7 +3914,7 @@ authMode();boot();
  });
  window.addEventListener('block-navigate',event=>{
   const tab=event.detail?.tab;
-  if(['messenger','live','settings'].includes(tab))activate(tab);
+  if(['messenger','live','groups','settings'].includes(tab))activate(tab);
  });
 })();
 </script>
