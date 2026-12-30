@@ -1907,7 +1907,7 @@ window.BLOCK_APP_BRIDGE={
  get me(){return me},
  setMe(value){if(value)me=value},
  openProfileChat:async(user,callNow=false)=>{await openFriend(user);if(callNow){const button=document.getElementById('friendCallBtn');if(button&&!button.classList.contains('hidden'))button.click()}},
-  shareMusicToBlock:async(blockId,content)=>{if(!me?.id)throw new Error('Сначала войди в BLOCK.');const user=await window.BLOCK_ID_BRIDGE?.getPublicProfile?.(String(blockId||'').trim().toUpperCase());if(!user?.id)throw new Error('Пользователь с таким BLOCK ID не найден.');await openFriend(user);await sendMessage(String(content||'').slice(0,4000));return true},
+  shareMusicToBlock:async(blockId,content)=>{if(!me?.id)throw new Error('Сначала войди в BLOCK.');const user=await window.BLOCK_ID_BRIDGE?.getPublicProfile?.(String(blockId||'').trim().toUpperCase());if(!user?.id)throw new Error('Пользователь с таким BLOCK ID не найден.');await openFriend(user);const {data,error}=await db.from('messages').insert({sender_id:me.id,receiver_id:user.id,content:String(content||'').slice(0,4000)}).select().single();if(error)throw error;await addMessage(data);return true},
  get presenceChannel(){return presenceChannel},
  get blockArcadeChannel(){return blockArcadeChannel},
  set blockArcadeChannel(value){blockArcadeChannel=value},
