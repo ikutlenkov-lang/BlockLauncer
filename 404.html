@@ -8384,7 +8384,7 @@ if(initial){history.replaceState({},'',location.pathname);setTimeout(()=>void sh
 
 <script id="block-music-deep-link">
 (()=>{'use strict';
- const match=location.pathname.match(/\\/music\\/([A-Za-z0-9_-]{1,100})\\/?$/i);
+ const match=location.pathname.match(/\/music\/([A-Za-z0-9_-]{1,100})\/?$/i);
  if(!match)return;
  let trackId=match[1];
  try{trackId=decodeURIComponent(trackId)}catch{}
