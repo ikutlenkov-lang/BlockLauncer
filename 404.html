@@ -1160,6 +1160,29 @@ button{min-width:0;max-width:100%}
  #groupsScreen .group-send input{padding:9px 10px;font-size:13px;border-radius:10px}
  #groupsScreen .group-send button{min-width:34px;padding:8px;border-radius:10px}
  #groupsScreen .group-empty{padding:16px 8px;font-size:11px}
+ #groupsScreen{box-sizing:border-box;min-height:0}
+ #groupsScreen .groups-layout{min-height:0}
+ #groupsScreen .groups-list-panel{margin-bottom:0}
+ #groupsScreen .group-chat-panel{box-sizing:border-box;display:none;flex-direction:column;min-height:0;height:calc(100dvh - 190px);max-height:none;overflow:hidden;gap:0}
+ #groupsScreen.group-mobile-chat-open .group-chat-panel{display:flex!important}
+ #groupsScreen .group-chat-head{flex:none;min-width:0}
+ #groupsScreen .group-chat-messages{display:flex;flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+ #groupsScreen .group-send{display:grid!important;grid-template-columns:36px minmax(0,1fr) 40px;align-items:center;gap:6px;flex:0 0 auto;width:100%;min-width:0;margin:7px 0 0;padding:8px 0 calc(5px + env(safe-area-inset-bottom));border-top:1px solid #ffffff12;background:#111d30}
+ #groupsScreen .group-send input{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;min-width:0!important;height:42px;box-sizing:border-box;padding:9px 10px;font-size:14px;border-radius:11px}
+ #groupsScreen .group-send button{display:grid;place-items:center;min-width:0;width:100%;height:40px;padding:0;border-radius:11px}
+ #groupsScreen .group-manage-modal{padding:10px;align-items:center}
+ .group-manage-modal .group-manage-card{width:min(430px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:14px;border-radius:17px}
+ .group-manage-head h2{font-size:17px}
+ .group-manage-avatar-row{margin:11px 0;padding:9px}
+ .group-manage-avatar{width:46px;height:46px;border-radius:13px;font-size:21px}
+ .group-manage-label{margin:9px 0;gap:5px}
+ .group-manage-label input{min-height:40px;padding:9px 10px}
+ .group-manage-members-head{margin:11px 0 6px}
+ .group-manage-members{max-height:132px}
+ .group-manage-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+ .group-manage-actions button{min-height:40px;padding:9px 7px;font-size:11px}
+ .group-manage-actions #groupManageOpenChat{grid-column:1/-1;grid-row:1;background:linear-gradient(135deg,#83baff,#3978e8);color:#071323;font-weight:800;border:0}
+ .group-manage-actions #groupManageSave{grid-column:1/-1;grid-row:2}
 }
 </style>
 <style id="block-contact-card-style">
@@ -2761,16 +2784,30 @@ async function loadGroups(){
  }catch(err){$('groupsError').textContent='Группы пока не подключены. Выполни SQL-файл из GitHub: '+errorText(err);$('groupsList').innerHTML='<div class="group-empty">Нужна настройка Supabase из файла supabase-groups.sql.</div>'}
 }
 window.blockLoadGroups=loadGroups;
+let groupOpenVersion=0;
 async function openGroup(g){
-  activeGroup={id:g.group_id,name:g.group_name,avatar_url:g.group_avatar_url||g.avatar_url||null};
-  $('groupsScreen').classList.add('group-mobile-chat-open');groupMessageIds.clear();$('groupChatTitle').textContent=g.group_name;$('groupChatSubtitle').textContent='Групповой чат BLOCK';$('groupMessageInput').disabled=false;$('groupSendBtn').disabled=false;$('groupAttachBtn').disabled=false;
-  document.querySelectorAll('.group-item').forEach(b=>b.classList.toggle('active',b.textContent.includes(g.group_name)));
-  $('groupMessages').innerHTML='<div class="group-empty">Загружаем сообщения…</div>';
-  if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}
-  if(groupRealtime){await db.removeChannel(groupRealtime);groupRealtime=null}
-  await loadGroupMessages();
-  groupRealtime=db.channel('block-group-'+g.group_id).on('postgres_changes',{event:'INSERT',schema:'public',table:'block_group_messages',filter:'group_id=eq.'+g.group_id},payload=>renderGroupMessage(payload.new)).subscribe();
-  groupPollTimer=setInterval(()=>{if(activeGroup?.id===g.group_id&&document.visibilityState==='visible')loadGroupMessages(true)},8000);
+ const version=++groupOpenVersion,groupId=String(g.group_id);
+ activeGroup={id:groupId,name:g.group_name||g.name||'Группа',avatar_url:g.group_avatar_url||g.avatar_url||null};
+ const screen=$('groupsScreen'),panel=screen.querySelector('.group-chat-panel');
+ screen.classList.add('group-mobile-chat-open');
+ panel.style.display='flex';
+ panel.setAttribute('aria-label','Чат группы '+activeGroup.name);
+ $('groupChatTitle').textContent=activeGroup.name;
+ $('groupChatSubtitle').textContent='Групповой чат BLOCK';
+ $('groupMessageInput').disabled=false;
+ $('groupSendBtn').disabled=false;
+ $('groupAttachBtn').disabled=false;
+ $('groupMessages').innerHTML='<div class="group-empty">Загружаем сообщения…</div>';
+ groupMessageIds.clear();
+ document.querySelectorAll('.group-item').forEach(b=>b.classList.toggle('active',b.dataset.groupId===groupId));
+ if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}
+ if(groupRealtime){const old=groupRealtime;groupRealtime=null;try{await db.removeChannel(old)}catch(error){console.warn('[BLOCK group channel cleanup]',error)}}
+ if(version!==groupOpenVersion||String(activeGroup?.id)!==groupId)return;
+ await loadGroupMessages();
+ if(version!==groupOpenVersion||String(activeGroup?.id)!==groupId)return;
+ groupRealtime=db.channel('block-group-'+groupId).on('postgres_changes',{event:'INSERT',schema:'public',table:'block_group_messages',filter:'group_id=eq.'+groupId},payload=>renderGroupMessage(payload.new)).subscribe();
+ groupPollTimer=setInterval(()=>{if(activeGroup?.id===groupId&&document.visibilityState==='visible')loadGroupMessages(true)},8000);
+ requestAnimationFrame(()=>{const input=$('groupMessageInput');if(input&&!input.disabled)input.focus({preventScroll:true});$('groupMessages').scrollTop=$('groupMessages').scrollHeight});
 }
 async function renderGroupMessage(m){
  if(!m||String(m.group_id)!==String(activeGroup?.id)||groupMessageIds.has(String(m.id)))return;
@@ -3434,7 +3471,25 @@ $('callMicBtn')?.addEventListener('click',blockCallToggleMic);$('callCameraBtn')
 $('callLeaveBtn')?.addEventListener('click',()=>blockCallLeave(true));$('callCloseRoomBtn')?.addEventListener('click',()=>blockCallLeave(true));
 $('callCopyNameBtn')?.addEventListener('click',async()=>{if(!blockCallRoom)return;try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}catch{toast('Название комнаты: '+blockCallRoom.room_name)}});
 window.blockCloseGroupsView=()=>{if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime){const channelToRemove=groupRealtime;groupRealtime=null;void db?.removeChannel(channelToRemove).catch(error=>console.warn('[BLOCK group channel cleanup]',error))}activeGroup=null;$('groupsScreen')?.classList.remove('group-mobile-chat-open');if($('groupMessageInput'))$('groupMessageInput').disabled=true;if($('groupSendBtn'))$('groupSendBtn').disabled=true;if($('groupAttachBtn'))$('groupAttachBtn').disabled=true;$('groupManageModal')?.classList.add('hidden');if($('groupManageModal'))$('groupManageModal').style.display='none';const picker=$('groupMemberPickerModal');if(picker){picker.classList.add('hidden');picker.style.display='none'}groupMemberPickState=null;$('groupPickBar')?.classList.add('hidden')};
-window.blockOpenMessenger=()=>{if(!me){show('authScreen');return}if(groupMemberPickState)window.blockCloseGroupsView?.();if(friend&&!window.__blockPendingMusicShareContent){show('chatScreen');renderFriendHeader();void loadHistory(true);return}void loadUsers()};
+window.__blockMessengerOpenPromise=null;
+window.blockOpenMessenger=()=>{
+ if(!me){show('authScreen');return Promise.resolve()}
+ if(groupMemberPickState)window.blockCloseGroupsView?.();
+ if(window.__blockMessengerOpenPromise)return window.__blockMessengerOpenPromise;
+ const opening=(async()=>{
+  try{
+   if(friend?.id&&!window.__blockPendingMusicShareContent){await openFriend(friend);return}
+   await loadUsers();
+   if(currentScreen!=='pickScreen'&&currentScreen!=='chatScreen')show('pickScreen');
+  }catch(error){
+   console.error('[BLOCK messenger open]',error);
+   show('pickScreen');
+   $('usersError').textContent='Не удалось открыть мессенджер: '+errorText(error);
+  }
+ })();
+ window.__blockMessengerOpenPromise=opening.finally(()=>{window.__blockMessengerOpenPromise=null});
+ return window.__blockMessengerOpenPromise;
+};
 $('blockChatTheme')?.addEventListener('change',()=>{const theme=$('blockChatTheme').value;try{localStorage.setItem(blockChatThemeKey(),theme)}catch{}applyBlockChatTheme();$('blockChatThemeStatus').textContent='Тема переписки сохранена на этом устройстве.'});
 
 window.blockLeaveCall=()=>{if(blockCallRoom)blockCallLeave(true)};
