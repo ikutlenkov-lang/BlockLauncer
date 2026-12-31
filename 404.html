@@ -1713,7 +1713,10 @@ async function loadUsers(){
  try{
   const active=localStorage.getItem(ACTIVE_CHAT);
   if(!picking&&active==='self'){await openFriend(me);return}
-  const ids=getBlockContactIds();
+  const {data:remoteContacts,error:contactsError}=await db.from('block_contacts').select('contact_id').eq('owner_id',me.id);
+  if(contactsError)throw contactsError;
+  const ids=[...new Set([...getBlockContactIds(),...(remoteContacts||[]).map(row=>String(row.contact_id))])].filter(id=>id&&id!==String(me.id));
+  localStorage.setItem(blockContactsKey(),JSON.stringify(ids));
   if(!ids.length){
    window.__blockPresenceProfiles={};
    $('usersList').innerHTML='<div class="empty">'+(picking?'Пока нет добавленных людей. Найди человека по BLOCK ID ниже.':'Пока нет добавленных чатов. Нажми «Найти по BLOCK ID», чтобы добавить человека.')+'</div>';
@@ -2574,7 +2577,7 @@ async function searchBlockIdUser(rawValue){
   const name=document.createElement('b');name.textContent=user.username||'Пользователь BLOCK';
   const id=document.createElement('small');id.textContent='BLOCK ID: '+String(user.block_id||'').toUpperCase();
   const action=document.createElement('button');action.type='button';action.textContent='Добавить в чаты';
-  action.addEventListener('click',async()=>{saveBlockContact(user.id);closeBlockIdSearch();if(groupMemberPickState){await loadUsers();toast('Человек добавлен в список выбора');return}await loadUsers();await openFriend(user);toast('Пользователь добавлен в чаты BLOCK')});
+  action.addEventListener('click',async()=>{action.disabled=true;action.textContent='Добавляем…';try{const {error:addError}=await db.rpc('block_add_contact',{p_contact_id:user.id});if(addError)throw addError;saveBlockContact(user.id);closeBlockIdSearch();if(groupMemberPickState){await loadUsers();toast('Контакт добавлен у вас обоих');return}await loadUsers();await openFriend(user);toast('Контакт добавлен у вас обоих. Можно переписываться!')}catch(addError){console.error('[BLOCK mutual contact]',addError);status.textContent='Не удалось добавить контакт: '+errorText(addError)}finally{action.disabled=false;action.textContent='Добавить в чаты'}});
   meta.append(name,id);row.append(avatar,meta,action);result.appendChild(row);
  }catch(error){console.warn('[BLOCK ID search]',error);status.textContent='Не удалось выполнить поиск. Попробуй ещё раз.'}
  finally{button.disabled=false;button.textContent='Найти'}
