@@ -1212,6 +1212,18 @@ button{min-width:0;max-width:100%}
 .contact-crop-zoom input{flex:1;min-width:0;accent-color:#72adff}
 .contact-crop-hint{margin:8px 0;color:#8296b4;font-size:11px;text-align:center}
 </style><script src="./native-notifications.js"></script>
+
+<style id="block-groups-home-button-clearance">
+/* Keep the floating Home button away from the group message composer on phones. */
+@media(max-width:760px){
+ body[data-block-section="groups"] #blockPortalHomeButton{
+  left:auto!important;right:14px!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;
+  bottom:auto!important;
+  z-index:10019!important;
+ }
+}
+</style>
 </head>
 <body>
 
