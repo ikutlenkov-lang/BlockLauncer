@@ -239,9 +239,16 @@
   mountUi();
   if (!connect()) {
     let attempts=0;
-    const timer=setInterval(()=>{
-      attempts++;
-      if (connect() || attempts>120) clearInterval(timer);
-    },250);
+    const maxAttempts=16;
+    let delay=250;
+    const scheduleConnectRetry=()=>{
+      const timer=setTimeout(()=>{
+        attempts++;
+        if (connect() || attempts>=maxAttempts) return;
+        delay=Math.min(delay*2,2000);
+        scheduleConnectRetry();
+      },delay);
+    };
+    scheduleConnectRetry();
   }
 })();
