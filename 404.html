@@ -1713,6 +1713,10 @@ async function loadUsers(){
  try{
   const active=localStorage.getItem(ACTIVE_CHAT);
   if(!picking&&active==='self'){await openFriend(me);return}
+  for(const legacyId of getBlockContactIds()){
+   const {error:legacyError}=await db.rpc('block_add_contact',{p_contact_id:legacyId});
+   if(legacyError)console.warn('[BLOCK legacy contact sync]',legacyError);
+  }
   const {data:remoteContacts,error:contactsError}=await db.from('block_contacts').select('contact_id').eq('owner_id',me.id);
   if(contactsError)throw contactsError;
   const ids=[...new Set([...getBlockContactIds(),...(remoteContacts||[]).map(row=>String(row.contact_id))])].filter(id=>id&&id!==String(me.id));
