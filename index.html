@@ -3408,7 +3408,8 @@ $('callCreateName')?.addEventListener('keydown',e=>{if(e.key==='Enter')blockCall
 $('callMicBtn')?.addEventListener('click',blockCallToggleMic);$('callCameraBtn')?.addEventListener('click',blockCallToggleCamera);
 $('callLeaveBtn')?.addEventListener('click',()=>blockCallLeave(true));$('callCloseRoomBtn')?.addEventListener('click',()=>blockCallLeave(true));
 $('callCopyNameBtn')?.addEventListener('click',async()=>{if(!blockCallRoom)return;try{await navigator.clipboard.writeText(blockCallRoom.room_name);toast('Название комнаты скопировано')}catch{toast('Название комнаты: '+blockCallRoom.room_name)}});
-window.blockOpenMessenger=()=>{if(!me){show('authScreen');return}if(friend&&currentScreen==='chatScreen'&&!groupMemberPickState&&!window.__blockPendingMusicShareContent){show('chatScreen');renderFriendHeader();void loadHistory(true);return}void loadUsers()};
+window.blockCloseGroupsView=()=>{if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}if(groupRealtime){const channelToRemove=groupRealtime;groupRealtime=null;void db?.removeChannel(channelToRemove).catch(error=>console.warn('[BLOCK group channel cleanup]',error))}activeGroup=null;$('groupsScreen')?.classList.remove('group-mobile-chat-open');if($('groupMessageInput'))$('groupMessageInput').disabled=true;if($('groupSendBtn'))$('groupSendBtn').disabled=true;if($('groupAttachBtn'))$('groupAttachBtn').disabled=true;$('groupManageModal')?.classList.add('hidden');if($('groupManageModal'))$('groupManageModal').style.display='none';const picker=$('groupMemberPickerModal');if(picker){picker.classList.add('hidden');picker.style.display='none'}groupMemberPickState=null;$('groupPickBar')?.classList.add('hidden')};
+window.blockOpenMessenger=()=>{if(!me){show('authScreen');return}if(groupMemberPickState)window.blockCloseGroupsView?.();if(friend&&!window.__blockPendingMusicShareContent){show('chatScreen');renderFriendHeader();void loadHistory(true);return}void loadUsers()};
 $('blockChatTheme')?.addEventListener('change',()=>{const theme=$('blockChatTheme').value;try{localStorage.setItem(blockChatThemeKey(),theme)}catch{}applyBlockChatTheme();$('blockChatThemeStatus').textContent='Тема переписки сохранена на этом устройстве.'});
 
 window.blockLeaveCall=()=>{if(blockCallRoom)blockCallLeave(true)};
@@ -4016,6 +4017,7 @@ authMode();boot();
   const settings=document.getElementById('settingsScreen');
   if(settings)settings.classList.toggle('hidden',tab!=='settings');
   if(tab==='messenger'){
+   window.blockCloseGroupsView?.();
    if(groupsPanel)groupsPanel.style.display='none';
    pages.classList.remove('active');pages.style.display='none';
    shell.style.display='';nav.style.display='';
@@ -4034,6 +4036,7 @@ authMode();boot();
   document.body.dataset.blockSection=tab;
   resetPageSections();
   if(tab==='live'){
+   window.blockCloseGroupsView?.();
    if(groupsPanel)groupsPanel.style.display='none';
    if(settings)settings.classList.add('hidden');
    if(typeof window.blockLiveOpen==='function')window.blockLiveOpen();
@@ -4051,6 +4054,7 @@ authMode();boot();
    if(typeof window.blockLoadGroups==='function')window.blockLoadGroups();
   }
   if(tab==='settings'&&settings){
+   window.blockCloseGroupsView?.();
    settings.classList.remove('hidden');
    settings.style.display='block';
    const host=document.getElementById('blockSettingsView');
