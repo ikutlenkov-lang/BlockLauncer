@@ -1136,6 +1136,30 @@ button{min-width:0;max-width:100%}
  #groupsScreen .group-chat-messages{flex:1;min-height:0;max-height:none;padding:5px 2px 10px}
  #groupsScreen .group-send{display:flex;gap:5px;padding-bottom:env(safe-area-inset-bottom)}
  #groupsScreen .group-send input{flex:1;width:auto;min-width:0}
+ #groupsScreen{padding:8px 9px calc(76px + env(safe-area-inset-bottom))}
+ #groupsScreen>.panel-heading{font-size:18px;line-height:1.2;margin-bottom:2px}
+ #groupsScreen>.panel-subtitle{font-size:10px;line-height:1.35;margin-bottom:8px}
+ #groupsScreen .groups-list-panel{padding:8px;border-radius:13px}
+ #groupsScreen .groups-top{gap:6px;margin-bottom:7px}
+ #groupsScreen .groups-top strong{font-size:13px}
+ #groupsScreen .groups-top button{padding:7px 9px;font-size:11px;border-radius:9px}
+ #groupsScreen .groups-items{gap:5px;max-height:calc(100dvh - 205px)}
+ #groupsScreen .group-item-row{gap:5px}
+ #groupsScreen .group-item{gap:8px;padding:6px 8px;min-height:45px;border-radius:10px}
+ #groupsScreen .group-icon{width:30px;height:30px;border-radius:9px;font-size:14px}
+ #groupsScreen .group-item strong{font-size:12px;line-height:1.25}
+ #groupsScreen .group-item small{font-size:9px;line-height:1.1}
+ #groupsScreen .group-add-mini{width:30px;height:30px;border-radius:9px;font-size:19px}
+ #groupsScreen .group-chat-panel{padding:8px;border-radius:13px;height:calc(100dvh - 145px)}
+ #groupsScreen .group-chat-head{padding:0 0 7px;margin-bottom:6px}
+ #groupsScreen .group-chat-head>strong{font-size:13px}
+ #groupsScreen .group-chat-messages{gap:6px;padding:3px 1px 7px}
+ #groupsScreen .group-message{max-width:90%;padding:7px 9px;border-radius:11px;font-size:12px}
+ #groupsScreen .group-message small{font-size:9px;margin-bottom:3px}
+ #groupsScreen .group-send{gap:4px;margin-top:6px}
+ #groupsScreen .group-send input{padding:9px 10px;font-size:13px;border-radius:10px}
+ #groupsScreen .group-send button{min-width:34px;padding:8px;border-radius:10px}
+ #groupsScreen .group-empty{padding:16px 8px;font-size:11px}
 }
 </style>
 <style id="block-contact-card-style">
@@ -1963,10 +1987,11 @@ async function toggleReaction(id,emoji){try{const {data,error}=await db.from('me
 let searchDebounce=null;const searchCache=new Map();
 async function runMessageSearch(){const q=$('messageSearchInput').value.trim(),box=$('messageSearchResults');searchCache.clear();if(q.length<2){box.innerHTML='<div class="empty">Введи минимум 2 символа.</div>';return}box.innerHTML='<div class="empty">Ищем…</div>';const {data,error}=await db.from('messages').select('*').or('and(sender_id.eq.'+me.id+',receiver_id.eq.'+friend.id+'),and(sender_id.eq.'+friend.id+',receiver_id.eq.'+me.id+')').ilike('content','%'+q.replace(/[%_]/g,'')+'%').order('created_at',{ascending:false}).limit(30);if(error){box.textContent='Ошибка поиска: '+error.message;return}for(const m of data||[])searchCache.set(String(m.id),m);box.innerHTML=(data||[]).length?data.map(m=>'<button class="message-search-result" type="button" data-search-id="'+esc(m.id)+'">'+esc((m.content||'Вложение').slice(0,160))+'<small>'+new Date(m.created_at).toLocaleString('ru-RU')+'</small></button>').join(''):'<div class="empty">Ничего не найдено.</div>'}
 function scheduleSearch(){clearTimeout(searchDebounce);searchDebounce=setTimeout(runMessageSearch,250)}
-async function openSchedule(){if(!friend)return;$('scheduleModal').classList.remove('hidden');const d=new Date(Date.now()+10*60000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('scheduledAt').value=d.toISOString().slice(0,16);$('scheduledText').value=$('messageInput').value.trim();await refreshScheduledList()}
-async function refreshScheduledList(){const box=$('scheduledList');const {data,error}=await db.from('scheduled_messages').select('id,content,send_at').eq('sender_id',me.id).eq('receiver_id',friend.id).order('send_at',{ascending:true});if(error){box.innerHTML='<div class="empty">Сначала запусти SQL-файл block-chat-features.sql в Supabase.</div>';return}box.innerHTML=(data||[]).length?data.map(m=>'<div class="scheduled-item"><span>'+esc(m.content)+'<small>'+new Date(m.send_at).toLocaleString('ru-RU')+'</small></span><button type="button" data-cancel-schedule="'+esc(m.id)+'">Отменить</button></div>').join(''):'<div class="empty">Пока ничего не запланировано.</div>'}
-async function saveScheduled(){const content=$('scheduledText').value.trim(),raw=$('scheduledAt').value,date=new Date(raw);if(!content){toast('Напиши текст сообщения');return}if(!raw||isNaN(date.getTime())||date.getTime()<=Date.now()){toast('Выбери время в будущем');return}const {error}=await db.from('scheduled_messages').insert({sender_id:me.id,receiver_id:friend.id,content,send_at:date.toISOString()});if(error){toast('Не удалось запланировать. Проверь SQL-настройку Supabase.');return}$('messageInput').value='';await refreshScheduledList();toast('Сообщение запланировано')}
-async function processScheduledMessages(){if(!db||!me||document.visibilityState==='hidden')return;const {data,error}=await db.rpc('send_due_block_messages');if(error)return;if(Number(data)>0)toast('Отложенное сообщение отправлено')}
+let scheduledSaveBusy=false,scheduledRpcErrorShown=false;
+async function openSchedule(){if(!db||!me?.id||!friend?.id){toast('Сначала открой личный чат.');return}$('scheduleModal').classList.remove('hidden');const d=new Date(Date.now()+10*60000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('scheduledAt').value=d.toISOString().slice(0,16);$('scheduledAt').min=new Date(Date.now()+60000-Date.now()%60000).toISOString().slice(0,16);$('scheduledText').value=$('messageInput').value.trim();await refreshScheduledList()}
+async function refreshScheduledList(){const box=$('scheduledList');if(!db||!me?.id||!friend?.id){box.innerHTML='<div class="empty">Открой личный чат, чтобы увидеть запланированные сообщения.</div>';return}try{const {data,error}=await db.from('scheduled_messages').select('id,content,send_at').eq('sender_id',me.id).eq('receiver_id',friend.id).order('send_at',{ascending:true});if(error)throw error;box.innerHTML=(data||[]).length?data.map(m=>'<div class="scheduled-item"><span>'+esc(m.content)+'<small>'+new Date(m.send_at).toLocaleString('ru-RU')+'</small></span><button type="button" data-cancel-schedule="'+esc(m.id)+'">Отменить</button></div>').join(''):'<div class="empty">Пока ничего не запланировано.</div>'}catch(error){console.error('[BLOCK scheduled list]',error);box.innerHTML='<div class="empty">Не удалось загрузить список: '+esc(errorText(error))+'</div>'}}
+async function saveScheduled(){if(scheduledSaveBusy)return;if(!db||!me?.id||!friend?.id){toast('Не выбран получатель сообщения.');return}const content=$('scheduledText').value.trim(),raw=$('scheduledAt').value,date=new Date(raw);if(!content){toast('Напиши текст сообщения');return}if(!raw||isNaN(date.getTime())||date.getTime()<=Date.now()){toast('Выбери время в будущем');return}const button=$('saveScheduledBtn');scheduledSaveBusy=true;button.disabled=true;button.textContent='Сохраняем…';try{const {data,error}=await db.from('scheduled_messages').insert({sender_id:me.id,receiver_id:friend.id,content,send_at:date.toISOString()}).select('id,send_at').single();if(error)throw error;if(!data?.id)throw new Error('Supabase не подтвердил сохранение сообщения.');$('messageInput').value='';await refreshScheduledList();toast('Сообщение сохранено и будет отправлено автоматически.');}catch(error){console.error('[BLOCK save scheduled message]',error);toast('Не удалось запланировать: '+errorText(error))}finally{scheduledSaveBusy=false;button.disabled=false;button.textContent='Запланировать'}}
+async function processScheduledMessages(){if(!db||!me?.id||document.visibilityState==='hidden')return;try{const {data,error}=await db.rpc('send_due_block_messages');if(error)throw error;scheduledRpcErrorShown=false;if(Number(data)>0){await loadHistory(true);if(!$('scheduleModal').classList.contains('hidden'))await refreshScheduledList();toast('Отложенное сообщение отправлено')}}catch(error){console.error('[BLOCK scheduled delivery check]',error);if(!scheduledRpcErrorShown){scheduledRpcErrorShown=true;toast('Проверка отложенных сообщений не удалась: '+errorText(error))}}}
 
 function favoritesMessagesKey(){return 'block_favorites_messages_v1_'+me.id}
 function saveFavoritesMessage(message){const key=favoritesMessagesKey();let list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(list))list=[];list.push(message);localStorage.setItem(key,JSON.stringify(list))}catch(err){throw new Error('Не удалось сохранить запись в Избранном на этом устройстве. Освободи место в браузере и попробуй снова.')}}
