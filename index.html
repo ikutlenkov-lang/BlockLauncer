@@ -1164,7 +1164,8 @@ button{min-width:0;max-width:100%}
 .contact-crop-zoom{display:flex;align-items:center;gap:12px;color:#c5d5ec;font-size:12px}
 .contact-crop-zoom input{flex:1;min-width:0;accent-color:#72adff}
 .contact-crop-hint{margin:8px 0;color:#8296b4;font-size:11px;text-align:center}
-</style></head>
+</style><script src="./native-notifications.js"></script>
+</head>
 <body>
 
 <div id="blockStartupSplash" role="status" aria-live="polite" aria-label="Загрузка BLOCK">
@@ -1500,7 +1501,7 @@ async function enablePushNotifications(){
       });
       await nativeApi.showTestNotification();
       localStorage.setItem('block_push_enabled_v1','1');
-      report('Фоновая служба запущена. Android покажет постоянное уведомление «BLOCK работает в фоне». Проверка новых сообщений выполняется примерно раз в 20 секунд.');
+      report('Фоновая служба запущена. Android покажет постоянное уведомление «BLOCK работает в фоне». Проверка новых сообщений выполняется примерно раз в 10 секунд.');
       button.textContent='🔔 Фоновые уведомления включены';
       toast('BLOCK работает в фоне. ntfy не требуется.');
       return;
