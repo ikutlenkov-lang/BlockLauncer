@@ -1820,6 +1820,28 @@ async function loadUsers(){
   $('blockUsersRetry')?.addEventListener('click',()=>loadUsers());
  }
 }
+// Ранний мост навигации: объявляем его сразу после загрузчика контактов.
+// Если более поздняя часть большого скрипта завершится с ошибкой,
+// нижняя панель всё равно сможет открыть рабочий экран мессенджера.
+window.__blockMessengerOpenPromise=null;
+window.blockOpenMessenger=()=>{
+ if(!me){show('authScreen');return Promise.resolve()}
+ if(groupMemberPickState)window.blockCloseGroupsView?.();
+ if(window.__blockMessengerOpenPromise)return window.__blockMessengerOpenPromise;
+ const opening=(async()=>{
+  try{
+   if(friend?.id&&!window.__blockPendingMusicShareContent){await openFriend(friend);return}
+   await loadUsers();
+   if(currentScreen!=='pickScreen'&&currentScreen!=='chatScreen')show('pickScreen');
+  }catch(error){
+   console.error('[BLOCK messenger open]',error);
+   show('pickScreen');
+   $('usersError').textContent='Не удалось открыть мессенджер: '+errorText(error);
+  }
+ })();
+ window.__blockMessengerOpenPromise=opening.finally(()=>{window.__blockMessengerOpenPromise=null});
+ return window.__blockMessengerOpenPromise;
+};
 async function openFriend(u){const pendingMusicShare=window.__blockPendingMusicShareContent;if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(scheduledTimer){clearInterval(scheduledTimer);scheduledTimer=null}friend=u;lastHistoryAt=null;const selfChat=String(u.id)===String(me.id);localStorage.setItem(ACTIVE_CHAT,selfChat?'self':String(u.id));if(!selfChat)localStorage.setItem(FRIEND,String(u.id));$('messages').innerHTML='<div class="date-pill">'+(selfChat?'Избранное · видно только тебе':'Начало переписки')+'</div>';historyIds.clear();renderFriendHeader();show('chatScreen');await loadHistory();connectRealtime();pollTimer=setInterval(()=>{if(friend&&document.visibilityState==='visible'&&!document.hidden)loadHistory(true)},10000);scheduledTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!document.hidden)processScheduledMessages()},60000);processScheduledMessages();if(pendingMusicShare){window.__blockPendingMusicShareContent=null;try{const {data,error}=await db.from('messages').insert({sender_id:me.id,receiver_id:u.id,content:pendingMusicShare}).select().single();if(error)throw error;await addMessage(data);toast('Песня отправлена в BLOCK Messenger ✓')}catch(error){toast('Не удалось отправить песню: '+errorText(error))}}}
 function messageKey(m){return String(m.id)}
 async function addMessage(m){
