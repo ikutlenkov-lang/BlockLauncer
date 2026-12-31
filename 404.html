@@ -2790,7 +2790,6 @@ async function openGroup(g){
  activeGroup={id:groupId,name:g.group_name||g.name||'Группа',avatar_url:g.group_avatar_url||g.avatar_url||null};
  const screen=$('groupsScreen'),panel=screen.querySelector('.group-chat-panel');
  screen.classList.add('group-mobile-chat-open');
- panel.style.display='flex';
  panel.setAttribute('aria-label','Чат группы '+activeGroup.name);
  $('groupChatTitle').textContent=activeGroup.name;
  $('groupChatSubtitle').textContent='Групповой чат BLOCK';
@@ -2807,7 +2806,7 @@ async function openGroup(g){
  if(version!==groupOpenVersion||String(activeGroup?.id)!==groupId)return;
  groupRealtime=db.channel('block-group-'+groupId).on('postgres_changes',{event:'INSERT',schema:'public',table:'block_group_messages',filter:'group_id=eq.'+groupId},payload=>renderGroupMessage(payload.new)).subscribe();
  groupPollTimer=setInterval(()=>{if(activeGroup?.id===groupId&&document.visibilityState==='visible')loadGroupMessages(true)},8000);
- requestAnimationFrame(()=>{const input=$('groupMessageInput');if(input&&!input.disabled)input.focus({preventScroll:true});$('groupMessages').scrollTop=$('groupMessages').scrollHeight});
+ requestAnimationFrame(()=>$('groupMessages').scrollTop=$('groupMessages').scrollHeight);
 }
 async function renderGroupMessage(m){
  if(!m||String(m.group_id)!==String(activeGroup?.id)||groupMessageIds.has(String(m.id)))return;
@@ -2932,7 +2931,14 @@ $('sendGroupPoll').addEventListener('click',async()=>{
 });
 
 $('groupMessageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendGroupMessage()}});
-$('groupMobileBack').addEventListener('click',()=>{$('groupsScreen').classList.remove('group-mobile-chat-open')});
+$('groupMobileBack').addEventListener('click',()=>{
+  groupOpenVersion++;
+  if(groupPollTimer){clearInterval(groupPollTimer);groupPollTimer=null}
+  if(groupRealtime){const old=groupRealtime;groupRealtime=null;void db.removeChannel(old).catch(error=>console.warn('[BLOCK group channel cleanup]',error))}
+  activeGroup=null;
+  $('groupsScreen').classList.remove('group-mobile-chat-open');
+  $('groupMessageInput').disabled=true;$('groupSendBtn').disabled=true;$('groupAttachBtn').disabled=true;
+ });
 $('createGroupBtn').addEventListener('click',async()=>{
   $('groupCreateError').textContent='';$('newGroupName').value='';$('groupMemberOptions').innerHTML='<div class="group-empty">Загружаем пользователей…</div>';$('groupCreateModal').classList.remove('hidden');
   try{const ids=getBlockContactIds();let data=[];if(ids.length){const result=await db.from('profiles').select('id,username,avatar_url').in('id',ids).order('username');if(result.error)throw result.error;data=result.data||[]}$('groupMemberOptions').innerHTML='';data.forEach(u=>{const label=document.createElement('label');label.className='group-member-option';label.innerHTML='<input type="checkbox" value="'+esc(u.id)+'"><span>'+esc(u.username)+'</span>'; $('groupMemberOptions').appendChild(label)});if(!data.length)$('groupMemberOptions').innerHTML='<div class="group-empty">Сначала добавь людей через поиск по BLOCK ID.</div>'}
