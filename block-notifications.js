@@ -117,7 +117,7 @@
     return (sameDay ? 'Сегодня, ' : date.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}) + ', ') + date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   }
   function render(){
-    if (!list) return;
+    if (!list || !overlay?.classList.contains('open')) return;
     overlay.querySelectorAll('[data-bn-filter]').forEach(el => el.classList.toggle('active',el.dataset.bnFilter===filter));
     const visible = filter==='unread' ? rows.filter(row=>!row.read_at) : rows;
     overlay.querySelector('#bnSubtitle').textContent = count ? count + ' непрочитанных' : 'Вы всё посмотрели';
