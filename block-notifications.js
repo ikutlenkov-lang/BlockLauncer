@@ -147,21 +147,26 @@
     const requestUserId = userId;
     loading = true; render();
     try {
+      const panelOpen = !!overlay?.classList.contains('open');
       const [itemsResult, countResult] = await Promise.all([
-        requestClient.from('block_notifications').select('id,type,title,body,url,metadata,read_at,created_at').eq('user_id',requestUserId).order('created_at',{ascending:false}).limit(60),
+        panelOpen
+          ? requestClient.from('block_notifications').select('id,type,title,body,url,metadata,read_at,created_at').eq('user_id',requestUserId).order('created_at',{ascending:false}).limit(60)
+          : Promise.resolve({data:null,error:null}),
         requestClient.from('block_notifications').select('id',{count:'exact',head:true}).eq('user_id',requestUserId).is('read_at',null)
       ]);
       if (requestVersion !== refreshVersion || requestUserId !== userId) return;
-      if (itemsResult.error) {
+      if (itemsResult?.error) {
         loading = false;
-        list.innerHTML='<div class="bn-empty"><span class="bn-emptyicon">⚠️</span>Не удалось загрузить уведомления.<br>Проверь подключение и попробуй ещё раз.</div>';
+        if (panelOpen && list) list.innerHTML='<div class="bn-empty"><span class="bn-emptyicon">⚠️</span>Не удалось загрузить уведомления.<br>Проверь подключение и попробуй ещё раз.</div>';
         console.warn('[BLOCK notifications]',itemsResult.error);
         return;
       }
-      rows = itemsResult.data || [];
-      count = countResult.error ? rows.filter(row=>!row.read_at).length : (countResult.count || 0);
+      if (panelOpen) rows = itemsResult.data || [];
+      if (!countResult.error) count = countResult.count || 0;
+      else if (panelOpen) count = rows.filter(row=>!row.read_at).length;
       loading = false;
-      updateBadge(); render();
+      updateBadge();
+      if (panelOpen) render();
     } catch (error) {
       if (requestVersion !== refreshVersion || requestUserId !== userId) return;
       loading = false;
